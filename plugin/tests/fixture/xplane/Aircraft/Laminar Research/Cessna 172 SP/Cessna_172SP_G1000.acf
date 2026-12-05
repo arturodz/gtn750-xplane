@@ -1,0 +1,17 @@
+I
+1100 Version
+ACF
+P acf/_num_cylinders 4
+P acf/_CHT_is_C 0
+P acf/_EGT_is_C 0
+P acf/_oilT_is_C 0
+P acf/_FF_is_lbsph 0
+P _engn/0/_RSC_redline_ENGN 2700
+P acf/_red_hi_CHT 500
+P acf/_green_hi_CHT 435
+P acf/_yel_hi_CHT 1
+P acf/_red_hi_oilT 245
+P acf/_red_lo_oilP 20
+P acf/_red_hi_oilP 115
+P acf/_green_lo_oilP 50
+P acf/_yel_lo_oilP 1

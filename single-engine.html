@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090b0d"><meta name="apple-mobile-web-app-title" content="1 engine">
+<title>1 engine</title>
+<link rel="stylesheet" href="/panel.css">
+<style>
+/* The engine monitor that used to sit beside the GTN 750, on a page of its own. It keeps the JPI EDM-900 look of the
+   GTN's side column (body.landscape rules in panel.css) and is drawn at a fixed design width, then zoomed to fill the screen. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}
+body.landscape main{width:auto;max-width:none;margin:0;box-sizing:border-box;grid-template-rows:none;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));height:calc(100dvh - 30px - env(safe-area-inset-bottom));display:grid;place-items:center}
+#engineMonitor{margin:0;width:520px;height:560px;overflow:hidden}
+body.landscape #engineMonitor [data-field="map"],body.landscape #engineMonitor [data-field="rpm"]{--dh:var(--arc,112px)}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;height:calc(30px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);font-size:13px;color:#bdc9d0}
+#fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;color:#bdc9d0}#fullscreen[hidden]{display:none}
+</style>
+<body class="landscape">
+<main>
+<section id="engineMonitor" aria-label="Engine monitor"><div class="engineBody">
+  <div class="engineTop">
+    <div class="powerGroup"><h2>Engine 1 <button type="button" id="showEngineLimits" aria-haspopup="dialog">Limits</button></h2><dl id="enginePower"></dl></div>
+    <div class="cylinderGroup">
+      <div id="engineChart" aria-hidden="true">
+        <h2 class="chartHead">Cylinders °F <span id="egtDif">DIF —</span></h2>
+        <b class="axisTag egt">EGT</b><div class="axis egt"><span>1700</span><span>1350</span><span>1000</span></div>
+        <b class="axisTag cht">CHT</b><b class="axisTag num">CYL</b>
+        <div class="axis cht"><span>500</span><span>300</span><span>100</span><b id="chtLimit"></b></div>
+        <div class="selRead"><span class="egt">EGT <b id="selegt">—</b></span><span class="cht">CHT <b id="selcht">—</b></span></div>
+      </div>
+      <table id="cylinders" aria-label="Cylinder temperatures in degrees Fahrenheit">
+        <thead><tr><th scope="row">CYL °F</th></tr></thead>
+        <tbody><tr><th scope="row">EGT</th></tr><tr><th scope="row">CHT</th></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <dl id="engineSystems" aria-label="Oil, electrical and outside air readings"></dl>
+  <dl id="engineFuel" aria-label="Fuel computer"></dl>
+</div></section>
+</main>
+<dialog id="engineLimits" aria-labelledby="limitsTitle"><h2 id="limitsTitle">Engine 1 · Model limits</h2>
+<p>Instrument markings from the aircraft loaded in X-Plane.</p>
+<table><thead><tr><th>Reading</th><th>Yellow</th><th>Red</th></tr></thead><tbody id="engineLimitRows"></tbody></table>
+<p id="engineNoLimits"></p><form method="dialog"><button>Back</button></form></dialog>
+<footer><span id="connection" role="status">Connecting to X-Plane…</span></footer>
+<button id="fullscreen" type="button" aria-label="Full screen"></button>
+<script src="/pairing.js"></script><script src="/units.js"></script><script src="/single-engine.js"></script>
+</body></html>

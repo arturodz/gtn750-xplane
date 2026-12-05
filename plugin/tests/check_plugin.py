@@ -1,0 +1,159 @@
+"""Check the plugin's web server against recorded answers.
+
+Starts the plugin's desktop test server (stub XPLM) on the sample navigation database in fixture/xplane, asks it the
+navigation, map and page questions listed in expected.json, then drives flight plan edits and checks each resulting
+route. expected.json was recorded from the original Python bridge, which the plugin replaced.
+
+    python plugin/tests/check_plugin.py <path to gtn750_test_server>
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+BASE = "http://127.0.0.1:8751"
+
+
+def fetch(path, body=None):
+    req = urllib.request.Request(BASE + path, data=body, method="POST" if body else "GET", headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, r.headers.get("Content-Type", ""), r.read(), r.reason
+    except urllib.error.HTTPError as e:
+        return e.code, "", b"", e.reason
+
+
+def same(a, b, where, out):
+    if isinstance(a, float) or isinstance(b, float):
+        if not (isinstance(a, (int, float)) and isinstance(b, (int, float))) or abs(a - b) > 1e-6 * max(1, abs(a)):
+            out.append(f"{where}: {a!r} != {b!r}")
+        return
+    if type(a) is not type(b):
+        out.append(f"{where}: {type(a).__name__} != {type(b).__name__}")
+    elif isinstance(a, dict):
+        if set(a) != set(b):
+            out.append(f"{where}: keys differ {sorted(set(a) ^ set(b))}")
+        for k in a.keys() & b.keys():
+            same(a[k], b[k], f"{where}.{k}", out)
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            out.append(f"{where}: length {len(a)} != {len(b)}")
+        for i, (x, y) in enumerate(zip(a, b)):
+            same(x, y, f"{where}[{i}]", out)
+    elif a != b:
+        out.append(f"{where}: {a!r} != {b!r}")
+
+
+def wait():
+    for _ in range(100):
+        try:
+            urllib.request.urlopen(BASE + "/airports?q=M", timeout=1)
+            return
+        except OSError:
+            time.sleep(0.2)
+    raise SystemExit(f"{BASE} did not start")
+
+
+def check_requests(expected, failures):
+    for row in expected:
+        status, kind, body, _ = fetch(row["path"])
+        diffs = []
+        if status != row["status"]:
+            diffs.append(f"status {status} != {row['status']}")
+        elif "json" in row:
+            if "json" not in kind:
+                diffs.append(f"content type {kind}")
+            else:
+                same(row["json"], json.loads(body), "", diffs)
+        elif "file" in row:
+            want = row.get("prefix", "").encode() + (REPO / row["file"]).read_bytes()
+            if body != want:
+                diffs.append(f"body differs from {row['file']}")
+        if diffs:
+            failures.append(f"{row['path']}: " + "; ".join(diffs[:5]))
+    print(f"{len(expected)} requests checked")
+
+
+def check_edits(expected, failures):
+    # The stub GPS keeps the plan the plugin loads, so /route shows the result.
+    for row in expected:
+        revision = json.loads(fetch("/route")[2])["revision"]
+        msg = row["edit"]
+        status, _, _, reason = fetch("/control", json.dumps(dict(msg, action="route", revision=revision)).encode())
+        if status != row["status"]:
+            failures.append(f"route {msg['op']}: status {status} ({reason}), expected {row['status']}")
+            continue
+        if status == 204:
+            got = json.loads(fetch("/route")[2])
+            diffs = []
+            same(row["enroute"], got["enroute"], "enroute", diffs)
+            same(row["fields"], got["fields"], "fields", diffs)
+            if diffs:
+                failures.append(f"route {msg['op']}: " + "; ".join(diffs[:5]))
+    status, _, _, reason = fetch("/control", json.dumps({"action": "route", "revision": "old", "op": "remove", "index": 1}).encode())
+    if (status, reason) != (409, "Flight plan changed. Reopen Flight Plan"):
+        failures.append(f"stale revision: {status} {reason}")
+    print(f"{len(expected) + 1} flight plan edits checked")
+
+
+def raw_status(method, path, headers, body=None):
+    req = urllib.request.Request(BASE + path, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def check_guards(failures):
+    # DNS rebinding and cross-site requests are refused; the panel's own requests still work.
+    body = json.dumps({"action": "xpdrCode", "value": 1200}).encode()
+    cases = [
+        ("GET", "/position", {"Host": "evil.example:8751"}, None, 403),
+        ("GET", "/position", {"Host": "127.0.0.1:8751"}, None, 200),
+        ("POST", "/control", {"Content-Type": "text/plain"}, body, 403),
+        ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://evil.example"}, body, 403),
+        ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://127.0.0.1:8751"}, body, 204),
+    ]
+    for method, path, headers, data, want in cases:
+        got = raw_status(method, path, headers, data)
+        if got != want:
+            failures.append(f"guard {method} {path} {headers}: {got} != {want}")
+    print(f"{len(cases)} request guards checked")
+
+
+def main(binary):
+    expected = json.loads((HERE / "expected.json").read_text())
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        install, plugin = Path(tmp) / "X-Plane 12", Path(tmp) / "plugins" / "GTN750"
+        shutil.copytree(HERE / "fixture" / "xplane", install)
+        (plugin / "lin_x64").mkdir(parents=True)
+        (plugin / "web").symlink_to(REPO, target_is_directory=True)
+        (plugin / "settings.txt").write_text("port=8751\n")
+        env = dict(os.environ, GTN_XPLANE=str(install) + "/", GTN_PLUGIN_PATH=str(plugin / "lin_x64" / "GTN750.xpl"))
+        server = subprocess.Popen([binary], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            wait()
+            check_requests(expected["requests"], failures)
+            check_edits(expected["edits"], failures)
+            check_guards(failures)
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+    for f in failures:
+        print("FAIL", f)
+    print("OK" if not failures else f"{len(failures)} failures")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

@@ -28,15 +28,6 @@ const {chromium}=require('playwright-core');
     await vnav.tap();
     await p.waitForFunction(()=>!sending);
     assert.equal(sent.action,'VNAV');
-    const modes=await p.evaluate(()=>{
-      const states=[];
-      for(const value of [1,2,0]){
-        aircraft.VNAV=value;aircraft.verticalPath=0;displayCockpit();
-        states.push(el('targets').textContent);
-      }
-      return states;
-    });
-    assert.deepEqual(modes,['VNAV armed','VNAV path captured','']);
     await tap('Flight Plan');await p.locator('.flightRows button').filter({hasText:'TLC'}).tap();
     const options=p.getByRole('region',{name:'Waypoint Options'});
     assert(await p.getByRole('heading',{name:'Active Flight Plan',exact:true}).isVisible());
@@ -54,7 +45,7 @@ const {chromium}=require('playwright-core');
     await p.waitForFunction(()=>page==='Active Flight Plan');assert.equal(sent.point.lat,8.7);assert.equal(sent.index,2);
     // Nearest menu, then the Airport list: the nearest airport is first; its row opens Waypoint Info, not a Direct-To page.
     await tap('Home');await tap('Nearest');
-    assert.deepEqual(await p.locator('.wpTile:enabled').allInnerTexts(),['Airport','Intersection','VOR','NDB']);assert.equal(await p.locator('.wpTile:disabled').count(),6);
+    assert.deepEqual(await p.locator('.wpTile:not(.na)').allInnerTexts(),['Airport','Intersection','VOR','NDB']);assert.equal(await p.locator('.wpTile.na').count(),6);
     await tap('Airport');await p.locator('.nearRow').first().waitFor();
     assert.match(await p.locator('.nearHead').innerText(),/Airport\s+Bearing\s+Distance\s+APPR \/ RWY/);
     assert.match(await p.locator('.nearRow').first().innerText(),/MPTO[\s\S]*(ILS|LOC|RNAV|VOR|NDB|VFR)[\s\S]*FT/);

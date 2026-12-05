@@ -1,0 +1,1968 @@
+{
+ "edits": [
+  {
+   "edit": {
+    "op": "origin",
+    "point": {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435
+    }
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "CYCLE": "2406",
+    "DES": "MPDA"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "op": "destination",
+    "point": {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508
+    }
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "index": 1,
+    "op": "insert",
+    "point": {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371
+    }
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "index": 0,
+    "op": "insert",
+    "point": {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371
+    }
+   },
+   "status": 400
+  },
+  {
+   "edit": {
+    "index": 1,
+    "nm": 5,
+    "op": "along"
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "AT001",
+     "kind": 28,
+     "lat": 8.4683735,
+     "lon": -82.4211741,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "index": 1,
+    "op": "move",
+    "step": 1
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "AT001",
+     "kind": 28,
+     "lat": 8.4683735,
+     "lon": -82.4211741,
+     "via": "DRCT"
+    },
+    {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "course": 40,
+    "kt": 90,
+    "magVar": -4,
+    "minutes": 1.5,
+    "op": "hold",
+    "point": {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371
+    },
+    "turn": "L"
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "AT001",
+     "kind": 28,
+     "lat": 8.4683735,
+     "lon": -82.4211741,
+     "via": "DRCT"
+    },
+    {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H01H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H02H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H03H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H04H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H05H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06A",
+     "kind": 28,
+     "lat": 8.3954209,
+     "lon": -82.4348769,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06B",
+     "kind": 28,
+     "lat": 8.4017359,
+     "lon": -82.4414871,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06C",
+     "kind": 28,
+     "lat": 8.3992302,
+     "lon": -82.4503203,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06D",
+     "kind": 28,
+     "lat": 8.3722549,
+     "lon": -82.4766515,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06E",
+     "kind": 28,
+     "lat": 8.363434,
+     "lon": -82.4788746,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06F",
+     "kind": 28,
+     "lat": 8.357119,
+     "lon": -82.4722645,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06G",
+     "kind": 28,
+     "lat": 8.3596248,
+     "lon": -82.4634313,
+     "via": "DRCT"
+    },
+    {
+     "id": "H06H",
+     "kind": 28,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "op": "remove-hold"
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "AT001",
+     "kind": 28,
+     "lat": 8.4683735,
+     "lon": -82.4211741,
+     "via": "DRCT"
+    },
+    {
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "index": 2,
+    "op": "remove"
+   },
+   "enroute": [
+    {
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "via": "ADEP"
+    },
+    {
+     "id": "AT001",
+     "kind": 28,
+     "lat": 8.4683735,
+     "lon": -82.4211741,
+     "via": "DRCT"
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "via": "ADES"
+    }
+   ],
+   "fields": {
+    "ADEP": "MPDA",
+    "ADES": "MPBO",
+    "CYCLE": "2406"
+   },
+   "status": 204
+  },
+  {
+   "edit": {
+    "op": "bogus"
+   },
+   "status": 400
+  }
+ ],
+ "requests": [
+  {
+   "file": "index.html",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "file": "g5.html",
+   "path": "/g5",
+   "status": 200
+  },
+  {
+   "file": "avionics.html",
+   "path": "/avionics",
+   "status": 200
+  },
+  {
+   "file": "g5.js",
+   "path": "/g5.js",
+   "status": 200
+  },
+  {
+   "file": "cockpit.js",
+   "path": "/cockpit.js",
+   "status": 200
+  },
+  {
+   "file": "pairing.js",
+   "path": "/pairing.js",
+   "prefix": "const panelOpen=true;\n",
+   "status": 200
+  },
+  {
+   "file": "gtn.css",
+   "path": "/gtn.css",
+   "status": 200
+  },
+  {
+   "file": "coast.json",
+   "path": "/coast.json",
+   "status": 200
+  },
+  {
+   "file": "references/mpda-rnp04.pdf",
+   "path": "/mpda-rnp04.pdf",
+   "status": 200
+  },
+  {
+   "path": "/nope",
+   "status": 404
+  },
+  {
+   "json": [],
+   "path": "/airports?q=",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "airport": "MPBO",
+     "name": "Bocas del Toro Intl"
+    },
+    {
+     "airport": "MPCH",
+     "name": "Capitan Manuel Nino Intl"
+    },
+    {
+     "airport": "MPDA",
+     "name": "Enrique Malek Intl"
+    },
+    {
+     "airport": "MRGF",
+     "name": "Golfito"
+    },
+    {
+     "airport": "MRPM",
+     "name": "Palmar Sur"
+    }
+   ],
+   "path": "/airports?q=M",
+   "status": 200
+  },
+  {
+   "json": [],
+   "path": "/airports?q=david",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MPDA",
+    "approaches": [
+     "R04"
+    ],
+    "aptType": "1",
+    "city": "David",
+    "common": [
+     {
+      "constraint": "+1900 ft",
+      "fix": "CRUSH",
+      "region": "MP",
+      "role": "B",
+      "type": "IF"
+     },
+     {
+      "constraint": "+1700 ft",
+      "fix": "DILUT",
+      "region": "MP",
+      "role": "F",
+      "type": "TF"
+     },
+     {
+      "constraint": "",
+      "fix": "RW04",
+      "region": "MP",
+      "role": "M",
+      "type": "TF"
+     },
+     {
+      "constraint": "+3000 ft",
+      "fix": "ESLEK",
+      "region": "MP",
+      "role": "",
+      "turn": "R",
+      "type": "DF"
+     },
+     {
+      "constraint": "3000 ft",
+      "course": 22.0,
+      "fix": "ESLEK",
+      "minutes": 1.0,
+      "region": "MP",
+      "role": "H",
+      "turn": "R",
+      "type": "HM"
+     }
+    ],
+    "coords": {
+     "CRUSH": [
+      8.250481344,
+      -82.545970693
+     ],
+     "DILUT": [
+      8.316148907,
+      -82.494111645
+     ],
+     "ENLIX": [
+      8.312047491,
+      -82.625595875
+     ],
+     "ESLEK": [
+      8.188915196,
+      -82.466345512
+     ],
+     "RW04": [
+      8.381816666666667,
+      -82.44225277777778
+     ],
+     "RW22": [
+      8.400183333333334,
+      -82.42774722222222
+     ]
+    },
+    "country": "Panama",
+    "cycle": "DEMO",
+    "datum_lat": 8.391,
+    "datum_lon": -82.435,
+    "elevation": 89,
+    "faf": "DILUT",
+    "frequencies": [
+     {
+      "khz": 132500,
+      "label": "ATIS"
+     },
+     {
+      "khz": 121700,
+      "label": "GND"
+     },
+     {
+      "khz": 118700,
+      "label": "TWR"
+     },
+     {
+      "khz": 133000,
+      "label": "PANAMA CTR"
+     }
+    ],
+    "mapFix": "RW04",
+    "name": "Enrique Malek Intl",
+    "procedure": "R04",
+    "runway": "RW04",
+    "runwayEnds": [
+     [
+      8.38181647,
+      -82.4422526,
+      8.40018353,
+      -82.4277474
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "04",
+       "22"
+      ],
+      "length": 8503,
+      "surface": 1,
+      "width": 148
+     }
+    ],
+    "transitions": {
+     "ENLIX": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ENLIX",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ],
+     "ESLEK": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ESLEK",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ]
+    }
+   },
+   "path": "/procedure",
+   "status": 200
+  },
+  {
+   "path": "/procedure?airport=NOPE",
+   "status": 404
+  },
+  {
+   "path": "/procedure?airport=MPDA&approach=NOPE",
+   "status": 404
+  },
+  {
+   "json": {},
+   "path": "/terminal?airport=MPDA&family=SID",
+   "status": 200
+  },
+  {
+   "json": {},
+   "path": "/terminal?airport=MPDA&family=STAR",
+   "status": 200
+  },
+  {
+   "path": "/terminal?airport=MPDA&family=X",
+   "status": 503
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      45.0,
+      "04",
+      8.38181647,
+      -82.4422526,
+      "22",
+      8.40018353,
+      -82.4277474
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MPDA",
+   "status": 200
+  },
+  {
+   "path": "/map/layout/NOPE",
+   "status": 404
+  },
+  {
+   "json": [
+    [
+     "MPDA",
+     8.391,
+     -82.435,
+     [
+      [
+       8.38181647,
+       -82.4422526,
+       8.40018353,
+       -82.4277474
+      ]
+     ]
+    ]
+   ],
+   "path": "/map/airports/8/-83",
+   "status": 200
+  },
+  {
+   "json": [
+    [
+     "ENLIX",
+     8.312047491,
+     -82.625595875,
+     11
+    ],
+    [
+     "ESLEK",
+     8.188915196,
+     -82.466345512,
+     11
+    ],
+    [
+     "CRUSH",
+     8.250481344,
+     -82.545970693,
+     11
+    ],
+    [
+     "DILUT",
+     8.316148907,
+     -82.494111645,
+     11
+    ],
+    [
+     "DAV",
+     8.3866,
+     -82.4371,
+     3
+    ]
+   ],
+   "path": "/map/fixes/8/-83",
+   "status": 200
+  },
+  {
+   "json": [],
+   "path": "/map/fixes/9/-83",
+   "status": 200
+  },
+  {
+   "json": {
+    "places": [],
+    "roads": []
+   },
+   "path": "/map/context/8/-83",
+   "status": 200
+  },
+  {
+   "json": {
+    "places": [],
+    "roads": []
+   },
+   "path": "/map/context/0/0",
+   "status": 200
+  },
+  {
+   "json": [],
+   "path": "/map/water/8/-83",
+   "status": 200
+  },
+  {
+   "path": "/map/terrain/0/-90",
+   "status": 404
+  },
+  {
+   "json": null,
+   "path": "/elevation?lat=8&lon=-83",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "freq": 114300,
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "name": "DAVID VOR/DME MP",
+     "nm": 2.3
+    },
+    {
+     "id": "DILUT",
+     "kind": 11,
+     "lat": 8.316148907,
+     "lon": -82.494111645,
+     "name": "MP MPDA",
+     "nm": 7.5
+    },
+    {
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "name": "Bocas del Toro Intl",
+     "nm": 57.2
+    }
+   ],
+   "path": "/points?q=D&lat=8.4&lon=-82.4",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "freq": 114300,
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "name": "DAVID VOR/DME MP",
+     "nm": 2.3
+    }
+   ],
+   "path": "/points?q=DAV&lat=8.4&lon=-82.4&kind=3",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "id": "ESLEK",
+     "kind": 11,
+     "lat": 8.188915196,
+     "lon": -82.466345512,
+     "name": "MP MPDA",
+     "nm": 13.3
+    },
+    {
+     "id": "ENLIX",
+     "kind": 11,
+     "lat": 8.312047491,
+     "lon": -82.625595875,
+     "name": "MP MPDA",
+     "nm": 14.4
+    }
+   ],
+   "path": "/points?q=E&lat=8.4&lon=-82.4&kind=11",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "RNAV",
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "name": "Enrique Malek Intl",
+     "nm": 2.1,
+     "rwy": 8503
+    },
+    {
+     "freq": 114300,
+     "id": "DAV",
+     "kind": 3,
+     "lat": 8.3866,
+     "lon": -82.4371,
+     "name": "DAVID VOR/DME MP",
+     "nm": 2.3
+    },
+    {
+     "id": "DILUT",
+     "kind": 11,
+     "lat": 8.316148907,
+     "lon": -82.494111645,
+     "name": "MP MPDA",
+     "nm": 7.5
+    },
+    {
+     "id": "CRUSH",
+     "kind": 11,
+     "lat": 8.250481344,
+     "lon": -82.545970693,
+     "name": "MP MPDA",
+     "nm": 12.5
+    },
+    {
+     "id": "ESLEK",
+     "kind": 11,
+     "lat": 8.188915196,
+     "lon": -82.466345512,
+     "name": "MP MPDA",
+     "nm": 13.3
+    },
+    {
+     "id": "ENLIX",
+     "kind": 11,
+     "lat": 8.312047491,
+     "lon": -82.625595875,
+     "name": "MP MPDA",
+     "nm": 14.4
+    },
+    {
+     "appr": "VFR",
+     "id": "MRGF",
+     "kind": 1,
+     "lat": 8.654,
+     "lon": -83.1822,
+     "name": "Golfito",
+     "nm": 48.9,
+     "rwy": 4596
+    },
+    {
+     "appr": "VFR",
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "name": "Bocas del Toro Intl",
+     "nm": 57.2,
+     "rwy": 4925
+    },
+    {
+     "appr": "VFR",
+     "id": "MPCH",
+     "kind": 1,
+     "lat": 9.459,
+     "lon": -82.5168,
+     "name": "Capitan Manuel Nino Intl",
+     "nm": 64.0,
+     "rwy": 3611
+    },
+    {
+     "appr": "VFR",
+     "id": "MRPM",
+     "kind": 1,
+     "lat": 8.951,
+     "lon": -83.4686,
+     "name": "Palmar Sur",
+     "nm": 71.5,
+     "rwy": 4596
+    }
+   ],
+   "path": "/points?lat=8.4&lon=-82.4&nearest=1&info=1",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "RNAV",
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "name": "Enrique Malek Intl",
+     "nm": 2.1,
+     "rwy": 8503
+    },
+    {
+     "appr": "VFR",
+     "id": "MRGF",
+     "kind": 1,
+     "lat": 8.654,
+     "lon": -83.1822,
+     "name": "Golfito",
+     "nm": 48.9,
+     "rwy": 4596
+    },
+    {
+     "appr": "VFR",
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "name": "Bocas del Toro Intl",
+     "nm": 57.2,
+     "rwy": 4925
+    },
+    {
+     "appr": "VFR",
+     "id": "MPCH",
+     "kind": 1,
+     "lat": 9.459,
+     "lon": -82.5168,
+     "name": "Capitan Manuel Nino Intl",
+     "nm": 64.0,
+     "rwy": 3611
+    },
+    {
+     "appr": "VFR",
+     "id": "MRPM",
+     "kind": 1,
+     "lat": 8.951,
+     "lon": -83.4686,
+     "name": "Palmar Sur",
+     "nm": 71.5,
+     "rwy": 4596
+    }
+   ],
+   "path": "/points?lat=8.4&lon=-82.4&nearest=1&kind=1&info=1",
+   "status": 200
+  },
+  {
+   "path": "/points?q=x&lat=99&lon=0",
+   "status": 503
+  },
+  {
+   "json": {
+    "airport": "MPDA",
+    "approaches": [
+     "R04"
+    ],
+    "aptType": "1",
+    "city": "David",
+    "common": [
+     {
+      "constraint": "+1900 ft",
+      "fix": "CRUSH",
+      "region": "MP",
+      "role": "B",
+      "type": "IF"
+     },
+     {
+      "constraint": "+1700 ft",
+      "fix": "DILUT",
+      "region": "MP",
+      "role": "F",
+      "type": "TF"
+     },
+     {
+      "constraint": "",
+      "fix": "RW04",
+      "region": "MP",
+      "role": "M",
+      "type": "TF"
+     },
+     {
+      "constraint": "+3000 ft",
+      "fix": "ESLEK",
+      "region": "MP",
+      "role": "",
+      "turn": "R",
+      "type": "DF"
+     },
+     {
+      "constraint": "3000 ft",
+      "course": 22.0,
+      "fix": "ESLEK",
+      "minutes": 1.0,
+      "region": "MP",
+      "role": "H",
+      "turn": "R",
+      "type": "HM"
+     }
+    ],
+    "coords": {
+     "CRUSH": [
+      8.250481344,
+      -82.545970693
+     ],
+     "DILUT": [
+      8.316148907,
+      -82.494111645
+     ],
+     "ENLIX": [
+      8.312047491,
+      -82.625595875
+     ],
+     "ESLEK": [
+      8.188915196,
+      -82.466345512
+     ],
+     "RW04": [
+      8.381816666666667,
+      -82.44225277777778
+     ],
+     "RW22": [
+      8.400183333333334,
+      -82.42774722222222
+     ]
+    },
+    "country": "Panama",
+    "cycle": "DEMO",
+    "datum_lat": 8.391,
+    "datum_lon": -82.435,
+    "elevation": 89,
+    "faf": "DILUT",
+    "frequencies": [
+     {
+      "khz": 132500,
+      "label": "ATIS"
+     },
+     {
+      "khz": 121700,
+      "label": "GND"
+     },
+     {
+      "khz": 118700,
+      "label": "TWR"
+     },
+     {
+      "khz": 133000,
+      "label": "PANAMA CTR"
+     }
+    ],
+    "mapFix": "RW04",
+    "name": "Enrique Malek Intl",
+    "procedure": "R04",
+    "runway": "RW04",
+    "runwayEnds": [
+     [
+      8.38181647,
+      -82.4422526,
+      8.40018353,
+      -82.4277474
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "04",
+       "22"
+      ],
+      "length": 8503,
+      "surface": 1,
+      "width": 148
+     }
+    ],
+    "transitions": {
+     "ENLIX": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ENLIX",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ],
+     "ESLEK": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ESLEK",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ]
+    }
+   },
+   "path": "/procedure?airport=MPDA",
+   "status": 200
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      45.0,
+      "04",
+      8.38181647,
+      -82.4422526,
+      "22",
+      8.40018353,
+      -82.4277474
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MPDA",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "RNAV",
+     "id": "MPDA",
+     "kind": 1,
+     "lat": 8.391,
+     "lon": -82.435,
+     "name": "Enrique Malek Intl",
+     "nm": 34.9,
+     "rwy": 8503
+    }
+   ],
+   "path": "/points?q=MPDA&lat=8&lon=-82&kind=1&info=1",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MPDA",
+    "approaches": [
+     "R04"
+    ],
+    "aptType": "1",
+    "city": "David",
+    "common": [
+     {
+      "constraint": "+1900 ft",
+      "fix": "CRUSH",
+      "region": "MP",
+      "role": "B",
+      "type": "IF"
+     },
+     {
+      "constraint": "+1700 ft",
+      "fix": "DILUT",
+      "region": "MP",
+      "role": "F",
+      "type": "TF"
+     },
+     {
+      "constraint": "",
+      "fix": "RW04",
+      "region": "MP",
+      "role": "M",
+      "type": "TF"
+     },
+     {
+      "constraint": "+3000 ft",
+      "fix": "ESLEK",
+      "region": "MP",
+      "role": "",
+      "turn": "R",
+      "type": "DF"
+     },
+     {
+      "constraint": "3000 ft",
+      "course": 22.0,
+      "fix": "ESLEK",
+      "minutes": 1.0,
+      "region": "MP",
+      "role": "H",
+      "turn": "R",
+      "type": "HM"
+     }
+    ],
+    "coords": {
+     "CRUSH": [
+      8.250481344,
+      -82.545970693
+     ],
+     "DILUT": [
+      8.316148907,
+      -82.494111645
+     ],
+     "ENLIX": [
+      8.312047491,
+      -82.625595875
+     ],
+     "ESLEK": [
+      8.188915196,
+      -82.466345512
+     ],
+     "RW04": [
+      8.381816666666667,
+      -82.44225277777778
+     ],
+     "RW22": [
+      8.400183333333334,
+      -82.42774722222222
+     ]
+    },
+    "country": "Panama",
+    "cycle": "DEMO",
+    "datum_lat": 8.391,
+    "datum_lon": -82.435,
+    "elevation": 89,
+    "faf": "DILUT",
+    "frequencies": [
+     {
+      "khz": 132500,
+      "label": "ATIS"
+     },
+     {
+      "khz": 121700,
+      "label": "GND"
+     },
+     {
+      "khz": 118700,
+      "label": "TWR"
+     },
+     {
+      "khz": 133000,
+      "label": "PANAMA CTR"
+     }
+    ],
+    "mapFix": "RW04",
+    "name": "Enrique Malek Intl",
+    "procedure": "R04",
+    "runway": "RW04",
+    "runwayEnds": [
+     [
+      8.38181647,
+      -82.4422526,
+      8.40018353,
+      -82.4277474
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "04",
+       "22"
+      ],
+      "length": 8503,
+      "surface": 1,
+      "width": 148
+     }
+    ],
+    "transitions": {
+     "ENLIX": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ENLIX",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ],
+     "ESLEK": [
+      {
+       "constraint": "+3000 ft",
+       "fix": "ESLEK",
+       "region": "MP",
+       "role": "A",
+       "type": "IF"
+      },
+      {
+       "constraint": "+1900 ft",
+       "fix": "CRUSH",
+       "region": "MP",
+       "role": "B",
+       "type": "TF"
+      }
+     ]
+    }
+   },
+   "path": "/procedure?airport=MPDA&approach=R04",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MPBO",
+    "approaches": [],
+    "aptType": "1",
+    "city": "Bocas del Toro",
+    "common": [],
+    "coords": {},
+    "country": "Panama",
+    "cycle": "DEMO",
+    "datum_lat": 9.3409,
+    "datum_lon": -82.2508,
+    "elevation": 10,
+    "faf": "",
+    "frequencies": [
+     {
+      "khz": 122800,
+      "label": "CTAF"
+     }
+    ],
+    "mapFix": "",
+    "name": "Bocas del Toro Intl",
+    "procedure": "",
+    "runway": "",
+    "runwayEnds": [
+     [
+      9.33972797,
+      -82.25753624,
+      9.34207203,
+      -82.24406376
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "08",
+       "26"
+      ],
+      "length": 4925,
+      "surface": 1,
+      "width": 98
+     }
+    ],
+    "transitions": {}
+   },
+   "path": "/procedure?airport=MPBO",
+   "status": 200
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      30.0,
+      "08",
+      9.33972797,
+      -82.25753624,
+      "26",
+      9.34207203,
+      -82.24406376
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MPBO",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "VFR",
+     "id": "MPBO",
+     "kind": 1,
+     "lat": 9.3409,
+     "lon": -82.2508,
+     "name": "Bocas del Toro Intl",
+     "nm": 81.9,
+     "rwy": 4925
+    }
+   ],
+   "path": "/points?q=MPBO&lat=8&lon=-82&kind=1&info=1",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MPCH",
+    "approaches": [],
+    "aptType": "1",
+    "city": "Changuinola",
+    "common": [],
+    "coords": {},
+    "country": "Panama",
+    "cycle": "DEMO",
+    "datum_lat": 9.459,
+    "datum_lon": -82.5168,
+    "elevation": 19,
+    "faf": "",
+    "frequencies": [
+     {
+      "khz": 122800,
+      "label": "CTAF"
+     }
+    ],
+    "mapFix": "",
+    "name": "Capitan Manuel Nino Intl",
+    "procedure": "",
+    "runway": "",
+    "runwayEnds": [
+     [
+      9.45471352,
+      -82.51930891,
+      9.46328648,
+      -82.51429109
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "03",
+       "21"
+      ],
+      "length": 3611,
+      "surface": 1,
+      "width": 75
+     }
+    ],
+    "transitions": {}
+   },
+   "path": "/procedure?airport=MPCH",
+   "status": 200
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      23.0,
+      "03",
+      9.45471352,
+      -82.51930891,
+      "21",
+      9.46328648,
+      -82.51429109
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MPCH",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "VFR",
+     "id": "MPCH",
+     "kind": 1,
+     "lat": 9.459,
+     "lon": -82.5168,
+     "name": "Capitan Manuel Nino Intl",
+     "nm": 92.8,
+     "rwy": 3611
+    }
+   ],
+   "path": "/points?q=MPCH&lat=8&lon=-82&kind=1&info=1",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MRGF",
+    "approaches": [],
+    "aptType": "1",
+    "city": "Golfito",
+    "common": [],
+    "coords": {},
+    "country": "Costa Rica",
+    "cycle": "DEMO",
+    "datum_lat": 8.654,
+    "datum_lon": -83.1822,
+    "elevation": 49,
+    "faf": "",
+    "frequencies": [
+     {
+      "khz": 123300,
+      "label": "CTAF"
+     }
+    ],
+    "mapFix": "",
+    "name": "Golfito",
+    "procedure": "",
+    "runway": "",
+    "runwayEnds": [
+     [
+      8.65421985,
+      -83.18856816,
+      8.65378015,
+      -83.17583184
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "09",
+       "27"
+      ],
+      "length": 4596,
+      "surface": 1,
+      "width": 75
+     }
+    ],
+    "transitions": {}
+   },
+   "path": "/procedure?airport=MRGF",
+   "status": 200
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      23.0,
+      "09",
+      8.65421985,
+      -83.18856816,
+      "27",
+      8.65378015,
+      -83.17583184
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MRGF",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "VFR",
+     "id": "MRGF",
+     "kind": 1,
+     "lat": 8.654,
+     "lon": -83.1822,
+     "name": "Golfito",
+     "nm": 80.5,
+     "rwy": 4596
+    }
+   ],
+   "path": "/points?q=MRGF&lat=8&lon=-82&kind=1&info=1",
+   "status": 200
+  },
+  {
+   "json": {
+    "airport": "MRPM",
+    "approaches": [],
+    "aptType": "1",
+    "city": "Palmar Sur",
+    "common": [],
+    "coords": {},
+    "country": "Costa Rica",
+    "cycle": "DEMO",
+    "datum_lat": 8.951,
+    "datum_lon": -83.4686,
+    "elevation": 49,
+    "faf": "",
+    "frequencies": [
+     {
+      "khz": 123300,
+      "label": "CTAF"
+     }
+    ],
+    "mapFix": "",
+    "name": "Palmar Sur",
+    "procedure": "",
+    "runway": "",
+    "runwayEnds": [
+     [
+      8.94695076,
+      -83.47348519,
+      8.95504924,
+      -83.46371481
+     ]
+    ],
+    "runways": [
+     {
+      "ids": [
+       "05",
+       "23"
+      ],
+      "length": 4596,
+      "surface": 1,
+      "width": 75
+     }
+    ],
+    "transitions": {}
+   },
+   "path": "/procedure?airport=MRPM",
+   "status": 200
+  },
+  {
+   "json": {
+    "pavements": [],
+    "runways": [
+     [
+      23.0,
+      "05",
+      8.94695076,
+      -83.47348519,
+      "23",
+      8.95504924,
+      -83.46371481
+     ]
+    ],
+    "taxiways": []
+   },
+   "path": "/map/layout/MRPM",
+   "status": 200
+  },
+  {
+   "json": [
+    {
+     "appr": "VFR",
+     "id": "MRPM",
+     "kind": 1,
+     "lat": 8.951,
+     "lon": -83.4686,
+     "name": "Palmar Sur",
+     "nm": 104.2,
+     "rwy": 4596
+    }
+   ],
+   "path": "/points?q=MRPM&lat=8&lon=-82&kind=1&info=1",
+   "status": 200
+  }
+ ]
+}

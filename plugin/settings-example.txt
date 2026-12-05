@@ -1,0 +1,6 @@
+# Copy this file to settings.txt (in the same GTN750 folder) to change the defaults.
+# Port the panel is served on.
+port=8750
+# 1 = every device must be paired with the key shown in Plugins > GTN 750 Panel > Show tablet addresses.
+# 0 = any device on your private network can use the panel (default).
+require_key=0

@@ -1,3 +1,17 @@
+// A function of the real unit that this panel does not provide: shown dimmed, and a touch says so
+// in the feedback toast instead of doing nothing. Returns the button.
+function notAvailable(b,name){
+  name=(name||b.getAttribute('aria-label')||b.textContent).replace(/\s+/g,' ').trim();
+  b.disabled=false;b.classList.add('na');b.setAttribute('aria-disabled','true');
+  const text=name+' is not available in this panel.';
+  b.title=text;b.dataset.na=name;
+  b.onclick=e=>{
+    e?.preventDefault();
+    const m=document.getElementById('feedback');m.textContent=text;
+    clearTimeout(notAvailable.timer);notAvailable.timer=setTimeout(()=>{if(m.textContent===text)m.textContent='';},3500);
+  };
+  return b;
+}
 const windFields = [
   ['alt','Indicated altitude · ft',-1500,40000], ['baro','Barometer · inHg',25,35],
   ['cas','Calibrated airspeed · kt',1,400], ['tat','Total air temperature · °C',-80,60],
@@ -25,12 +39,13 @@ function windResult({alt,baro,cas,tat,trk,hdg,gs}) {
     head:east*Math.sin(hdg*rad)+north*Math.cos(hdg*rad)};
 }
 let useWindSensors=false, windEdit;
-// Utilities menu as trainer tiles; only DALT / TAS / Winds exists here.
+// Utilities menu as trainer tiles; only DALT / TAS / Winds exists here, the others are marked not available.
 function utilities(grid,button){
   grid.classList.add('utilTiles');
   for(const [label,next] of [['VNAV'],['Trip Planning'],['Fuel Planning'],['DALT / TAS / Winds','DALT / TAS / Winds'],
     ['RAIM Prediction'],['Flight Timers'],['Scheduled Messages'],['Checklists'],['Logs'],['Clean Screen']]){
-    const tile=button(label,()=>go(next),!!next);tile.dataset.tile=label;
+    const tile=button(label,()=>go(next));tile.dataset.tile=label;
+    if(!next)notAvailable(tile);
   }
 }
 function winds(screen,grid) {
