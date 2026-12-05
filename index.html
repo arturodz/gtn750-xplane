@@ -61,7 +61,7 @@
 </section>
 <dialog id="engineLimits" aria-labelledby="limitsTitle"><h2 id="limitsTitle">Engine 1 · Model limits</h2>
 <p>Instrument markings from the aircraft loaded in X-Plane.</p>
-<table><thead><tr><th>Reading</th><th>Yellow</th><th>Red</th></tr></thead><tbody id="engineLimitRows"></tbody></table>
+<table><thead><tr><th>Reading</th><th>Normal</th><th>Climb</th><th>Yellow</th><th>Red</th></tr></thead><tbody id="engineLimitRows"></tbody></table>
 <p id="engineNoLimits"></p><form method="dialog"><button>Back</button></form></dialog>
 <small id="sim">Checking X-Plane…</small><p role="status" id="feedback"></p>
 <dialog id="controls"><section id="pitchMenu"><h2>Pitch wheel reference</h2>
@@ -198,7 +198,7 @@ function render() {
       tile.style.setProperty('--icon',String(grid.children.length-1));
     }
   } else if (page === 'System') {
-    note('GTN 750 practice panel · C172 G1000');
+    note('GTN 750 practice panel');
     note('Installed simulator navigation cycle · '+(data?.cycle ?? '—'));
     note('Trainer reference software · 6.73.1');
   } else if (page === 'Utilities') {

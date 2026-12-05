@@ -63,7 +63,8 @@ aside .gmc{
 .gmc::after{grid-column:5}
 .gmc button{min-width:0;margin:0;min-height:0;border-radius:7px;position:relative;background:linear-gradient(#39393a,#242425);box-shadow:inset 1px 1px 1px #777,0 1px 2px black}
 .gmc [data-mode]{margin:0}.gmc button[data-mode]:before{display:none}
-.gmc button[data-status="Active"],.gmc button[data-status="Armed"]{outline:1px solid var(--green)}
+.gmc button[data-status="Active"]{outline:1px solid var(--green);color:var(--green)}
+.gmc button[data-status="Armed"]{outline:1px solid white}
 .gmc .dial,.gmc #pitchWheel{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;gap:2px}
 .gmc .dial small,.gmc #pitchWheel small{font-size:clamp(9px,1.5vw,12px);color:#dedee0}
 .gmc .dial i{height:48px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 48% 50%,#363638 40%,#454547 59%,#242425 67%,#626265 72%,#19191a 78%);box-shadow:1px 2px 4px #101010}
@@ -79,7 +80,7 @@ aside .gmc{
 .gmc [data-mode="HDG"]{grid-area:hdg}
 .gmc [data-mode="AP"]{grid-area:ap}
 .gmc [data-mode="AP"] span{display:inline-block;border:1.5px solid #f4f4f4;padding:2px 6px;line-height:1.05}
-.gmc [data-mode="AP"][aria-pressed="true"] span{color:var(--green)}
+.gmc [data-mode="AP"][aria-pressed="true"] span{background:var(--green);border-color:var(--green);color:#101710}
 .gmc [data-mode="IAS"]{grid-area:ias}
 .gmc [data-mode="VS"]{grid-area:vs}
 .gmc [data-mode="ALT"]{grid-area:alt}

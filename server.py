@@ -174,26 +174,26 @@ class Handler(BaseHTTPRequestHandler):
                     if live["CDI"]!=2 or not live["gpsFix"] or value!=live["seq"]:
                         raise RouteConflict("Check GPS source and active leg")
                     # The normal C172 G1000 PFD maps OBS and SUSP to softkey 5.
-                    cockpit.command("sim/GPS/g1000n1_softkey5")
+                    cockpit.command("sim/GPS/g430n1_obs" if cockpit.aircraft_path() == cockpit.REP_C210 else "sim/GPS/g1000n1_softkey5")
                     ref=cockpit.ids("datarefs",[cockpit.REFS["seq"]])[cockpit.REFS["seq"]]
                     for _ in range(10):
                         time.sleep(.1)
                         if cockpit.api(f"datarefs/{ref}/value")!=value: break
                     else:
-                        raise RouteConflict("Check OBS or SUSP on the G1000 PFD")
+                        raise RouteConflict("Check OBS or SUSP on the pilot GPS")
                 elif action == "missed-approach":
                     live = cockpit.state()
                     current = (self.server.install / "Output/GTNTraining/transition.txt").read_text().splitlines()
                     mapfix = procedure(self.server.install,current[3],current[4])["mapFix"] if len(current)>4 and current[4] else ""
                     if not mapfix or live["gpsFix"] != mapfix or live["seq"] != 2 or live["CDI"] != 2:
                         return self.send_error(409, "GPS must be suspended at the missed approach point")
-                    cockpit.command("sim/GPS/g1000n1_softkey5")
+                    cockpit.command("sim/GPS/g430n1_obs" if cockpit.aircraft_path() == cockpit.REP_C210 else "sim/GPS/g1000n1_softkey5")
                     for _ in range(10):
                         time.sleep(.15)
                         if cockpit.state()["seq"] != 2:
                             break
                     else:
-                        return self.send_error(409, "Check SUSP on the G1000 PFD")
+                        return self.send_error(409, "Check SUSP on the pilot GPS")
                 elif action in ("transfer_com1", "transfer_nav1"):
                     radio = action.split("_")[1]
                     cockpit.control(radio + "_standby_khz", value)

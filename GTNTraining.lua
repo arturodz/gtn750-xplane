@@ -155,7 +155,10 @@ local function route_action(op,seg,index,id,a,b)
     save("direct.txt",next_marker)
 end
 local function apply(action,airport,proc,runway,transition,faf,first,target,lat,lon)
-    assert(AIRCRAFT_FILENAME == "Cessna_172SP_G1000.acf", "Select the Laminar C172 G1000")
+    assert(AIRCRAFT_FILENAME == "Cessna_172SP_G1000.acf" or
+           (AIRCRAFT_FILENAME == "T210L.acf" and PLANE_ICAO == "C210") or
+           (AIRCRAFT_FILENAME == "Car_Centurion.acf" and PLANE_ICAO == "T210"),
+           "Select the C172 G1000, T210L, or Carenado T210M")
     if action=="route" then return route_action(airport,proc,runway,transition,faf,first) end
     local old = snapshot()
     local count = tonumber(field(old,"NUMENR"))
