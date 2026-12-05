@@ -106,7 +106,7 @@ def text(key):
 def state():
     result = _cockpit_feed.read()
     result["IAS"] = 2 if result["verticalMode"] == 5 else 0
-    result["LVL"] = 2 if result["lateralMode"] == 0 and result["verticalMode"] in (3, 4) else 0
+    result["LVL"] = 2 if result["AP"] and result["lateralMode"] == 0 and result["verticalMode"] in (3, 4) else 0
     for key in ("nav1_active_khz", "nav1_standby_khz"):
         result[key] *= 10
     return result
@@ -199,10 +199,22 @@ def g5_names():
     return names
 
 
-def g5_speeds():
+REP_C210 = "Aircraft/T210M Centurion II REP/Car_Centurion.acf"
+
+
+def aircraft_path():
     name = "sim/aircraft/view/acf_relative_path"
     ref = ids("datarefs", [name])[name]
-    path = base64.b64decode(api(f"datarefs/{ref}/value")).rstrip(b"\0").decode("utf-8", "replace")
+    return base64.b64decode(api(f"datarefs/{ref}/value")).rstrip(b"\0").decode("utf-8", "replace").replace("\\", "/")
+
+
+def g5_speeds():
+    path = aircraft_path()
+    if path == REP_C210:
+        return dict(Vx=80, Vg=85, Vy=97, Vso=55, Vs1=68, Vfe=115, Vno=165, Vne=195)
+    if path.replace("\\", "/") == "Aircraft/Cessna T210L/T210L.acf":
+        # Factory T210L at 3800 lb. The normal takeoff procedure gives a rotation range.
+        return dict(Vx=80, Vg=85, Vy=98, Vso=55, Vs1=68, Vfe=105, Vno=168, Vne=199)
     # Laminar C172 Pilot Operating Manual, Operational Speeds, p. 50.
     if path.replace("\\", "/") in (
         "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP_G1000.acf",
@@ -320,7 +332,7 @@ def engine_monitor(install):
         "oat": "sim/weather/aircraft/temperature_ambient_deg_c", "path": "sim/aircraft/view/acf_relative_path",
         "used": "sim/cockpit2/fuel/fuel_totalizer_sum_kg", "remaining": "sim/flightmodel/weight/m_fuel_total",
         "engines": "sim/aircraft/engine/acf_num_engines",
-        "itt": indicators+"ITT_deg_C", "critalt": "sim/aircraft/engine/acf_critalt",
+        "itt": "sim/flightmodel2/engines/ITT_deg_cel", "critalt": "sim/aircraft/engine/acf_critalt",
         "type": "sim/aircraft/prop/acf_en_type",
     }
     refs = ids("datarefs", names.values())
@@ -330,17 +342,22 @@ def engine_monitor(install):
         return a[0] if isinstance(a,list) and a and math.isfinite(a[0]) else None
 
     count, limits = 0, {}
+    rated = first("rated")
+    relative = ""
     if values["path"]:
         relative = base64.b64decode(values["path"]).rstrip(b"\0").decode("utf-8","replace")
         acf = (install / relative).resolve()
         if acf.suffix.lower()==".acf" and acf.is_relative_to(install.resolve()):
             try:
-                count, limits = engine_profile(acf, acf.stat().st_mtime_ns)
+                count, limits, rated_hp = engine_profile(acf, acf.stat().st_mtime_ns)
+                if relative.replace("\\", "/") in ("Aircraft/Cessna T210L/T210L.acf", REP_C210) and rated_hp:
+                    # X-Plane includes available overboost in acf_pmax for this turbocharged engine.
+                    rated = rated_hp * 745.699872
             except OSError:
                 pass
     # US gallons of aviation gasoline, using the nominal 6.0 lb/US gal.
     kg_per_gal = 6 * .45359237
-    rated, watts = first("rated"), first("watts")
+    watts = first("watts")
     oil = first("oilT")
     used, remaining, flows = values["used"], values["remaining"], values["flow"]
     n = values["engines"]
@@ -374,6 +391,42 @@ def engine_monitor(install):
                 remaining=gallons, minutes=60*gallons/flow if flow and gallons is not None else None)
     if tit:
         result["tit"] = tit
+    if relative.replace("\\", "/") == REP_C210:
+        rep_names = {
+            "egt": "simcoders/rep/engine_0/egt/egt_f",
+            "cht": "simcoders/rep/engine_0/CHTs_f",
+            "tit": "simcoders/rep/engine/turbo_0/tit_f",
+            "oilT": "simcoders/rep/cockpit2/gauges/indicators/oil_temp_f_0",
+            "oilP": "simcoders/rep/cockpit2/gauges/indicators/oil_press_psi_0",
+            "rpm": "simcoders/rep/cockpit2/gauges/indicators/engine_0_rpm",
+            "flow": "simcoders/rep/indicators/fuel/fuel_flow_0",
+        }
+        rep_refs = ids("datarefs", rep_names.values())
+        for key, name in rep_names.items():
+            value = api(f"datarefs/{rep_refs[name]}/value") if name in rep_refs else None
+            if key in ("egt", "cht"):
+                samples = value if isinstance(value, list) else []
+                result[key] = [samples[i] if i < len(samples) and math.isfinite(samples[i]) else None
+                               for i in range(6)]
+            else:
+                sample = value if isinstance(value, (int, float)) and math.isfinite(value) else None
+                if key == "tit":
+                    result[key] = [sample] if sample is not None else []
+                elif key == "flow":
+                    result[key] = sample*3600/kg_per_gal if sample is not None and sample >= 0 else None
+                else:
+                    result[key] = sample
+        flow = result["flow"]
+        result["minutes"] = 60*gallons/flow if flow and gallons is not None else None
+        # T210M POH figure 2-3. Fuel markings converted from lb/hour at 6 lb/US gallon.
+        result["limits"] = {
+            "oilP": dict(redLow=10, greenLow=30, greenHigh=60, redHigh=100),
+            "oilT": dict(greenLow=100, greenHigh=240, redHigh=240),
+            "cht": dict(greenLow=200, greenHigh=460, redHigh=460),
+            "map": dict(greenLow=15, greenHigh=30, yellowHigh=35, redHigh=36.5),
+            "rpm": dict(greenLow=2200, greenHigh=2500, yellowHigh=2600, redHigh=2700),
+            "flow": dict(greenLow=6, greenHigh=20, whiteLow=20, whiteHigh=27, redHigh=31),
+        }
     return result
 
 
@@ -383,7 +436,8 @@ def engine_profile(path, modified):
     fields = {}
     prefixes = ("P acf/_red_", "P acf/_green_", "P acf/_yel_", "P acf/_RSC_redline_ENGN ",
                 "P _engn/0/_RSC_redline_ENGN ", "P acf/_num_cylinders ", "P acf/_FF_is_lbsph ",
-                "P acf/_CHT_is_C ", "P acf/_EGT_is_C ", "P acf/_ITT_is_C ", "P acf/_oilT_is_C ", "P acf/_pwr_is_pcnt ")
+                "P acf/_CHT_is_C ", "P acf/_EGT_is_C ", "P acf/_ITT_is_C ", "P acf/_oilT_is_C ", "P acf/_pwr_is_pcnt ",
+                "P acf/_power_max_limit ")
     with path.open(errors="replace") as f:
         for line in f:
             if line.startswith(prefixes):
@@ -428,4 +482,4 @@ def engine_profile(path, modified):
                     band["yellow"+name] = round(green*scale+offset,4)
         if band:
             limits[key] = band
-    return count if 1<=count<=12 else 0, limits
+    return count if 1<=count<=12 else 0, limits, fields.get("acf/_power_max_limit")

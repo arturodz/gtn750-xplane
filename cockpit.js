@@ -638,6 +638,16 @@ function zoneStops(band,lo,hi){
   if(!band)return [];
   const f=v=>Number.isFinite(v)?clampFraction(v,lo,hi):null,
     redLow=f(band.redLow),yellowLow=f(band.yellowLow),yellowHigh=f(band.yellowHigh),redHigh=f(band.redHigh);
+  if(Number.isFinite(band.greenLow)){
+    const points=[lo,hi,...Object.values(band)].filter(v=>Number.isFinite(v)&&v>=lo&&v<=hi);
+    const ticks=[...new Set(points)].sort((a,b)=>a-b);
+    return ticks.slice(1).map((end,i)=>{
+      const start=ticks[i],v=(start+end)/2;
+      const color=v<band.redLow||v>band.redHigh?'#ff6865':v>band.yellowHigh?'#ffcc45':
+        v>=band.whiteLow&&v<=band.whiteHigh?'#fff':v>=band.greenLow&&v<=band.greenHigh?'#53d65d':'#41464a';
+      return [color,f(start),f(end)];
+    });
+  }
   const greenFrom=yellowLow??redLow??0,greenTo=yellowHigh??redHigh??1,stops=[];
   if(redLow!==null)stops.push(['#ff6865',0,redLow]);
   if(yellowLow!==null)stops.push(['#ffcc45',redLow??0,yellowLow]);
@@ -682,9 +692,11 @@ function drawArc(key,data){
 }
 function drawGauges(data){
   for(const key of Object.keys(ARCS))drawArc(key,data);
-  for(const [key,{lo,hi}] of Object.entries(BARS)){
+  for(const [key,range] of Object.entries(BARS)){
+    const lo=range.lo,hi=Math.max(range.hi,Math.ceil((engineLimits[key]?.redHigh||0)/5)*5);
     const gauge=document.querySelector('[data-field="'+key+'"] .hgauge'),n=data?.[key];
     const stops=zoneStops(engineLimits[key],lo,hi);
+    gauge.querySelector('.hi').textContent=hi;
     gauge.firstChild.style.background=stops.length?'linear-gradient(to right,'+stops.map(([color,from,to])=>color+' '+100*from+'%,'+color+' '+100*to+'%').join(',')+')':'';
     const pointer=gauge.querySelector('.ptr');
     pointer.style.display=Number.isFinite(n)?'':'none';
@@ -719,11 +731,15 @@ function applyEngineAlert(node,value,band){
 function limitTable(){
   const rows=el('engineLimitRows'),missing=[];
   rows.replaceChildren();
-  for(const [key,label,unit] of [...engineFields.flatMap(([,fields])=>fields),['egt','EGT','°F'],['cht','CHT','°F']]){
+  for(const [key,label,unit] of [...engineFields.flatMap(([,fields])=>fields),['egt','EGT','°F'],['cht','CHT','°F'],['tit','TIT','°F']]){
     const band=engineLimits[key];
     if(!band){missing.push(label);continue;}
     const row=rows.insertRow();
     row.insertCell().textContent=[label,unit].filter(Boolean).join(' · ');
+    for(const color of ['green','white']){
+      const lo=band[color+'Low'],hi=band[color+'High'];
+      row.insertCell().textContent=Number.isFinite(lo)&&Number.isFinite(hi)?lo+'–'+hi:'—';
+    }
     for(const color of ['yellow','red']){
       const thresholds=[],low=band[color+'Low'],high=band[color+'High'];
       if(Number.isFinite(low))thresholds.push((color==='red'?'≤ ':'< ')+Number(low.toFixed(2)));
@@ -747,7 +763,7 @@ function renderEngine(data){
     const value=document.querySelector('[data-engine="'+key+'"]');
     value.textContent=text;applyEngineAlert(value,n,engineLimits[key]);
     // Oil readings inside their limits read green at a glance.
-    if(['oilT','oilP'].includes(key) && engineLimits[key] && Number.isFinite(n) && !value.dataset.alert)value.dataset.alert='green';
+    if(['oilT','oilP'].includes(key) && engineLimits[key] && Number.isFinite(n) && !value.dataset.alert && (!Number.isFinite(engineLimits[key].greenLow)||(n>=engineLimits[key].greenLow && n<=engineLimits[key].greenHigh)))value.dataset.alert='green';
   }
   drawGauges(data);
   const [head,egt,cht]=el('cylinders').rows;

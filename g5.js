@@ -138,6 +138,7 @@ function attitude(s,id='att'){
   for(const x of [77,246])line(c,x,132,x+32,132,'#ffd321',4);
   tape(c,0,s.speed,10,2.8,s.speeds);
   if(s.speeds) for(const [key,mark] of [['Vr','R'],['Vx','X'],['Vg','G'],['Vy','Y']]){
+    if (!Number.isFinite(s.speeds[key])) continue;
     const y=132-(s.speeds[key]-s.speed)*2.8;
     if(y<37 || y>208)continue;
     box(c,61,y-6,12,12,'#0b0d0f');label(c,mark,67,y,11,cyan);

@@ -8,7 +8,7 @@ Overview with screenshots: https://arturodiaz.com/gtn750/
 
 ## What you need
 
-- A Mac running **X-Plane 12** (12.1 or later, for its built-in web API) with the Laminar **Cessna 172 SP G1000**. The bridge drives that aircraft's GPS and autopilot and refuses others.
+- A Mac running **X-Plane 12** (12.1 or later, for its built-in web API) with the Laminar **Cessna 172 SP G1000** or the compatible **Cessna T210L** from the local 210_model project. Both use the built-in GPS and autopilot.
 - The **FlyWithLua** plugin for X-Plane 12.
 - **Python 3.10+**. No packages to install.
 - An **iPad** for the GTN, autopilot and engine monitor, and optionally an **iPhone** for the two G5s, on the same Wi-Fi as the Mac. Any modern browser works, including one on the Mac itself.
@@ -30,7 +30,7 @@ Overview with screenshots: https://arturodiaz.com/gtn750/
 
 ## Run
 
-1. Start X-Plane and load a flight in the **Cessna 172 SP G1000**. If X-Plane was already running when you copied the script, reload FlyWithLua's scripts from its menu.
+1. Start X-Plane and load a flight in the **Cessna 172 SP G1000** or **Cessna T210L**. If X-Plane was already running when you copied the script, reload FlyWithLua's scripts from its menu.
 2. Start the bridge:
    ```sh
    python3 server.py
@@ -75,7 +75,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 ## Troubleshooting
 
 - **"X-Plane offline" or dashes everywhere**: no flight is loaded, or X-Plane's web API is off. Load a flight, and check X-Plane's Network settings.
-- **Loading a procedure or flight plan change fails**: the aircraft is not the Laminar C172 G1000, or `GTNTraining.lua` is not loaded (check FlyWithLua's menu, and that `Output/GTNTraining` exists).
+- **Loading a procedure or flight plan change fails**: select the compatible T210L or Laminar C172 G1000, or `GTNTraining.lua` is not loaded (check FlyWithLua's menu, and that `Output/GTNTraining` exists).
 - **The iPad cannot open the page**: confirm both devices are on the same Wi-Fi and try the Mac's IP address instead of the `.local` name. macOS may ask to allow Python to accept incoming connections.
 - **Keys do nothing and a "read only" banner shows**: the bridge was started with `--require-key`; pair the device as described above.
 
@@ -98,4 +98,4 @@ Working notes from the build are in [docs/NOTES.md](docs/NOTES.md).
 
 ## Limits
 
-Only the Laminar C172 G1000 is supported for now. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+The supported aircraft are the Laminar C172 G1000 and the locally built Cessna T210L. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
