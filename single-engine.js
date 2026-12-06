@@ -296,7 +296,9 @@ function renderTit(chart,tit,n){
 function fitMonitor(){
   const monitor=el('engineMonitor'),main=document.querySelector('main'),style=getComputedStyle(main);
   const W=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),H=main.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-4;
-  const aspect=Math.max(.45,Math.min(1.7,W/H)),h=Math.max(470,420/aspect),w=h*aspect,z=Math.min(W/w,H/h);
+  // Beside the GTN (framed) the design size follows the frame more closely, so readings are not zoomed down as far.
+  const framed=document.documentElement.classList.contains('framed'),minH=framed?400:470,minW=framed?380:420;
+  const aspect=Math.max(.45,Math.min(1.7,W/H)),h=Math.max(minH,minW/aspect),w=h*aspect,z=Math.min(W/w,H/h);
   monitor.style.width=w+'px';monitor.style.height=h+'px';monitor.style.zoom=z;
   monitor.style.setProperty('--arc',Math.round(Math.min(150,Math.max(100,h*.2)))+'px');
 }
