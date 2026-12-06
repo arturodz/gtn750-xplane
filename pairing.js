@@ -12,6 +12,7 @@ const panelPairing = (() => {
 // Full-screen toggle for tablets. Hidden where the browser has no full-screen API (iPhone Safari)
 // or the panel already runs full screen from the Home Screen icon.
 const panelFramed = window.top !== window;  // inside /gtn-engine
+if (panelFramed) document.documentElement.classList.add('framed');
 function fullscreenKey(button) {
   const doc = panelFramed ? window.top.document : document, root = doc.documentElement;
   if (panelFramed && button && !button.closest('.bezel')) { button.hidden = true; return; }

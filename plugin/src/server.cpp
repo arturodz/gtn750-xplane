@@ -331,7 +331,8 @@ void PanelServer::routes() {
         static const std::regex tile_re("/map/(terrain|relief|airports|water|context|fixes)/(-?\\d{1,2})/(-?\\d{1,3})");
         std::smatch m;
         if (target == "/") return file("index.html");
-        if (target == "/g5" || target == "/avionics" || target == "/engines" || target == "/single-engine" || target == "/gtn-engine") return file(target.substr(1) + ".html");
+        if (target == "/g5" || target == "/avionics" || target == "/engines" || target == "/single-engine") return file(target.substr(1) + ".html");
+        if (target == "/gtn-engine") return file("index.html");
         if (target == "/g5.js" || target == "/avionics.js" || target == "/engines.js" || target == "/single-engine.js" || target == "/units.js") return file(target.substr(1));
         if ((target == "/pair" || target == "/pair-g5") && req.remote_addr == "127.0.0.1" &&
             (req.get_header_value("Host") == fmt("localhost:%d", config_.port) || req.get_header_value("Host") == fmt("127.0.0.1:%d", config_.port))) {

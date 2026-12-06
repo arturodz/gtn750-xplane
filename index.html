@@ -342,6 +342,12 @@ function panelOverflow(){
   r.classList.remove('fit');const h=r.scrollHeight,w=r.scrollWidth;r.classList.add('fit');
   return Math.max(Math.max(h,innerHeight)/innerHeight,w/innerWidth);
 }
+if(location.pathname==='/gtn-engine'){
+  // ponytail: the 1 engine page in a frame, so its code stays in one place.
+  document.body.classList.add('withEngine');
+  const f=document.createElement('iframe');f.id='engineFrame';f.src='/single-engine';f.title='Engine monitor';
+  document.querySelector('main>aside').after(f);
+}
 function fitPanel(){
   const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
   const full=!!(doc.fullscreenElement||doc.webkitFullscreenElement||navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);

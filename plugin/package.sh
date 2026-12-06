@@ -11,7 +11,7 @@ rm -rf "$dest"
 mkdir -p "$dest/$platform" "$dest/web/fonts"
 cp "$xpl" "$dest/$platform/GTN750.xpl"
 cd "$repo"
-cp index.html g5.html avionics.html engines.html single-engine.html gtn-engine.html cockpit.js navigation.js waypoints.js practice.js pairing.js g5.js avionics.js engines.js single-engine.js units.js \
+cp index.html g5.html avionics.html engines.html single-engine.html cockpit.js navigation.js waypoints.js practice.js pairing.js g5.js avionics.js engines.js single-engine.js units.js \
    panel.css gtn.css ./*.webp coast.json manifest.json map-context.zip "$dest/web/"
 cp fonts/*.ttf "$dest/web/fonts/"
 cp plugin/README.txt "$dest/README.txt"
