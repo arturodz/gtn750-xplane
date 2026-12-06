@@ -299,6 +299,11 @@ body.withEngine.landscape main>#sim{grid-row:3}body.withEngine.landscape main>#f
 body.withEngine:not(.landscape) #engineFrame{height:42vh}
 /* A more compact GFC 500 leaves the engine monitor the height it needs to read at a glance. */
 body.withEngine.landscape main>aside{zoom:.72}
+/* The compact GFC keeps readable lettering: larger type inside the smaller panel. */
+body.withEngine.landscape aside button{font-size:19px;letter-spacing:.03em}
+body.withEngine.landscape aside h2{font-size:20px}
+body.withEngine.landscape .gmc .dial small,body.withEngine.landscape .gmc #pitchWheel small{font-size:16px}
+body.withEngine.landscape .gmc .dial strong,body.withEngine.landscape .gmc #pitchWheel strong{font-size:18px}
 
 /* B3: JPI EDM-900 look in the landscape side column. Arc dials for MAP/RPM, a strip with power, title and OAT, the
    segmented cylinder bars, three bar gauges (oil, fuel flow) and the electrical/fuel readouts. The wrappers become
