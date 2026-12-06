@@ -13,6 +13,7 @@ body.landscape main{width:auto;max-width:none;margin:0;box-sizing:border-box;gri
 body.landscape #engineMonitor [data-field="map"],body.landscape #engineMonitor [data-field="rpm"]{--dh:var(--arc,112px)}
 footer{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;height:calc(30px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);font-size:13px;color:#bdc9d0}
 #fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;color:#bdc9d0}#fullscreen[hidden]{display:none}
+html.framed footer{display:none}html.framed body.landscape main{height:calc(100dvh - 28px);padding:0}html.framed #unitsKey{right:4px;height:26px}
 </style>
 <body class="landscape">
 <main>
