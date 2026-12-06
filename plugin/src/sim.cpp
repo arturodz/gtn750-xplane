@@ -151,6 +151,8 @@ void set_number(const std::string& name, double v) {
         throw Unavailable("Dataref is not numeric: " + name);
 }
 
+bool has_command(const std::string& name) { return XPLMFindCommand(name.c_str()) != nullptr; }
+
 void command(const std::string& name) {
     XPLMCommandRef cmd = XPLMFindCommand(name.c_str());
     if (!cmd) throw Unavailable("Unknown command " + name);
@@ -493,6 +495,37 @@ void command(const std::string& name) {
     main_thread().call([name] { xp::command(name); });
 }
 
+namespace {
+// Aircraft with their own ADF panel (CIS Navajo Chieftain, ...) put adf1_power back every frame from their knob, so a
+// written value doesn't stick. They do follow X-Plane's ADF commands, which turn that knob: try the command for the
+// mode, then step the knob towards it.
+template <typename Check>
+bool adf_mode_by_command(long long mode, Check check) {
+    const std::string power = RADIO + "adf1_power";
+    auto settled = [&] {
+        for (int frame = 0; frame < 10; ++frame)
+            if (main_thread().call(check)) return true;
+        return false;
+    };
+    std::string direct = "sim/radios/adf1_power_mode_" + std::to_string(mode);
+    if (main_thread().call([direct] { return xp::has_command(direct); })) {
+        main_thread().call([direct] { xp::command(direct); });
+        if (settled()) return true;
+    }
+    for (int step = 0; step < 4; ++step) {
+        double now = main_thread().call([power] { return xp::number(power); });
+        if (std::fabs(now - double(mode)) <= 0.05) return true;
+        std::string cmd = std::string("sim/radios/adf1_power_mode_") + (now < double(mode) ? "up" : "down");
+        if (!main_thread().call([cmd] { return xp::has_command(cmd); })) return false;
+        main_thread().call([cmd] { xp::command(cmd); });
+        if (settled()) return true;
+        double after = main_thread().call([power] { return xp::number(power); });
+        if (std::fabs(after - now) <= 0.05) return false;  // the knob didn't move: give up
+    }
+    return false;
+}
+}  // namespace
+
 void control(const std::string& action, const json& jvalue) {
     if (auto* cmd = lookup(commands(), action)) {
         command(*cmd);
@@ -561,7 +594,10 @@ void control(const std::string& action, const json& jvalue) {
         return std::fabs(actual - target) <= (act == "baro_hundredths" ? 0.001 : 0.05);
     };
     // Read back on the next frame too, in case the aircraft applies the value in its own flight loop.
-    if (!main_thread().call(check) && !main_thread().call(check)) throw Unavailable("Aircraft did not accept the selected value");
+    if (main_thread().call(check) || main_thread().call(check)) return;
+    if (act == "adfMode" && adf_mode_by_command(value, check)) return;
+    double held = main_thread().call([name] { return xp::number(name); });
+    throw Unavailable("Aircraft did not accept the selected value (" + name + " stayed at " + std::to_string((long long)py_round(held)) + ")");
 }
 
 // --- engine monitor

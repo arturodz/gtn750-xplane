@@ -1,10 +1,12 @@
 // Radio stack page. It changes the radios it tests, so run it against the plugin's test server (stub X-Plane), not a real flight:
 //   GTN_TEST_SERVER=1 node automation/test_avionics.cjs   (see plugin/README.md)
+// GTN_AVIONICS_PORT=8751 runs it against the twin test server, whose ADF knob only follows X-Plane's ADF commands.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
+const base = `http://localhost:${process.env.GTN_AVIONICS_PORT || 8750}`;
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
-  const state = async () => (await fetch('http://localhost:8750/avionics-state')).json();
+  const state = async () => (await fetch(base+'/avionics-state')).json();
   const until = async (test, what) => {
     for (let i = 0; i < 40; i++) { if (test(await state())) return; await new Promise(r => setTimeout(r, 100)); }
     assert.fail('Aircraft did not show: '+what);
@@ -14,7 +16,7 @@ const {chromium} = require('playwright-core');
     const page = await browser.newPage({viewport:{width:800,height:1280},hasTouch:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://localhost:8750/avionics');
+    await page.goto(base+'/avionics');
     await page.waitForFunction(() => document.querySelector('output').hidden);
     assert.match(await page.locator('#connection').innerText(), /Controls enabled · X-Plane/);
     // Every radio fits a tablet in both orientations, with no scrolling.

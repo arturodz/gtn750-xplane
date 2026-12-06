@@ -59,6 +59,7 @@ json value(const std::string& name);            // like the X-Plane web API: int
 std::string text(const std::string& name);      // byte dataref up to the first NUL
 void set_number(const std::string& name, double v);
 void command(const std::string& name);          // XPLMCommandOnce
+bool has_command(const std::string& name);
 std::string aircraft_file();                    // file name of the user aircraft (.acf)
 void forget();                                  // drop cached handles (aircraft change)
 }  // namespace xp

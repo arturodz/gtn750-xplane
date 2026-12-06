@@ -67,6 +67,7 @@ jobs:
           sleep 3
           export NODE_PATH=/tmp/pw/node_modules GTN_TEST_SERVER=1 GTN_TWIN_PORT=8751
           node automation/test_avionics.cjs
+          GTN_AVIONICS_PORT=8751 node automation/test_avionics.cjs
           node automation/test_switcher.cjs
           node automation/test_g5.cjs
           node automation/test_engines.cjs

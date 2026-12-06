@@ -1,5 +1,6 @@
 // A tiny stand-in for X-Plane's XPLM library so the plugin can run as a desktop program in tests.
 // Datarefs hold plain values, commands mostly only count, and the GPS keeps whatever flight plan text it is given.
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -71,7 +72,13 @@ void stub_set_array(const char* name, const std::vector<double>& values, XPLMDat
     r->type = type;
     r->array = values;
 }
-float stub_run_flight_loop() { return loop_fn ? loop_fn(0.02f, 0.02f, 0, nullptr) : 0; }
+int stub_adf_knob = -1;
+
+float stub_run_flight_loop() {
+    // An aircraft with its own ADF knob puts adf1_power back every frame, as the CIS Navajo Chieftain does.
+    if (stub_adf_knob >= 0) get("sim/cockpit2/radios/actuators/adf1_power")->value = stub_adf_knob;
+    return loop_fn ? loop_fn(0.02f, 0.02f, 0, nullptr) : 0;
+}
 
 static void parse_plan() {
     plans[0].clear();
@@ -147,6 +154,15 @@ void XPLMCommandOnce(XPLMCommandRef c) {
         std::swap(get(act + radio + "_frequency_hz" + khz)->value, get(act + radio + "_standby_frequency_hz" + khz)->value);
     } else if (n == "sim/audio_panel/transmit_audio_com1" || n == "sim/audio_panel/transmit_audio_com2") {
         get(act + "audio_com_selection")->value = n.back() == '1' ? 6 : 7;
+    } else if (n.rfind(radios + "adf1_power_mode_", 0) == 0) {
+        Ref* power = get(act + "adf1_power");
+        std::string mode = n.substr(radios.size() + 16);
+        int knob = int(power->value);
+        if (mode == "up") knob = std::min(knob + 1, 4);
+        else if (mode == "down") knob = std::max(knob - 1, 0);
+        else knob = std::atoi(mode.c_str());
+        power->value = knob;
+        if (stub_adf_knob >= 0) stub_adf_knob = knob;
     } else if (n == "sim/transponder/transponder_ident") {
         get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
     }

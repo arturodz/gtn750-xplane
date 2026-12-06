@@ -69,6 +69,7 @@ static void twin() {
     engines({2400, 2380}, {36.5, 36.2}, {0.0212, 0.0205}, {78, 74}, {190, 196},
             {{740, 752, 735, 760, 748, 745}, {744, 739, 758, 751, 742, 747}}, {{190, 196, 188, 201, 193, 192}, {194, 190, 238, 199, 191, 195}});
     stub_set_number("sim/aircraft/engine/acf_critalt", 6096, xplmType_Float);
+    stub_adf_knob = 2;
     stub_set_array("sim/cockpit2/engine/indicators/ITT_deg_C", per_engine({760, 772}), xplmType_FloatArray);
     stub_set_array("sim/cockpit2/engine/indicators/fuel_pressure_psi", per_engine({24, 23.5}), xplmType_FloatArray);
     stub_set_array("sim/cockpit2/electrical/generator_amps", {32, 30, 0, 0, 0, 0, 0, 0}, xplmType_FloatArray);
