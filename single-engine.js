@@ -302,4 +302,9 @@ function fitMonitor(){
   monitor.style.width=w+'px';monitor.style.height=h+'px';monitor.style.zoom=z;
   monitor.style.setProperty('--arc',Math.round(Math.min(150,Math.max(100,h*.2)))+'px');
 }
+// Beside the GTN the units key sits by Limits, inside the monitor, not in a footer the frame may not show.
+addEventListener('DOMContentLoaded',()=>{
+  const key=document.getElementById('unitsKey');
+  if(key && document.documentElement.classList.contains('framed'))document.querySelector('.powerGroup h2').append(key);
+});
 addEventListener('resize',fitMonitor);fitMonitor();
