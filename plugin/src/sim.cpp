@@ -499,9 +499,25 @@ void command(const std::string& name) {
     main_thread().call([name] { xp::command(name); });
 }
 
+// A GFC 500 arms altitude capture by itself in VS and IAS. KFC-style autopilots (the Carenado T210M's KFC 225)
+// wait for an ARM press this panel doesn't have, and fly through the selected altitude. Runs a frame after the change.
+void arm_altitude_capture() {
+    main_thread().call([] {
+        try {
+            bool vs = xp::number(AP + "vvi_status") > 0, ias = xp::number(AP + "speed_status") > 0;
+            if ((!vs && !ias) || xp::number(AP + "altitude_hold_status") != 0 || xp::number(AP + "altitude_hold_armed") != 0) return;
+            double ahead = xp::number(AP + "altitude_dial_ft") - xp::number("sim/cockpit2/gauges/indicators/altitude_ft_pilot");
+            double rate = vs ? xp::number(AP + "vvi_dial_fpm") : xp::number("sim/cockpit2/gauges/indicators/vvi_fpm_pilot");
+            if (std::fabs(ahead) > 50 && ahead * rate > 0) xp::command("sim/autopilot/altitude_arm");
+        } catch (const Unavailable&) {
+        }
+    });
+}
+
 void control(const std::string& action, const json& jvalue) {
     if (auto* cmd = lookup(commands(), action)) {
         command(*cmd);
+        if (action == "VS" || action == "IAS") arm_altitude_capture();
         return;
     }
     if (!jvalue.is_number_integer()) throw BadRequest("Expected integer");
@@ -568,6 +584,7 @@ void control(const std::string& action, const json& jvalue) {
     };
     // Read back on the next frame too, in case the aircraft applies the value in its own flight loop.
     if (!main_thread().call(check) && !main_thread().call(check)) throw Unavailable("Aircraft did not accept the selected value");
+    if (act == "altitude" || act == "vs") arm_altitude_capture();
 }
 
 // --- engine monitor
