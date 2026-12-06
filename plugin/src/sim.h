@@ -2,6 +2,7 @@
 // server threads hand work to the flight loop through MainThread and read sampled feeds.
 #pragma once
 
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <functional>
@@ -15,14 +16,19 @@ namespace gtn {
 
 class MainThread {
 public:
-    // Run fn on the main thread and wait for its result (or exception). Captures must be by value:
-    // after a timeout the task may still run later.
+    // Run fn on the main thread and wait for its result (or exception). Captures must be by value.
+    // A call that times out is cancelled: fn never runs later, so a retry cannot apply it twice.
     template <typename F>
     auto call(F fn, double timeout = 3.0) -> decltype(fn()) {
         using R = decltype(fn());
+        enum : int { Pending, Running, Cancelled };
         auto promise = std::make_shared<std::promise<R>>();
+        auto state = std::make_shared<std::atomic<int>>(Pending);
         auto future = promise->get_future();
-        post([promise, fn]() mutable {
+        Task task;
+        task.run = [promise, state, fn]() mutable {
+            int expected = Pending;
+            if (!state->compare_exchange_strong(expected, Running)) return;  // timed out or plugin stopping
             try {
                 if constexpr (std::is_void_v<R>) {
                     fn();
@@ -33,23 +39,41 @@ public:
             } catch (...) {
                 promise->set_exception(std::current_exception());
             }
-        });
-        if (future.wait_for(std::chrono::duration<double>(timeout)) != std::future_status::ready)
-            throw Unavailable("X-Plane did not respond");
+        };
+        task.cancel = [promise, state] {
+            int expected = Pending;
+            if (state->compare_exchange_strong(expected, Cancelled))
+                promise->set_exception(std::make_exception_ptr(Unavailable("Plugin is stopping")));
+        };
+        post(std::move(task));
+        if (future.wait_for(std::chrono::duration<double>(timeout)) != std::future_status::ready) {
+            int expected = Pending;
+            if (state->compare_exchange_strong(expected, Cancelled)) throw Unavailable("X-Plane did not respond");
+            // Already running on the main thread: it finishes promptly, so take its result.
+        }
         return future.get();
     }
-    void post(std::function<void()> task);
+    struct Task {
+        std::function<void()> run;
+        std::function<void()> cancel;  // called instead of run when the plugin stops first
+    };
+    void post(Task task);
     void pump();  // flight loop: run queued tasks
-    void stop();  // plugin disabled: refuse new work
+    void stop();  // plugin disabled: refuse new work and release every waiting caller at once
     void start();
 
 private:
     std::mutex mutex_;
-    std::deque<std::function<void()>> tasks_;
+    std::deque<Task> tasks_;
     bool running_ = false;
 };
 
 MainThread& main_thread();
+
+// X-Plane's log may only be written from the main thread: other threads queue their lines,
+// and the flight loop (and enable / disable) writes them out.
+void log(const std::string& message);
+void flush_log();  // main thread
 
 // --- main-thread-only dataref helpers
 namespace xp {
@@ -106,7 +130,7 @@ struct Snapshot {
     bool valid = false;
     std::string route;       // route.txt: FMS text, "\n--GPS--\n", native rows
     std::string transition;  // transition.txt
-    std::optional<std::string> direct;  // direct.txt, once written
+    std::optional<std::string> direct;  // direct.txt: the active Direct-To ("id lat lon"), kept across plugin reloads
 };
 Snapshot snapshot();                                      // any thread
 void sync();                                              // main thread

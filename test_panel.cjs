@@ -90,7 +90,7 @@ const { chromium } = require('playwright-core');
     await tap('Back');
     // Open bridge: a keyless request from this machine is accepted (and this unknown action is then rejected as invalid, so nothing reaches the sim).
     assert.equal((await page.request.post('http://localhost:8750/control',{data:{action:'no-such-control'}})).status(),400);
-    assert.equal((await page.request.get('http://localhost:8750/mpda-rnp04.pdf')).status(),200);
+    assert.equal((await page.request.get('http://localhost:8750/mpda-rnp04.pdf')).status(),404);
     await tap('Home');await tap('PROC');await tap('Approach');await tap('Airport · MPDA');
     const search=page.getByRole('textbox',{name:'Airport identifier or name'});
     await search.fill('7S3');await page.getByRole('button',{name:/^7S3 ·/}).tap();

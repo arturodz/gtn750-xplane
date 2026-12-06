@@ -20,19 +20,19 @@ MainThread& main_thread() {
     return instance;
 }
 
-void MainThread::post(std::function<void()> task) {
+void MainThread::post(Task task) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!running_) throw Unavailable("Plugin is stopping");
     tasks_.push_back(std::move(task));
 }
 
 void MainThread::pump() {
-    std::deque<std::function<void()>> work;
+    std::deque<Task> work;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         work.swap(tasks_);
     }
-    for (auto& task : work) task();
+    for (auto& task : work) task.run();
 }
 
 void MainThread::start() {
@@ -41,13 +41,35 @@ void MainThread::start() {
 }
 
 void MainThread::stop() {
-    std::deque<std::function<void()>> pending;
+    std::deque<Task> pending;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         running_ = false;
         pending.swap(tasks_);
     }
-    // Dropping the tasks breaks their promises, so waiting web threads get an error instead of hanging.
+    // Fail every queued call now, so web threads waiting on X-Plane return at once instead of
+    // sitting out their timeout while XPluginDisable joins them on the main thread.
+    for (auto& task : pending)
+        if (task.cancel) task.cancel();
+}
+
+namespace {
+std::mutex log_mutex;
+std::vector<std::string> log_lines;
+}  // namespace
+
+void log(const std::string& message) {
+    std::lock_guard<std::mutex> lock(log_mutex);
+    if (log_lines.size() < 200) log_lines.push_back("GTN750: " + message + "\n");
+}
+
+void flush_log() {
+    std::vector<std::string> lines;
+    {
+        std::lock_guard<std::mutex> lock(log_mutex);
+        lines.swap(log_lines);
+    }
+    for (auto& line : lines) XPLMDebugString(line.c_str());
 }
 
 // ------------------------------------------------------------------------------------------- dataref helpers
@@ -58,12 +80,26 @@ std::unordered_map<std::string, XPLMDataRef>& cache() {
     static std::unordered_map<std::string, XPLMDataRef> refs;
     return refs;
 }
+std::unordered_map<std::string, double>& misses() {  // missing dataref -> when to look again
+    static std::unordered_map<std::string, double> names;
+    return names;
+}
 XPLMDataRef find(const std::string& name) {
     auto& refs = cache();
     auto it = refs.find(name);
     if (it != refs.end()) return it->second;
+    // A missing dataref is not looked up every frame, but again every few seconds: an aircraft plugin
+    // may publish it a little after the aircraft loads.
+    double now = now_seconds();
+    auto miss = misses().find(name);
+    if (miss != misses().end() && now < miss->second) return nullptr;
     XPLMDataRef ref = XPLMFindDataRef(name.c_str());
-    if (ref) refs[name] = ref;  // a missing dataref may appear once an aircraft plugin publishes it
+    if (ref) {
+        refs[name] = ref;
+        misses().erase(name);
+    } else {
+        misses()[name] = now + 5;
+    }
     return ref;
 }
 XPLMDataRef need(const std::string& name) {
@@ -73,7 +109,10 @@ XPLMDataRef need(const std::string& name) {
 }
 }  // namespace
 
-void forget() { cache().clear(); }
+void forget() {
+    cache().clear();
+    misses().clear();
+}
 
 bool has(const std::string& name) { return find(name) != nullptr; }
 
@@ -606,7 +645,13 @@ namespace {
 struct Profile {
     long long count = 0;
     json limits = json::object();
+    std::optional<bool> itt_is_c;  // Plane Maker's ITT unit; ITT_deg_C follows it despite its name
 };
+
+// TIT in °F from the ITT_deg_C dataref, which X-Plane reports in the aircraft's own unit (acf/_ITT_is_C).
+double tit_fahrenheit(const Profile& profile, double value) {
+    return profile.itt_is_c == std::optional<bool>(false) ? value : value * 1.8 + 32;
+}
 
 Profile engine_profile(const fs::path& path) {
     static std::mutex m;
@@ -644,6 +689,7 @@ Profile engine_profile(const fs::path& path) {
     Profile profile;
     long long count = (long long)get("acf/_num_cylinders").value_or(0);
     profile.count = (1 <= count && count <= 12) ? count : 0;
+    if (auto itt_c = get("acf/_ITT_is_C"); itt_c && (*itt_c == 0 || *itt_c == 1)) profile.itt_is_c = *itt_c == 1;
     auto rpm = get("_engn/0/_RSC_redline_ENGN");
     if (!rpm || *rpm == 0) rpm = get("acf/_RSC_redline_ENGN");
     if (rpm && *rpm > 0) profile.limits["rpm"] = json{{"redHigh", *rpm}};
@@ -776,7 +822,7 @@ json engine_monitor(const fs::path& install) {
     if (turbo && values["itt"].is_array() && n.is_number_integer() && n.get<long long>() > 0)
         for (size_t i = 0; i < values["itt"].size() && (long long)i < n.get<long long>(); ++i) {
             double t = values["itt"][i].get<double>();
-            if (std::isfinite(t)) tit.push_back(t * 1.8 + 32);
+            if (std::isfinite(t)) tit.push_back(tit_fahrenheit(profile, t));
         }
     if (tit.empty() && limits.contains("tit")) limits.erase("tit");
     json result;
@@ -937,7 +983,7 @@ json engines_state(const fs::path& install) {
         engine["egtCyl"] = egts;
         engine["chtCyl"] = chts;
         json itt = at("itt", e);
-        engine["tit"] = (turbo && itt.is_number()) ? json(to_f(itt.get<double>())) : json();
+        engine["tit"] = (turbo && itt.is_number()) ? json(tit_fahrenheit(profile, itt.get<double>())) : json();
         engine["amps"] = at("genAmps", e);
         engines.push_back(engine);
     }

@@ -35,10 +35,11 @@ static SRes mem_seek(ISeekInStreamPtr pp, Int64 *pos, ESzSeek origin) {
     return SZ_OK;
 }
 
+void gtn_7z_init(void) { CrcGenerateTable(); }
+
 int gtn_7z_extract_first(const unsigned char *data, size_t size, unsigned char **out, size_t *out_size) {
     static const ISzAlloc alloc = {SzAlloc, SzFree};
     static const ISzAlloc alloc_temp = {SzAllocTemp, SzFreeTemp};
-    static int crc_ready = 0;
     MemInStream stream;
     CLookToRead2 look;
     CSzArEx db;
@@ -51,10 +52,6 @@ int gtn_7z_extract_first(const unsigned char *data, size_t size, unsigned char *
 
     *out = NULL;
     *out_size = 0;
-    if (!crc_ready) {
-        CrcGenerateTable();
-        crc_ready = 1;
-    }
     stream.vt.Read = mem_read;
     stream.vt.Seek = mem_seek;
     stream.data = data;
@@ -72,6 +69,15 @@ int gtn_7z_extract_first(const unsigned char *data, size_t size, unsigned char *
     res = SzArEx_Open(&db, &look.vt, &alloc, &alloc_temp);
     for (i = 0; res == SZ_OK && i < db.NumFiles && !found; i++) {
         if (SzArEx_IsDir(&db, i)) continue;
+        {
+            /* SzArEx_Extract allocates the whole solid block the file is in: check sizes first. */
+            UInt32 folder = db.FileToFolder[i];
+            if (SzArEx_GetFileSize(&db, i) > GTN_7Z_MAX_UNPACK ||
+                (folder != (UInt32)-1 && SzAr_GetFolderUnpackSize(&db.db, folder) > GTN_7Z_MAX_UNPACK)) {
+                res = SZ_ERROR_MEM;
+                break;
+            }
+        }
         res = SzArEx_Extract(&db, &look.vt, i, &block, &buffer, &buffer_size, &offset, &processed, &alloc, &alloc_temp);
         if (res == SZ_OK) {
             *out = (unsigned char *)malloc(processed ? processed : 1);

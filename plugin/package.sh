@@ -2,8 +2,9 @@
 # Assemble the X-Plane plugin folder: dist/GTN750/{win_x64 or mac_x64/GTN750.xpl, web/, README.txt}.
 #     plugin/package.sh <path to GTN750.xpl> [output folder, default dist] [win_x64 | mac_x64, default win_x64]
 set -euo pipefail
-xpl="$1"
+xpl="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 out="${2:-dist}"
+mkdir -p "$out" && out="$(cd "$out" && pwd)"  # absolute: the copies below run from the repo root
 platform="${3:-win_x64}"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 dest="$out/GTN750"

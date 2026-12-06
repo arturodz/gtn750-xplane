@@ -1,13 +1,17 @@
 // Migrate the key from previously paired tabs so Safari can reuse it on this origin.
 const panelPairing = (() => {
+  // A browser that blocks web storage throws on every access: keep the key in memory then.
+  const get = (store, k) => { try { return window[store].getItem(k); } catch (e) { return null; } };
+  const put = (store, k, v) => { try { window[store].setItem(k, v); } catch (e) {} };
+  const drop = (store, k) => { try { window[store].removeItem(k); } catch (e) {} };
   const supplied = new URLSearchParams(location.hash.slice(1)).get('key');
-  const key = supplied || sessionStorage.getItem('panelKey') || localStorage.getItem('panelKey');
+  let key = supplied || get('sessionStorage', 'panelKey') || get('localStorage', 'panelKey');
   if (key) {
-    localStorage.setItem('panelKey',key);
-    sessionStorage.removeItem('panelKey');
+    put('localStorage', 'panelKey', key);
+    drop('sessionStorage', 'panelKey');
   }
   // On an open bridge (the default) every device on the local network may control the sim.
-  return {key:()=>localStorage.getItem('panelKey')||(panelOpen?'lan':null)};
+  return {key:()=>get('localStorage', 'panelKey')||key||(panelOpen?'lan':null)};
 })();
 // Full-screen toggle for tablets. Hidden where the browser has no full-screen API (iPhone Safari)
 // or the panel already runs full screen from the Home Screen icon.

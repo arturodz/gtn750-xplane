@@ -1148,6 +1148,13 @@ std::string Nav::make_edit(const std::string& raw_in, const json& msg) {
 
 // ------------------------------------------------------------------------------------------- map tiles
 
+json Nav::tile(bool fixes, int lat, int lon) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto& tiles = fixes ? navigation_tiles() : airport_tiles();
+    auto it = tiles.find({lat, lon});
+    return it == tiles.end() ? json::array() : it->second;
+}
+
 const std::map<std::pair<int, int>, json>& Nav::airport_tiles() {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (apt_tiles_loaded_) return apt_tiles_;

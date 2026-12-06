@@ -20,6 +20,7 @@
 #define CPPHTTPLIB_LISTEN_BACKLOG 128
 #include "httplib.h"
 
+#include "sevenzip.h"
 #include "sim.h"
 
 #include "XPLMUtilities.h"
@@ -27,11 +28,6 @@
 namespace gtn {
 
 namespace {
-
-void log(const std::string& message) {
-    std::string line = "GTN750: " + message + "\n";
-    XPLMDebugString(line.c_str());
-}
 
 std::string dumps(const json& j) { return j.dump(-1, ' ', true, json::error_handler_t::replace); }
 
@@ -145,7 +141,11 @@ bool trusted_host(const std::string& header, const std::string& pc_name) {
     if (inet_pton(AF_INET, host.c_str(), v4) == 1 || host == "localhost") return true;
     std::string name = pc_name;
     for (auto& c : name) c = char(std::tolower((unsigned char)c));
-    return !name.empty() && (host == name || starts_with(host, name + "."));
+    if (name.empty()) return false;
+    // The bare name or the name in a home-network suffix only: "pc.evil.example" must not pass.
+    for (const char* suffix : {"", ".local", ".lan", ".home"})
+        if (host == name + suffix) return true;
+    return false;
 }
 
 // Cross-site requests: another web page open on the tablet or the PC must not press panel keys. The panel
@@ -236,6 +236,16 @@ std::vector<std::string> local_addresses() {
     return out;
 }
 
+namespace {
+std::mutex addresses_mutex;
+std::vector<std::string> addresses_cache;
+}  // namespace
+
+std::vector<std::string> cached_local_addresses() {
+    std::lock_guard<std::mutex> lock(addresses_mutex);
+    return addresses_cache;
+}
+
 // ------------------------------------------------------------------------------------------- server
 
 PanelServer::PanelServer(Config config)
@@ -244,6 +254,7 @@ PanelServer::PanelServer(Config config)
 PanelServer::~PanelServer() { stop(); }
 
 bool PanelServer::start() {
+    gtn_7z_init();  // before any web thread can open a DSF archive
     http_ = std::make_unique<httplib::Server>();
     http_->new_task_queue = [] { return new httplib::ThreadPool(CPPHTTPLIB_THREAD_POOL_COUNT); };
     // Each idle keep-alive connection holds a worker; keep them short so several displays never starve.
@@ -252,7 +263,15 @@ bool PanelServer::start() {
     char name[256] = {0};
     if (gethostname(name, sizeof name - 1) == 0) pc_name_ = name;
     http_->set_default_headers({{"X-Content-Type-Options", "nosniff"}, {"X-Frame-Options", "DENY"}});
+    // Bodies are tiny (controls are under 2 KB): refuse anything bigger before it is buffered.
+    http_->set_payload_max_length(4096);
     http_->set_pre_routing_handler([this](const httplib::Request& req, httplib::Response& res) {
+        std::string encoding = req.get_header_value("Transfer-Encoding");
+        for (auto& c : encoding) c = char(std::tolower((unsigned char)c));
+        if (encoding.find("chunked") != std::string::npos) {  // the length limit does not cover chunked bodies
+            send_error(res, 411, "Send a Content-Length");
+            return httplib::Server::HandlerResponse::Handled;
+        }
         if (trusted_host(req.get_header_value("Host"), pc_name_)) return httplib::Server::HandlerResponse::Unhandled;
         send_error(res, 403, "Open the panel by this PC's IP address");
         return httplib::Server::HandlerResponse::Handled;
@@ -264,7 +283,24 @@ bool PanelServer::start() {
         http_.reset();
         return false;
     }
-    thread_ = std::thread([this] { http_->listen_after_bind(); });
+    listen_done_ = false;
+    thread_ = std::thread([this] {
+        http_->listen_after_bind();
+        listen_done_ = true;
+    });
+    // Return only once the listener runs (or has failed), so stop() can always close it.
+    while (!http_->is_running() && !listen_done_) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    // Name lookups (getaddrinfo) can stall on slow DNS or mDNS: do them here, never on X-Plane's thread.
+    addresses_ = std::thread([port = config_.port] {
+        auto found = local_addresses();
+        {
+            std::lock_guard<std::mutex> lock(addresses_mutex);
+            addresses_cache = found;
+        }
+        for (auto& a : found)
+            log(fmt("  GTN 750: http://%s:%d/   G5s: http://%s:%d/g5   Radios: http://%s:%d/avionics   1 engine: http://%s:%d/single-engine   2 engines: http://%s:%d/engines",
+                    a.c_str(), port, a.c_str(), port, a.c_str(), port, a.c_str(), port, a.c_str(), port));
+    });
     // Warm the airport index, as server.py did at start, without blocking X-Plane.
     preload_ = std::thread([this] {
         try {
@@ -280,8 +316,15 @@ bool PanelServer::start() {
 
 void PanelServer::stop() {
     if (http_) http_->stop();
-    if (thread_.joinable()) thread_.join();
+    if (thread_.joinable()) {
+        while (!listen_done_) {  // stop() is a no-op until the listener is running
+            http_->stop();
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        thread_.join();
+    }
     if (preload_.joinable()) preload_.join();
+    if (addresses_.joinable()) addresses_.join();
     http_.reset();
 }
 
@@ -362,9 +405,7 @@ void PanelServer::routes() {
                 if (layer == "relief") return send(res, map_.shaded_relief(lat, lon), "image/jpeg");
                 if (layer == "context") return send(res, map_.map_context(lat, lon), "application/json");
                 if (layer == "water") return send(res, dumps(map_.water(lat, lon)), "application/json");
-                auto& tiles = layer == "fixes" ? nav_.navigation_tiles() : nav_.airport_tiles();
-                auto it = tiles.find({lat, lon});
-                return send(res, it == tiles.end() ? "[]" : dumps(it->second), "application/json");
+                return send(res, dumps(nav_.tile(layer == "fixes", lat, lon)), "application/json");
             } catch (const BadRequest&) {
                 return send_error(res, 404);
             } catch (const NotFound&) {
@@ -378,7 +419,6 @@ void PanelServer::routes() {
                                                          "/panel.css", "/gtn.css", "/home-icons.webp", "/dto-icons.webp", "/gtn-softkeys.webp",
                                                          "/xpdr-face.webp", "/wpt-frames.webp", "/cockpit.js"};
         if (std::find(statics.begin(), statics.end(), target) != statics.end()) return file(target.substr(1));
-        if (target == "/mpda-rnp04.pdf") return file("references" + target);
         if (target == "/pairing.js") {
             try {
                 std::string body = std::string("const panelOpen=") + (config_.require_key ? "false" : "true") + ";\n" + read_file(web / "pairing.js");
@@ -431,7 +471,7 @@ void PanelServer::routes() {
                 } catch (const NotFound&) {
                     return send_error(res, 404);
                 }
-            } else if (target == "/cockpit") {
+            } else if (path == "/cockpit") {
                 payload = cockpit::state();
                 auto info = transition_lines().value_or(std::vector<std::string>{});
                 payload["transition"] = info.size() > 4 ? info[0] : "";
@@ -566,7 +606,8 @@ void PanelServer::routes() {
                     return send_error(res, 409, "GPS must be suspended at the missed approach point");
                 if (!press_any(OBS_KEYS, [] { return field_number(cockpit::state(), "seq") != 2; }, 10, 150))
                     return send_error(res, 409, "Check SUSP on the aircraft GPS");
-            } else if (action == "transfer_com1" || action == "transfer_nav1") {
+            } else if (action == "transfer_com1" || action == "transfer_nav1" || action == "transfer_com2" || action == "transfer_nav2" ||
+                       action == "transfer_adf1") {
                 std::string radio = action.substr(9);
                 cockpit::control(radio + "_standby_khz", value);
                 cockpit::control("swap_" + radio, nullptr);

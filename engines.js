@@ -96,15 +96,17 @@ function build(s) {
     `<span class="cylkey"><i></i>EGT<i class="w"></i>CHT ${units.tempUnit()}</span></h2><div class="cyls">` +
     Array.from({length:s.cylinders}, (_, c) => `<div class="cy" data-c="${c}"><b>${c+1}</b><div class="col"><i class="egt"></i><i class="chtmark"></i></div>` +
       `<output class="e">--</output><output class="c">--</output></div>`).join('') + '</div></section>').join('') : '';
-  // Static scale strips: they depend on the limits only.
-  for (const g of gauges) {
-    const band = s.limits[g.k], range = g.range(band || {}, 0);
-    for (const scale of grid.querySelectorAll(`[data-g="${g.k}"] .scale`)) {
-      scale.innerHTML = bands(band, ...range).map(([a, b, c]) => `<i class="band-${c}" style="bottom:${pct(a, range)}%;top:${100-pct(b, range)}%"></i>`).join('');
-      const track = scale.parentElement;
-      for (const red of [band?.redLow, band?.redHigh]) if (num(red) && red > range[0] && red < range[1])
-        track.insertAdjacentHTML('beforeend', `<i class="line" style="bottom:calc(${pct(red, range)}% - 1px)"></i>`);
-    }
+  // Scale strips are drawn by render(), on the same range as the fills; a new layout (or aircraft) starts afresh.
+  for (const g of GAUGES) { g.seen = 0; g.drawn = null; }
+}
+// Colour bands and redline marks of one gauge, on the range its bars fill against.
+function drawScale(g, band, range) {
+  for (const scale of $('#gauges').querySelectorAll(`[data-g="${g.k}"] .scale`)) {
+    scale.innerHTML = bands(band, ...range).map(([a, b, c]) => `<i class="band-${c}" style="bottom:${pct(a, range)}%;top:${100-pct(b, range)}%"></i>`).join('');
+    const track = scale.parentElement;
+    track.querySelectorAll('.line').forEach(l => l.remove());
+    for (const red of [band?.redLow, band?.redHigh]) if (num(red) && red > range[0] && red < range[1])
+      track.insertAdjacentHTML('beforeend', `<i class="line" style="bottom:calc(${pct(red, range)}% - 1px)"></i>`);
   }
 }
 
@@ -122,7 +124,8 @@ function render() {
     const band = s.limits[g.k];
     const seen = Math.max(0, ...s.engines.map(e => num(e[g.k]) ? e[g.k] : 0));
     g.seen = Math.max(g.seen || 0, seen);
-    const range = g.range(band || {}, g.seen);
+    const range = g.range(band || {}, g.seen), drawn = range.join();
+    if (g.drawn !== drawn) { g.drawn = drawn; drawScale(g, band, range); }
     s.engines.forEach((e, i) => {
       const bar = $(`[data-g="${g.k}"] [data-e="${i}"]`);
       if (!bar) return;
@@ -158,6 +161,7 @@ function render() {
     `<div class="tank"><b>${t.name}</b><div class="gl"><i></i></div><output>--</output></div>`).join('');
   tanks.forEach((t, i) => {
     const row = list.children[i];
+    row.querySelector('b').textContent = t.name;  // a new aircraft may have as many tanks under other names
     const share = num(t.capacity) && t.capacity > 0 ? Math.min(1, t.gal/t.capacity) : null;
     row.classList.toggle('low', share !== null && share < .15);
     row.querySelector('i').style.width = share === null ? '0' : `calc(${share*100}% - 2px)`;

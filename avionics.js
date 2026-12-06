@@ -179,13 +179,14 @@ pad.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
-// Set the standby, then (for "Set ACTIVE") swap it in: the plugin runs both in order.
+// Set the standby, or (for "Set ACTIVE") set it and swap it in with one transfer request, which the
+// plugin runs under its control lock so another tablet cannot change the standby in between.
 async function tune(action, value, sk, active, swap, ak) {
   if (!active) return set(action, value, sk);
   const old = show(ak), until = performance.now()+3000;
   pend[ak] = {value, until}; if (Number.isFinite(old)) pend[sk] = {value:old, until};
   render();
-  try { if (await post(action, value)) await post(swap, null); } catch { say('X-Plane did not accept that change.'); }
+  try { await post('transfer_'+swap.replace('swap_', ''), value); } catch { say('X-Plane did not accept that change.'); }
 }
 
 // ---- audio panel

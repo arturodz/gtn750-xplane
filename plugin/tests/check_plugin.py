@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import socket
 import tempfile
 import time
 import urllib.error
@@ -122,6 +123,12 @@ def check_guards(failures):
         ("POST", "/control", {"Content-Type": "text/plain"}, body, 403),
         ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://evil.example"}, body, 403),
         ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://127.0.0.1:8751"}, body, 204),
+        # Only this PC's own name, bare or with a home-network suffix: not a domain that starts with it.
+        ("GET", "/position", {"Host": f"{socket.gethostname()}.evil.example:8751"}, None, 403),
+        ("GET", "/position", {"Host": f"{socket.gethostname()}.local:8751"}, None, 200),
+        # Bodies over the limit and chunked bodies are refused before they are buffered.
+        ("POST", "/control", {"Content-Type": "application/json"}, b" " * 5000, 413),
+        ("POST", "/control", {"Content-Type": "application/json", "Transfer-Encoding": "chunked"}, b"2\r\n{}\r\n0\r\n\r\n", 411),
     ]
     for method, path, headers, data, want in cases:
         got = raw_status(method, path, headers, data)

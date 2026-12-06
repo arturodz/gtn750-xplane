@@ -303,6 +303,8 @@ std::shared_ptr<MapData::Raster> MapData::elevation_raster(int lat, int lon) {
                 for (auto& at : atoms(sections["SMED"].first, sections["SMED"].second)) {
                     if (at.tag == "IMED") {
                         ++layer;
+                        // The 20-byte raster header must lie inside this atom, not run into the next one.
+                        if (at.b < at.a || at.b - at.a < 20) throw BadRequest("Unsupported elevation raster");
                         version = get_le<uint8_t>(blob, at.a);
                         size = get_le<uint8_t>(blob, at.a + 1);
                         flags = get_le<uint16_t>(blob, at.a + 2);
@@ -311,7 +313,9 @@ std::shared_ptr<MapData::Raster> MapData::elevation_raster(int lat, int lon) {
                         scale = get_le<float>(blob, at.a + 12);
                         offset = get_le<float>(blob, at.a + 16);
                     } else if (at.tag == "DMED" && layer == wanted) {
-                        if (version != 1 || size != 2 || (flags & 3) != 1 || at.b - at.a != size_t(w) * h * 2)
+                        // Check the dimensions before allocating: 4097 x 4097 is the largest raster X-Plane ships.
+                        if (version != 1 || size != 2 || (flags & 3) != 1 || w == 0 || h == 0 || w > 8192 || h > 8192 ||
+                            at.b < at.a || at.b - at.a != size_t(w) * h * 2)
                             throw BadRequest("Unsupported elevation raster");
                         result = std::make_shared<Raster>();
                         result->heights.resize(size_t(w) * h);

@@ -69,10 +69,13 @@ public:
     json airway_choices(const json& row, const std::string& name);
     std::string make_edit(const std::string& raw, const json& msg);
 
-    const std::map<std::pair<int, int>, json>& airport_tiles();
-    const std::map<std::pair<int, int>, json>& navigation_tiles();
+    // One map tile of airports (fixes=false) or navaids and fixes, copied under the lock: a reload on
+    // another thread may clear the tiles as soon as the lock is released.
+    json tile(bool fixes, int lat, int lon);
 
 private:
+    const std::map<std::pair<int, int>, json>& airport_tiles();
+    const std::map<std::pair<int, int>, json>& navigation_tiles();
     using FixIndex = std::map<std::pair<std::string, std::string>, std::vector<std::tuple<std::string, double, double>>>;
     using NavaidIndex = std::map<std::pair<std::string, std::string>, std::vector<std::pair<double, double>>>;
     using Coords = json;  // ordered {ident: [lat, lon]}

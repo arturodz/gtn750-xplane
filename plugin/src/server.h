@@ -37,13 +37,15 @@ private:
     Nav nav_;
     MapData map_;
     std::unique_ptr<httplib::Server> http_;
-    std::thread thread_, preload_;
+    std::thread thread_, preload_, addresses_;
+    std::atomic<bool> listen_done_{true};
     std::mutex control_lock_;
     std::string error_;
     std::string pc_name_;  // this PC's network name, for the Host check
 };
 
-std::vector<std::string> local_addresses();
+std::vector<std::string> local_addresses();         // looks up names: may block, never on the main thread
+std::vector<std::string> cached_local_addresses();  // last lookup (empty until the first one ends)
 bool is_private_address(const std::string& address);
 
 }  // namespace gtn

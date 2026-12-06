@@ -713,9 +713,8 @@
    "status": 200
   },
   {
-   "file": "references/mpda-rnp04.pdf",
    "path": "/mpda-rnp04.pdf",
-   "status": 200
+   "status": 404
   },
   {
    "path": "/nope",

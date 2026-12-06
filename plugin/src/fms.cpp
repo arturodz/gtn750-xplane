@@ -73,9 +73,14 @@ void save(const std::string& name, const std::string& content) {
     if (!output_folder.empty()) write_file(output_folder / name, content);
 }
 
+// The active Direct-To marker ("id\tlat\tlon", empty when none) is also kept in direct.txt, as the Lua
+// bridge did, so a plugin reload does not turn an active Direct-To into a plain leg on the next route edit.
 void set_direct(const std::optional<std::string>& marker) {
-    std::lock_guard<std::mutex> lock(state_mutex);
-    state.direct = marker;
+    {
+        std::lock_guard<std::mutex> lock(state_mutex);
+        state.direct = marker;
+    }
+    if (marker) save("direct.txt", *marker);
 }
 
 std::string current_direct() {
@@ -196,8 +201,13 @@ void route_action(const std::string& op, const std::string& seg_s, const std::st
         }
     } catch (...) {
         load(old);
-        if (before && waypoint(std::get<0>(*before), std::get<1>(*before)) == std::get<2>(*before))
-            XPLMSetDestinationFMSFlightPlanEntry(std::get<0>(*before), std::get<1>(*before));
+        if (before && waypoint(std::get<0>(*before), std::get<1>(*before)) == std::get<2>(*before)) {
+            // Put back what was flying: a Direct-To stays a Direct-To, not an intercept of the leg.
+            if (!previous_direct.empty() && first_column(previous_direct) == std::get<2>(*before))
+                XPLMSetDirectToFMSFlightPlanEntry(std::get<0>(*before), std::get<1>(*before));
+            else
+                XPLMSetDestinationFMSFlightPlanEntry(std::get<0>(*before), std::get<1>(*before));
+        }
         throw;
     }
     set_direct(next_marker);
@@ -291,7 +301,17 @@ void apply(const std::vector<std::string>& args, const std::string& expected, co
 }
 }  // namespace
 
-void set_output_folder(const fs::path& folder) { output_folder = folder; }
+void set_output_folder(const fs::path& folder) {
+    output_folder = folder;
+    std::string marker;
+    try {
+        marker = strip(read_file(folder / "direct.txt"));
+    } catch (const std::exception&) {
+        return;  // none saved yet
+    }
+    std::lock_guard<std::mutex> lock(state_mutex);
+    if (split(marker, '\t').size() == 3) state.direct = marker;
+}
 
 Snapshot snapshot() {
     std::lock_guard<std::mutex> lock(state_mutex);

@@ -6,12 +6,21 @@ on:
   pull_request:
     paths: ["plugin/**", "*.js", "*.html", "*.css", "*.json", ".github/workflows/plugin.yml"]
   workflow_dispatch:
+  # The Release workflow runs these builds and tests first, on the commit it is about to release.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ""
 
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build GTN750.xpl
         run: |
           cmake -S plugin -B build -A x64
@@ -28,6 +37,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build GTN750.xpl (universal, Apple silicon and Intel)
         run: |
           cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release
@@ -45,6 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

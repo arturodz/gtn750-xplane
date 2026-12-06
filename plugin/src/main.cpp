@@ -34,11 +34,6 @@ fs::path plugin_folder;
 double next_sync = 0;
 std::vector<std::string> window_lines;
 
-void log(const std::string& message) {
-    std::string line = "GTN750: " + message + "\n";
-    XPLMDebugString(line.c_str());
-}
-
 std::string read_setting(const std::map<std::string, std::string>& s, const std::string& key, const std::string& fallback) {
     auto it = s.find(key);
     return it == s.end() ? fallback : it->second;
@@ -69,7 +64,21 @@ std::string panel_key() {
     const char* alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     std::string key;
     for (int i = 0; i < 32; ++i) key += alphabet[rd() % 64];
-    write_file(file, key + "\n");
+    // Owner-only, as the Python bridge did (0600): the key lets a device press controls. Create the
+    // file, restrict it, then write the key into it.
+    std::error_code ec;
+    bool saved = false;
+    {
+        std::ofstream create(file, std::ios::binary | std::ios::trunc);
+        saved = bool(create);
+    }
+    if (saved) {
+        fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write, fs::perm_options::replace, ec);
+        std::ofstream out(file, std::ios::binary | std::ios::trunc);
+        out << key << "\n";
+        saved = bool(out);
+    }
+    if (!saved) log("Could not save " + u8string(file) + ": paired devices will need pairing again after X-Plane restarts.");
     return key;
 }
 
@@ -84,7 +93,9 @@ void build_window_lines() {
     int port = server->config().port;
     window_lines.push_back(std::string("GTN 750 panel ") + GTN750_VERSION + " is running. On a tablet or phone on the same Wi-Fi, open:");
     window_lines.push_back("");
-    for (auto& a : local_addresses()) {
+    auto addresses = cached_local_addresses();
+    if (addresses.empty()) window_lines.push_back("   Looking up this PC's addresses... open this window again in a moment.");
+    for (auto& a : addresses) {
         window_lines.push_back(fmt("   GTN 750:   http://%s:%d/", a.c_str(), port));
         window_lines.push_back(fmt("   G5s:          http://%s:%d/g5", a.c_str(), port));
         window_lines.push_back(fmt("   Radios:     http://%s:%d/avionics", a.c_str(), port));
@@ -151,6 +162,7 @@ float flight_loop(float, float, int, void*) {
     double now = now_seconds();
     main_thread().pump();
     cockpit::sample(now);
+    flush_log();
     if (now >= next_sync) {
         fms::sync();
         next_sync = now + 1;
@@ -211,10 +223,8 @@ PLUGIN_API int XPluginEnable() {
     server = std::make_unique<PanelServer>(config);
     if (server->start()) {
         log(std::string("Version ") + GTN750_VERSION + ". Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
-        for (auto& a : local_addresses())
-            log(fmt("  GTN 750: http://%s:%d/   G5s: http://%s:%d/g5   Radios: http://%s:%d/avionics   1 engine: http://%s:%d/single-engine   2 engines: http://%s:%d/engines",
-                    a.c_str(), config.port, a.c_str(), config.port, a.c_str(), config.port, a.c_str(), config.port, a.c_str(), config.port));
     }
+    flush_log();
     return 1;
 }
 
@@ -224,6 +234,7 @@ PLUGIN_API void XPluginDisable() {
     server.reset();
     if (loop_id) XPLMDestroyFlightLoop(loop_id);
     loop_id = nullptr;
+    flush_log();
 }
 
 PLUGIN_API void XPluginReceiveMessage(XPLMPluginID, int message, void*) {
