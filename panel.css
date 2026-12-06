@@ -292,11 +292,13 @@ body.landscape main>aside{grid-row:2}body.landscape main>#sim{grid-row:3}body.la
 /* Measure the GTN at its natural height (fitPanel reads offsetHeight), not stretched to the column. */
 body.landscape .unit{align-self:start}
 /* GTN + engine (/gtn-engine): GFC 500 on top of the side column, the engine monitor fills the rest. */
-#engineFrame{display:block;width:100%;border:0;min-height:0}
+#engineFrame{display:block;width:100%;border:0;min-height:0;overflow:hidden;background:#080d10}
 body.withEngine.landscape main{grid-template-rows:auto minmax(0,1fr) auto auto}
-body.withEngine.landscape main>aside{grid-row:1}body.withEngine.landscape #engineFrame{grid-row:2;height:100%}
+body.withEngine.landscape main>aside{grid-row:1}body.withEngine.landscape #engineFrame{grid-row:2;height:100%;max-height:100%;align-self:stretch}
 body.withEngine.landscape main>#sim{grid-row:3}body.withEngine.landscape main>#feedback{grid-row:4}
 body.withEngine:not(.landscape) #engineFrame{height:42vh}
+/* A more compact GFC 500 leaves the engine monitor the height it needs to read at a glance. */
+body.withEngine.landscape main>aside{zoom:.72}
 
 /* B3: JPI EDM-900 look in the landscape side column. Arc dials for MAP/RPM, a strip with power, title and OAT, the
    segmented cylinder bars, three bar gauges (oil, fuel flow) and the electrical/fuel readouts. The wrappers become
