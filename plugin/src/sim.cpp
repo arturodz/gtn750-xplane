@@ -708,6 +708,11 @@ void rep_engine(json& result, const json& gallons) {
         result["flow"] = gph;
         result["minutes"] = gph > 0 && gallons.is_number() ? json(60 * gallons.get<double>() / gph) : json();
     }
+    // REP replaces X-Plane's engine model, so X-Plane's power output is meaningless (34% at 29" / 2450 RPM).
+    // ponytail: % power ~ MAP x RPM against the TSIO-520-R rating (36.5" at 2700 RPM); within a few % of the POH
+    // cruise table ROP, reads high lean of peak. Swap for the POH table if that matters.
+    if (result.contains("map") && result["map"].is_number() && result.contains("rpm") && result["rpm"].is_number())
+        result["power"] = std::clamp(100 * result["map"].get<double>() / 36.5 * result["rpm"].get<double>() / 2700, 0.0, 120.0);
     // T210M POH figure 2-3, merged over the .acf markings so TIT and the rest are kept.
     json& limits = result["limits"];
     if (!limits.is_object()) limits = json::object();
