@@ -1,0 +1,17 @@
+{
+  "data": {
+    "aircraft": { "path": "Aircraft/Carenado CT210M_Centurion_II_v1.1/Car_Centurion.acf" },
+    "lle_air_start": {
+      "latitude": 8.308,
+      "longitude": -82.435,
+      "elevation_in_meters": 1220,
+      "heading_true": 250,
+      "speed_in_meters_per_second": 62
+    },
+    "weight": {
+      "payload_weight_in_kilograms": [80, 0, 0, 0, 0, 0, 0, 0, 0],
+      "fueltank_weight_in_kilograms": [122, 122]
+    },
+    "engine_status": { "all_engines": { "running": true } }
+  }
+}

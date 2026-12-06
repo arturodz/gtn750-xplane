@@ -353,6 +353,12 @@ json g5_speeds() {
     // Laminar C172 Pilot Operating Manual, Operational Speeds, p. 50.
     if (path == "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP_G1000.acf" || path == "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP.acf")
         return json{{"Vr", 55}, {"Vx", 62}, {"Vg", 68}, {"Vy", 74}, {"Vso", 40}, {"Vs1", 48}, {"Vfe", 85}, {"Vno", 129}, {"Vne", 163}};
+    // Cessna T210 (T210L build, Carenado / REP T210M), matched by file name so any install folder works.
+    std::string file = path.substr(path.rfind('/') + 1);
+    if (file == "Car_Centurion.acf")
+        return json{{"Vx", 80}, {"Vg", 85}, {"Vy", 97}, {"Vso", 55}, {"Vs1", 68}, {"Vfe", 115}, {"Vno", 165}, {"Vne", 195}};
+    if (file == "T210L.acf")
+        return json{{"Vx", 80}, {"Vg", 85}, {"Vy", 98}, {"Vso", 55}, {"Vs1", 68}, {"Vfe", 105}, {"Vno", 168}, {"Vne", 199}};
     // Any other aircraft: the speed arcs from its Plane Maker limits (KIAS). No takeoff/climb bugs.
     json speeds = json::object();
     for (auto [key, name] : {std::pair{"Vso", "acf_Vso"}, {"Vs1", "acf_Vs"}, {"Vfe", "acf_Vfe"}, {"Vno", "acf_Vno"}, {"Vne", "acf_Vne"}}) {
@@ -647,6 +653,55 @@ Profile engine_profile(const fs::path& path) {
 }
 }  // namespace
 
+// SimCoders REP replaces the engine model; its own gauges are what the cockpit shows. Detected by its
+// datarefs, so it works for any REP aircraft folder. Readings are already °F / psi / rpm.
+void rep_engine(json& result, const json& gallons) {
+    const std::string rep = "simcoders/rep/";
+    const Pairs names = {{"egt", rep + "engine_0/egt/egt_f"},
+                         {"cht", rep + "engine_0/CHTs_f"},
+                         {"tit", rep + "engine/turbo_0/tit_f"},
+                         {"oilT", rep + "cockpit2/gauges/indicators/oil_temp_f_0"},
+                         {"oilP", rep + "cockpit2/gauges/indicators/oil_press_psi_0"},
+                         {"rpm", rep + "cockpit2/gauges/indicators/engine_0_rpm"},
+                         {"flow", rep + "indicators/fuel/fuel_flow_0"}};
+    json v = main_thread().call([names] {
+        json out = json::object();
+        for (auto& [k, n] : names) {
+            try {
+                if (xp::has(n)) out[k] = xp::value(n);
+            } catch (const std::exception&) {
+            }
+        }
+        return out;
+    });
+    if (v.empty()) return;  // not a REP aircraft
+    auto num = [](const json& j) { return j.is_number() && std::isfinite(j.get<double>()) ? j : json(); };
+    for (auto key : {"egt", "cht"}) {
+        if (!v.contains(key) || !v[key].is_array()) continue;
+        json temps = json::array();
+        for (size_t i = 0; i < 6; ++i) temps.push_back(i < v[key].size() ? num(v[key][i]) : json());
+        result[key] = temps;
+    }
+    for (auto key : {"oilT", "oilP", "rpm"})
+        if (v.contains(key)) result[key] = num(v[key]);
+    if (v.contains("tit") && num(v["tit"]).is_number()) result["tit"] = json::array({v["tit"]});
+    // ponytail: assumes REP fuel_flow_0 is kg/s like X-Plane's; check against the REP gauge in the sim.
+    if (v.contains("flow") && num(v["flow"]).is_number() && v["flow"].get<double>() >= 0) {
+        double gph = v["flow"].get<double>() * 3600 / (6 * .45359237);
+        result["flow"] = gph;
+        result["minutes"] = gph > 0 && gallons.is_number() ? json(60 * gallons.get<double>() / gph) : json();
+    }
+    // T210M POH figure 2-3, merged over the .acf markings so TIT and the rest are kept.
+    json& limits = result["limits"];
+    if (!limits.is_object()) limits = json::object();
+    limits["oilP"] = {{"redLow", 10}, {"redHigh", 100}};
+    limits["oilT"] = {{"redHigh", 240}};
+    limits["cht"] = {{"redHigh", 460}};
+    limits["map"] = {{"yellowHigh", 30}, {"redHigh", 36.5}};
+    limits["rpm"] = {{"yellowHigh", 2500}, {"redHigh", 2700}};
+    limits["flow"] = {{"redHigh", 31}};
+}
+
 json engine_monitor(const fs::path& install) {
     const std::string ind = "sim/cockpit2/engine/indicators/";
     Pairs names = {{"rpm", ind + "engine_speed_rpm"},
@@ -764,6 +819,7 @@ json engine_monitor(const fs::path& install) {
     result["remaining"] = gallons;
     result["minutes"] = (flow.is_number() && flow.get<double>() != 0 && gallons.is_number()) ? json(60 * gallons.get<double>() / flow.get<double>()) : json();
     if (!tit.empty()) result["tit"] = tit;
+    rep_engine(result, gallons);
     return result;
 }
 
