@@ -2,7 +2,7 @@
 
 A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller beside it, two G5-style flight instruments on a phone, and radio stack and engine monitor pages. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
-> By [Arturo Díaz](https://github.com/arturodz), who wrote the panel for a Mac with an iPad and an iPhone, and [Roger](https://github.com/Vespertulo), who added the native X-Plane plugin for Windows and macOS, support for any aircraft with an X-Plane GPS, the radio stack and engine pages, and the Android tablet and phone setup. Released under the [MIT License](LICENSE).
+> By [Arturo Díaz](https://github.com/arturodz), who wrote the panel for a Mac with an iPad and an iPhone, and [Vespertulo](https://github.com/Vespertulo), who added the native X-Plane plugin for Windows and macOS, support for any aircraft with an X-Plane GPS, the radio stack and engine pages, and the Android tablet and phone setup. Released under the [MIT License](LICENSE).
 
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
 
@@ -154,4 +154,4 @@ The panel works with any aircraft that uses X-Plane's own GPS; it was developed 
 
 ## License
 
-MIT License, © 2026 Arturo Díaz and Roger (Vespertulo); see [LICENSE](LICENSE). All panel artwork is original and drawn from the SVG sources in [art/](art/). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+MIT License, © 2026 Arturo Díaz and Vespertulo; see [LICENSE](LICENSE). All panel artwork is original and drawn from the SVG sources in [art/](art/). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

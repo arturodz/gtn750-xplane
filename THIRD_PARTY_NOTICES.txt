@@ -1,7 +1,7 @@
 GTN 750 Panel - third-party notices
 ===================================
 
-GTN 750 Panel by Arturo Diaz and Roger (Vespertulo), MIT License (see LICENSE.txt).
+GTN 750 Panel by Arturo Diaz and Vespertulo, MIT License (see LICENSE.txt).
 https://github.com/arturodz/gtn750-xplane
 
 All images in the web panel (icons, tiles, frames, the transponder keypad) are
