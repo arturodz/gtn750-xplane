@@ -32,7 +32,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$TAG" in v[0-9]*) ;; *) echo "Not a version tag: $TAG"; exit 1;; esac
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null || true)
+          # A tag that does not exist yet makes gh print an error body, so keep only a real commit sha.
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null) || sha=""
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
           echo "sha=${sha:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
           echo "Releasing $TAG from ${sha:-$GITHUB_SHA}"
 
