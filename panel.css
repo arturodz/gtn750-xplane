@@ -30,7 +30,8 @@ footer{display:flex;align-items:center;gap:8px;background:linear-gradient(#43505
 .bezel{position:absolute;inset:9px 5px 12px auto;width:clamp(48px,8vw,70px);display:flex;align-items:center;flex-direction:column}
 .model{font-size:clamp(10px,1.5vw,14px);font-weight:bold;letter-spacing:.08em;color:#c4c3bf}
 .bezel button{min-width:44px;padding:2px 5px;min-height:44px;background:linear-gradient(#4e4d50,#242426);border-color:#222;box-shadow:inset 0 2px 2px #757577,0 2px 3px #171717}
-#home{font-size:12px;margin-top:6px}#dto{position:absolute;bottom:22%;font-size:20px}
+#home{font-size:12px;margin-top:6px}#dto{position:absolute;bottom:40%;font-size:20px}
+#fullscreen{position:absolute;bottom:3%;display:grid;place-items:center;color:#d8d8d4}#fullscreen[hidden]{display:none}
 .procMenu{grid-template-columns:minmax(120px,66%);justify-content:center}.procMenu button{min-height:46px}.procMenu span{display:block;color:var(--cyan);margin-top:3px}
 .preview{display:grid;grid-template-columns:1fr 1.12fr;gap:3px;margin-bottom:5px;height:clamp(105px,21dvh,180px)}
 .preview section,.preview canvas{background:#080c10;border:1px solid #65737b;border-radius:4px;min-width:0;width:100%;height:100%;overflow:auto}
@@ -41,13 +42,12 @@ aside{margin-top:6px;padding:7px 14px}aside header,aside section{display:flex;al
 aside #goAround{flex:0 0 auto;padding:5px 10px}
 aside button{flex:1;font-size:14px;padding:3px 1px;letter-spacing:.045em;background:linear-gradient(#302f32,#151517);border-color:#111;box-shadow:inset 0 1px 2px #666,0 1px 2px #111}
 aside [data-mode]{margin-top:4px}aside [data-mode]:before{content:"";display:block;width:16px;height:3px;margin:0 auto 4px;background:#494b47;border-radius:1px}
-aside [data-status="Active"]:before{background:var(--green)}aside [data-status="Armed"]:before{background:white}#coupling,#sim,#targets{font-size:12px;color:#bfc9cb}#targets{margin:4px 0}#feedback{color:#ffca99}#feedback:empty{display:none}
+aside [data-status="Active"]:before{background:var(--green)}aside [data-status="Armed"]:before{background:white}#coupling{font-size:12px;color:#bfc9cb}#feedback{color:#ffca99}#feedback:empty{display:none}
 dialog{padding:18px;border:2px solid #7c8a92;border-radius:6px;background:#202731;color:white;width:min(94vw,475px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#000a}dialog button{margin:3px}dialog p{margin:10px 0}
 input{max-width:100%;padding:9px;background:#080d10;color:var(--cyan);border:1px solid #75838b}input[type=number]{width:100%}#screen>input{width:100%;margin-bottom:8px}button[aria-pressed=true]{color:var(--green)}
 @media(max-width:500px){main{padding:3px}.unit{padding-left:6px;padding-right:52px}.bezel{right:1px}.radioStrip{gap:2px}.radioStrip [data-radio]{display:flex;flex-direction:column;gap:0;padding:1px;justify-content:center}.audioStack button{font-size:12px}.grid{gap:4px}#screen{padding:4px}aside{padding:5px}.homeTiles{column-gap:2%}}
 .homeTiles button:before{mix-blend-mode:screen}
 aside button[data-status="Armed"]:after{content:"ARM";display:block;font-size:9px;color:white}
-aside button[data-status="Active"]:after{content:"ACT";display:block;font-size:9px;color:var(--green)}
 aside .gmc{
   display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr .82fr 1fr 1.1fr;grid-template-rows:repeat(6,20px);
   --key-gap:7px;gap:3px var(--key-gap);margin:5px 0 2px;align-items:stretch;
@@ -62,12 +62,15 @@ aside .gmc{
 .gmc::before{grid-column:3}
 .gmc::after{grid-column:5}
 .gmc button{min-width:0;margin:0;min-height:0;border-radius:7px;position:relative;background:linear-gradient(#39393a,#242425);box-shadow:inset 1px 1px 1px #777,0 1px 2px black}
-.gmc [data-mode]{margin:0}.gmc button[data-mode]:before{display:none}
-.gmc button[data-status="Active"],.gmc button[data-status="Armed"]{outline:1px solid var(--green)}
+.gmc [data-mode]{margin:0}
+/* Mode LEDs, same look as the radio stack: green = active, white = armed, dark = off. */
+.gmc button[data-mode]:before{display:block;width:44%;height:max(4px,9%);margin:0 auto 5%;border-radius:2px;background:#26302a;box-shadow:inset 0 1px 1px #000}
+.gmc button[data-status="Active"]:before{background:#6dff8a;box-shadow:0 0 6px #6dff8acc}
+.gmc button[data-status="Armed"]:before{background:#f4f4f4;box-shadow:0 0 5px #ffffff99}
 .gmc .dial,.gmc #pitchWheel{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;gap:2px}
 .gmc .dial small,.gmc #pitchWheel small{font-size:clamp(9px,1.5vw,12px);color:#dedee0}
 .gmc .dial i{height:48px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 48% 50%,#363638 40%,#454547 59%,#242425 67%,#626265 72%,#19191a 78%);box-shadow:1px 2px 4px #101010}
-.gmc .dial strong,#pitchMenu strong{font-size:12px;color:var(--cyan)}
+.gmc .dial strong,#pitchMenu strong,#pitchTarget{font-size:12px;color:var(--cyan)}#pitchTarget{min-height:1.2em;max-width:100%;text-align:center;line-height:1.1}
 #pitchWheel{grid-area:wheel}#pitchWheel i{width:21px;height:70%;border:2px solid #101112;border-radius:4px;background:repeating-linear-gradient(0deg,#303033 0 2px,#505055 2px 3px,#212123 3px 5px);box-shadow:inset 4px 0 5px #121214}
 .gmc .lvl{background:#1295aa;color:#cfdee0}.gmc button:disabled:not([data-mode]){opacity:.64}
 #pitchMenu button{min-width:44%;margin-top:12px}#pitchMenu strong{display:block}
@@ -161,7 +164,7 @@ aside .gmc{
 .radioStrip [data-radio] small{line-height:1}.radioStrip [data-radio="nav1"] span{color:white}
 .xpdrStack button{display:grid;align-content:center;justify-items:center;gap:1px;line-height:1}.xpdrStack strong{color:white;font-size:clamp(15px,2.6vw,22px)}
 #ident.identActive{color:var(--green)}
-/* The trainer face is 704 × 574. Its live code, mode lamps and touch regions share these coordinates. */
+/* The transponder face (xpdr-face.webp, original artwork from art/) is 704 × 574. Its live code, mode lamps and touch regions share these coordinates. */
 .display:has(#xpdrPanel:not([hidden])){height:auto}
 #xpdrPanel{padding:0;background:#000;min-height:0}
 .xpdrLayout{position:relative;aspect-ratio:704/574;background:#000 url('/xpdr-face.webp') center/100% 100% no-repeat;container-type:inline-size}
@@ -283,9 +286,9 @@ aside .gmc{
   #engineMonitor .cylinderGroup{grid-column:2;grid-row:1/span 3;margin:0;padding:0 0 0 12px;border-top:0;border-left:1px solid #384348;min-height:0}
   #engineChart{inset:0 0 0 12px}
 }
-/* Landscape: the side column is as tall as the screen; the engine monitor takes whatever the GFC panel leaves. */
-body.landscape main{height:100%;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto auto}
-body.landscape #engineMonitor{min-height:0}
+/* Landscape: the side column is as tall as the screen, with the GFC panel and status lines centred in it. */
+body.landscape main{height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr)}
+body.landscape main>aside{grid-row:2}body.landscape main>#sim{grid-row:3}body.landscape main>#feedback{grid-row:4}
 /* Measure the GTN at its natural height (fitPanel reads offsetHeight), not stretched to the column. */
 body.landscape .unit{align-self:start}
 

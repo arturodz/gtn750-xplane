@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 (async () => {
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:440,height:956},hasTouch:true});
     // Tests never reach the simulator: refuse control writes unless a later route in the test handles them.
@@ -13,7 +13,7 @@ const {chromium} = require('playwright-core');
     await page.route('**/g5-state',async r=>{const res=await r.fetch();await r.fulfill({response:res,json:{...await res.json(),paired:false}});});
     await page.goto('http://localhost:8750/g5');
     await page.waitForFunction(() => document.querySelector('output').hidden);
-    assert.match(await page.locator('#connection').innerText(),/Solo lectura/);
+    assert.match(await page.locator('#connection').innerText(),/Read only/);
     const markings=await page.evaluate(()=>{
       const drawn=[];
       const paint=CanvasRenderingContext2D.prototype.fillText;
@@ -63,9 +63,9 @@ const {chromium} = require('playwright-core');
     await knob.tap();assert(await frame.getByRole('button',{name:'Baro',exact:true}).isDisabled());
     await frame.getByRole('button',{name:'Back',exact:true}).tap();
     assert.equal(await frame.locator('aside').innerText(),'');
-    assert.match(await page.locator('#connection').innerText(),/Solo lectura/);
+    assert.match(await page.locator('#connection').innerText(),/Read only/);
     await page.locator('#connection').tap();assert(await page.getByRole('dialog').isVisible());
-    await page.getByRole('button',{name:'Cerrar'}).tap();
+    await page.getByRole('button',{name:'Close'}).tap();
     await page.evaluate(()=>localStorage.setItem('panelKey','test'));
     const pairedState=await page.evaluate(()=>({...last,paired:true,bug:180}));
     await page.route('**/g5-state',r=>r.fulfill({json:pairedState}));
@@ -125,7 +125,7 @@ const {chromium} = require('playwright-core');
     await page.waitForFunction(()=>last.obs===45 && last.deviation===0);
     assert.equal(sent.action,'course');assert.equal(sent.value,45);
     assert.equal(await hsi.locator('aside').innerText(),'Ajustar CRS 045°');
-    await hsi.getByRole('button',{name:'Entrada rápida CRS'}).tap();
+    await hsi.getByRole('button',{name:'Quick entry CRS'}).tap();
     assert.equal(await page.locator('#quickValue').innerText(),'045°');
     await page.locator('#quickSet').tap();
     await page.waitForFunction(()=>!document.querySelector('[data-field]'));assert.equal(sent.action,'course');assert.equal(sent.value,45);
@@ -138,7 +138,7 @@ const {chromium} = require('playwright-core');
     assert.equal(await hsi.locator('aside').getAttribute('data-field'),'Baro');
     await page.unroute('**/g5-state');
     await page.route('**/g5-state', route => route.fulfill({json:{}}));
-    await page.getByText('Sin datos de X-Plane').waitFor();
+    await page.getByText('No data from X-Plane').waitFor();
     await page.unroute('**/g5-state');
     await page.waitForFunction(() => document.querySelector('output').hidden);
     assert.deepEqual(errors,[]);

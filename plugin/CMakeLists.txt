@@ -1,0 +1,62 @@
+cmake_minimum_required(VERSION 3.16)
+# macOS: one universal GTN750.xpl for Apple silicon and Intel Macs, from macOS 11 (X-Plane 12's minimum).
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS to run on")
+project(GTN750Panel VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+option(GTN750_TESTS "Build the desktop test server against a stub XPLM (Linux/macOS)" OFF)
+
+set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+file(GLOB LZMA_SOURCES ${THIRD_PARTY}/lzma/*.c)
+
+add_library(gtn750_core STATIC
+    src/common.cpp
+    src/navdata.cpp
+    src/mapdata.cpp
+    src/sim.cpp
+    src/fms.cpp
+    src/server.cpp
+    src/sevenzip.c
+    ${LZMA_SOURCES})
+target_include_directories(gtn750_core PUBLIC src ${THIRD_PARTY} ${THIRD_PARTY}/lzma ${THIRD_PARTY}/xplm/XPLM)
+# XPLM410 brings the X-Plane 12.1 flight plan API the GPS bridge needs.
+target_compile_definitions(gtn750_core PUBLIC "GTN750_VERSION=\"${PROJECT_VERSION}\"")
+target_compile_definitions(gtn750_core PUBLIC XPLM200 XPLM210 XPLM300 XPLM301 XPLM303 XPLM400 XPLM410)
+if(WIN32)
+    target_compile_definitions(gtn750_core PUBLIC IBM=1 APL=0 LIN=0 _WIN32_WINNT=0x0A00 NOMINMAX _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(gtn750_core PUBLIC ws2_32 iphlpapi)
+elseif(APPLE)
+    target_compile_definitions(gtn750_core PUBLIC IBM=0 APL=1 LIN=0)
+else()
+    target_compile_definitions(gtn750_core PUBLIC IBM=0 APL=0 LIN=1)
+    find_package(Threads REQUIRED)
+    target_link_libraries(gtn750_core PUBLIC Threads::Threads)
+endif()
+if(MSVC)
+    target_compile_options(gtn750_core PUBLIC /utf-8 /EHsc /bigobj)
+    # One self-contained .xpl: no Visual C++ runtime to install on the X-Plane PC.
+    set_property(TARGET gtn750_core PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
+add_library(GTN750 SHARED src/main.cpp)
+target_link_libraries(GTN750 PRIVATE gtn750_core)
+set_target_properties(GTN750 PROPERTIES PREFIX "" OUTPUT_NAME "GTN750" SUFFIX ".xpl")
+if(WIN32)
+    target_link_libraries(GTN750 PRIVATE ${THIRD_PARTY}/xplm/XPLM_64.lib)
+    if(MSVC)
+        set_property(TARGET GTN750 PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    else()
+        target_link_options(GTN750 PRIVATE -static -static-libgcc -static-libstdc++)
+    endif()
+elseif(APPLE)
+    target_link_options(GTN750 PRIVATE -undefined dynamic_lookup)
+endif()
+
+if(GTN750_TESTS)
+    add_executable(gtn750_test_server tests/stub_main.cpp tests/xplm_stub.cpp src/main.cpp)
+    target_link_libraries(gtn750_test_server PRIVATE gtn750_core)
+endif()

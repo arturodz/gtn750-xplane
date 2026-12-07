@@ -1,9 +1,0 @@
-{
-  "name": "automation",
-  "version": "1.0.0",
-  "dependencies": {
-    "appium": "4.0.2",
-    "appium-xcuitest-driver": "13.8.5"
-  },
-  "private": true
-}

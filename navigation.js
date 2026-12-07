@@ -219,7 +219,7 @@ function navigationPage(screen,grid,button,note){
     note=text=>{const p=document.createElement('p');p.textContent=text;sidebar.append(p);};
     if(editRevision!==flightRoute.revision){note('Flight plan changed. Select a waypoint again.');return true;}
     if(r.hold){button('Remove Hold',()=>editRoute({op:'remove-hold'}),enabled);note('Racetrack waypoints from Load Hold.');return true;}
-    if(r.referenceOnly)note('Published altitude only. To use it for VNAV, designate the altitude in the G1000 MFD flight plan.');
+    if(r.referenceOnly)note('Published altitude only. To use it for VNAV, designate the altitude in the aircraft GPS flight plan.');
     const act=(op,extra={})=>editRoute({op,index:r.index,segment:r.segment,...extra});
     button('Activate Leg',()=>act('leg'),enabled&&r.index>0);
 
@@ -476,7 +476,7 @@ function directToPage(screen,enabled){
     body.append(id,name,row('Bearing:',arrow,brg),row('Distance:',dis,mk('small','',' NM')),
       row('Position:',mk('b','',p?dm(p.lat,'NS',2):''),mk('b','',p?dm(p.lon,'EW',3):'')),keysRow);
     refreshDirectTo();
-    // With a course set, Activate also sets it as the inbound course through the G1000's OBS.
+    // With a course set, Activate also sets it as the inbound course through the aircraft GPS OBS.
     const course=d.course,wanted=p?.id;
     const after=course==null?undefined:async()=>{
       for(let n=0;n<6;n++){await refreshCockpit();if(aircraft?.gpsFix===wanted)break;await new Promise(r=>setTimeout(r,250));}

@@ -53,9 +53,10 @@ function openWptInfo(kind,row){
 function wptMenu(screen,name){
   screen.className='wpPage';
   for(const [label,icon,kind,x,y] of wptTiles[name]){
-    const b=mk('button','wpTile',label);b.style.cssText='left:'+x+'px;top:'+y+'px;--w:'+icon;b.disabled=!kind;
+    const b=mk('button','wpTile',label);b.style.cssText='left:'+x+'px;top:'+y+'px;--w:'+icon;
     b.setAttribute('aria-label',label.replace('\n',' '));
     b.onclick=()=>name==='Nearest'?go('Nearest '+wptKinds[kind]):openWptInfo(kind);
+    if(!kind)notAvailable(b,(name==='Nearest'?'Nearest ':'')+label.replace('\n',' '));
     screen.append(b);
   }
 }

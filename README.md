@@ -1,47 +1,65 @@
-# Garmin GTN 750, GFC 500 and G5 style panel for X-Plane 12
+# Garmin GTN 750, GFC 500 and G5 style panels for X-Plane 12, on Windows and macOS
 
-A web panel for instrument practice at home: a GTN 750-style navigator on an iPad with a GFC 500-style autopilot controller and an engine monitor beside it, and two G5-style flight instruments on an iPhone. X-Plane 12 flies the airplane; the panel reads and controls it live through a small Python bridge.
+A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller beside it, two G5-style flight instruments on a phone, and radio stack and engine monitor pages. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
-Overview with screenshots: https://arturodiaz.com/gtn750/
+> By [Arturo Díaz](https://github.com/arturodz), who wrote the panel for a Mac with an iPad and an iPhone, and [Vespertulo](https://github.com/Vespertulo), who added the native X-Plane plugin for Windows and macOS, support for any aircraft with an X-Plane GPS, the radio stack and engine pages, and the Android tablet and phone setup. Released under the [MIT License](LICENSE).
 
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
 
+## Screenshots
+
+![GTN 750 map with the GFC 500 beside it on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
+
+| GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
+|---|---|---|
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV with their keypad knobs on the left; DME, transponder in ALT and ADF on the right" width="400"> |
+
+![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, bus, battery, fuel used, remaining and endurance, and the units key showing °F · GAL](docs/screenshots/single-engine-tablet-landscape.webp)
+
+![2 engines page for a turbocharged twin: MAP, RPM, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks, electrics and the units key](docs/screenshots/engines-tablet-landscape.webp)
+
+Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the 2 engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
+
+## Quick start
+
+1. Install the plugin: download the Windows or macOS zip (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into X-Plane 12's `Resources/plugins` folder.
+2. Start X-Plane and load a flight.
+3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in the tablet's browser, on the same Wi-Fi as the computer.
+4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the G5s, the GTN 750, the Radios, **1 engine** and **2 engines**.
+
 ## What you need
 
-- A Mac running **X-Plane 12** (12.1 or later, for its built-in web API) with the Laminar **Cessna 172 SP G1000**. The bridge drives that aircraft's GPS and autopilot and refuses others.
-- The **FlyWithLua** plugin for X-Plane 12.
-- **Python 3.10+**. No packages to install.
-- An **iPad** for the GTN, autopilot and engine monitor, and optionally an **iPhone** for the two G5s, on the same Wi-Fi as the Mac. Any modern browser works, including one on the Mac itself.
+- A **Windows** PC or a **Mac** (Apple silicon or Intel) running **X-Plane 12.1 or later**. Any aircraft whose GPS X-Plane runs itself works: the default G1000 aircraft, the steam-gauge ones with a GNS 430/530, and FMS aircraft. Add-ons with their own avionics (a third-party GTN or G1000) may not take the flight plan. The Laminar Cessna 172 SP G1000 is the most tested.
+- A **tablet** for the GTN and autopilot (and the engine pages), and optionally a phone for the two G5s, on the same Wi-Fi as the computer. Chrome on Android and Safari on iPad and iPhone work; so does any modern browser, including one on the computer itself.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
-## Install
+## Install the plugin
 
-1. Get the code:
-   ```sh
-   git clone https://github.com/arturodz/gtn750-xplane.git
-   cd gtn750-xplane
-   ```
-2. Install the X-Plane side. From the repository folder, with your X-Plane folder in place of `~/X-Plane 12` if it is elsewhere:
-   ```sh
-   cp GTNTraining.lua ~/"X-Plane 12/Resources/plugins/FlyWithLua/Scripts/"
-   mkdir -p ~/"X-Plane 12/Output/GTNTraining"
-   ```
-3. Nothing else to set up in X-Plane: its built-in web API is on by default and listens on port 8086 on the Mac only. If you turned it off, turn it back on in X-Plane's Network settings.
+`GTN750.xpl` is a regular X-Plane plugin that serves the panel itself. It needs nothing else: no Python, no FlyWithLua.
+
+1. Close X-Plane.
+2. Download the plugin, either way:
+   - **Release:** **GTN750-plugin-windows-v&lt;version&gt;.zip** (Windows) or **GTN750-plugin-macos-v&lt;version&gt;.zip** (Mac) from the [Releases page](https://github.com/arturodz/gtn750-xplane/releases).
+   - **Latest build:** open the newest successful run of the [X-Plane plugin workflow](https://github.com/arturodz/gtn750-xplane/actions/workflows/plugin.yml) and download **GTN750-plugin-windows** or **GTN750-plugin-macos** under Artifacts at the bottom. You need to be signed in to GitHub, and each build is kept for 90 days.
+3. Unzip it and copy the **`GTN750`** folder into X-Plane 12's plugins folder. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl` on Windows, or `X-Plane 12/Resources/plugins/GTN750/mac_x64/GTN750.xpl` on a Mac (one file for Apple silicon and Intel).
+4. **Mac only:** the plugin is not signed by Apple, so macOS may refuse to load a copy downloaded from the internet. If X-Plane's `Log.txt` shows no `GTN750` lines, open Terminal and run `xattr -dr com.apple.quarantine "<path to X-Plane 12>/Resources/plugins/GTN750"`, then start X-Plane again.
 
 ## Run
 
-1. Start X-Plane and load a flight in the **Cessna 172 SP G1000**. If X-Plane was already running when you copied the script, reload FlyWithLua's scripts from its menu.
-2. Start the bridge:
-   ```sh
-   python3 server.py
-   ```
-   If X-Plane is not in `~/X-Plane 12`, pass its folder: `python3 server.py "/path/to/X-Plane 12"`.
-3. On the iPad open `http://<your-mac>.local:8750/` and on the iPhone `http://<your-mac>.local:8750/g5`. `<your-mac>` is the Mac's name under System Settings → General → Sharing → Local hostname. The Mac's IP address works too.
-4. For a full screen without Safari's tabs: Share → **Add to Home Screen**, then open the panel from that icon.
+1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
+2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s, Radios, 1 engine and 2 engines addresses, such as `http://192.168.1.20:8750/`.
+3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. A second tablet or phone can stay on the 1 engine address (or 2 engines on a twin). If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections for X-Plane if macOS asks.
+4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
 
-Any device on your local network can control the simulator. To require a key instead, start with `python3 server.py --require-key`, open `http://127.0.0.1:8750/pair` on the Mac, and open the address it shows on each device.
+Any device on your local network can control the simulator, so use the default on a home network you trust; on shared or public Wi-Fi, require a key. The plugin only answers when it is opened by the PC's IP address or network name, and it ignores button presses sent by other websites. To require a key, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
 
-The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
+The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot beside the GTN; portrait puts it underneath. The engine monitor has its own page.
+
+**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine** or **2 engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+
+<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: G5, GTN 750, Radios, 1 engine and 2 engines, with 1 engine outlined" width="480">
+
+If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
 ## Using it
 
@@ -55,47 +73,85 @@ The bezel and screen keep the unit's native 600 × 708 pixels and scale as a who
 - **Nearest** lists airports, intersections, VORs and NDBs. Tapping one opens its **Waypoint Info** page (info, preview, procedures, runways, frequencies). Press Direct-To there to go to it.
 - **COM / NAV**: tap the active frequency to swap it with standby. Tap the standby frequency to tune: type digits only (2-1-5 gives 121.500), **Enter** sets standby, **XFER** sets it and makes it active, **Find** lists recent, nearest, flight plan and saved frequencies.
 - **XPDR**: tap the code to enter a squawk or change mode. **Audio Panel** and **Intercom** open their pages from the top strip.
+- **Grayed-out keys** are functions of the real unit that this panel does not have (Traffic, Weather, Services, most Utilities, some Nearest and Waypoint Info pages, some Audio Panel keys, MSG). They are dimmed with a dashed frame, and a tap says "… is not available in this panel." instead of doing nothing.
 
 ### GFC 500
 
-Tap a mode key to engage it; armed and active modes are lit. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference.
+Tap a mode key to engage it. Each mode key has a lamp like the radio stack: green when the mode is active, white (with ARM under the name) when it is armed, dark when off. TO/GA, the knobs and the pitch wheel are momentary and have no lamp. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference; in VS or IAS mode the target shows in cyan under the wheel, like the heading and altitude under their knobs.
 
-### Engine monitor
+### 1 engine (`/single-engine`)
 
-RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines.
+The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: manifold pressure (MAP) and RPM dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. The units key at the bottom right switches between °F and °C, and between US gallons and litres. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [2 engines page](#2-engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
 
-### G5s (iPhone)
+### G5s (phone)
 
-Attitude on one, HSI on the other. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
+Attitude on one, HSI on the other; each bezel is labelled ATTITUDE or HSI. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
+
+### Radio stack (`/avionics`)
+
+An original, generic radio stack for X-Plane's standard radios, whichever aircraft is loaded. On a landscape tablet the audio panel and the two COM/NAV radios are on the left, each with its COM knob on the left and NAV knob on the right; the DME, transponder and ADF are on the right, in that order. A green lamp on a key shows that it is on or selected.
+
+- **Audio panel**: COM 1 MIC / COM 2 MIC choose the transmitter; COM 1, COM 2, NAV 1, NAV 2, ADF, DME and MKR toggle what you hear. The O, M and I lamps light over marker beacons.
+- **COM / NAV**: tap a knob (or the standby frequency) to open a keypad. Type the digits without the dot (1 2 1 5 for 121.500, 1 1 3 9 for 113.90), then **Set STBY** for the standby or **Set ACTIVE** to tune it straight in. The keypad refuses frequencies outside the band (COM 118.000–136.990 in 25 or 8.33 kHz steps, NAV 108.00–117.95). With a mouse, the wheel over a knob steps kHz, Shift+wheel MHz. **⇄** swaps active and standby. Under NAV active is the station identifier when one is received.
+- **Transponder**: OFF / SBY / ON / ALT (SBY, ON and ALT light green when selected), four digit keys for the code (CLR deletes a digit), VFR for 1200 and IDENT. In ALT the window shows the pressure altitude being reported.
+- **DME**: N1 / N2 picks the receiver and FREQ / GS/T picks what the window shows next to the distance (the NAV frequency, or ground speed and minutes to the station).
+- **ADF**: ON/OFF, ADF (antenna or ADF mode; both light green when on), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. Tap the knob or the standby for the keypad (100–1799 kHz), then **Set STBY** or **Set ACTIVE**.
+
+Tap the status line at the bottom for these hints on the tablet.
+
+### 2 engines (`/engines`)
+
+An original, generic engine panel for piston singles and twins (it was made with the Baron 58 and the Navajo Chieftain in mind). It is read only, fits a phone or tablet in either orientation without scrolling, and opens at `http://<PC address>:8750/engines` or from the panel key.
+
+- One card per reading: **MAP**, **RPM**, **FF** (GPH or L/H), **FUEL P** (when the aircraft has it), **OIL P**, **OIL T**, **CHT** (hottest cylinder), **EGT** (hottest cylinder) and **TIT** on turbocharged engines. Each card has one bar per engine: **L** and **R** on a twin, numbered on three or more, a single bar on a single.
+- The coloured strip beside each bar shows the aircraft's limits from Plane Maker (green, yellow, red). A reading turns yellow in a caution range and red past a limit. Low limits (oil pressure) are ignored while that engine is stopped.
+- **Cylinders**: one block per engine. The cyan column and upper number are each cylinder's EGT, the white mark and lower number its CHT; the hottest CHT is highlighted.
+- **Fuel**: every tank by side (L/R, IN/OUT when a side has two), remaining, used, total flow and endurance at the current flow, in US gallons (6 lb/gal) or litres.
+- **Elec**: bus volts, each generator's amps and the outside air temperature.
+
+Temperatures show in °F or °C and fuel in US gallons or litres: tap the units key at the bottom right (left of full screen) to choose. The choice is saved on the tablet and applies to the 1 engine page too.
+
+Tap the status line at the bottom for a summary of what was detected (for example "2 engines, 6 cylinders each, turbocharged"). Everything comes from X-Plane's standard engine datarefs, so add-ons that draw their own gauges from custom datarefs can differ from their cockpit.
 
 ## Navigation data
 
-The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder if you have installed a cycle there, otherwise X-Plane's default data. After installing a new cycle, restart X-Plane; the bridge picks it up on its own.
+The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder if you have installed a cycle there, otherwise X-Plane's default data. After installing a new cycle, restart X-Plane; the plugin picks it up on its own.
 
 ## Troubleshooting
 
-- **"X-Plane offline" or dashes everywhere**: no flight is loaded, or X-Plane's web API is off. Load a flight, and check X-Plane's Network settings.
-- **Loading a procedure or flight plan change fails**: the aircraft is not the Laminar C172 G1000, or `GTNTraining.lua` is not loaded (check FlyWithLua's menu, and that `Output/GTNTraining` exists).
-- **The iPad cannot open the page**: confirm both devices are on the same Wi-Fi and try the Mac's IP address instead of the `.local` name. macOS may ask to allow Python to accept incoming connections.
-- **Keys do nothing and a "read only" banner shows**: the bridge was started with `--require-key`; pair the device as described above.
+- **The tablet cannot open the page**: check that the tablet and the PC are on the same Wi-Fi, and that you typed the PC's current IP address (it can change after a restart; the plugin's Show tablet addresses window always shows the current one). Type `http://` in front, since Chrome may otherwise search for it.
+- **The page works on the PC but not on the tablet**: Windows Firewall is blocking the panel. Open Windows Security → Firewall & network protection → Allow an app through firewall, and tick **Private** for **X-Plane**. Also check that Windows treats your Wi-Fi as a **Private** network (Settings → Network & internet → Wi-Fi → your network).
+- **No "GTN 750 Panel" in X-Plane's Plugins menu**: check the folder layout (`Resources\plugins\GTN750\win_x64\GTN750.xpl` on Windows, `Resources/plugins/GTN750/mac_x64/GTN750.xpl` on a Mac, with the `web` folder next to it) and that X-Plane is 12.1 or later. On a Mac, see the quarantine step under Install the plugin. Look for `GTN750` lines in X-Plane's `Log.txt`.
+- **The plugin window says "Port 8750 is busy"**: another program uses port 8750. Close it, or set another `port=` in `settings.txt`, then reload plugins or restart X-Plane.
+- **Chrome's address bar stays on screen**: tap the full-screen key on the panel, or add the panel to the home screen (⋮ → Add to Home screen) and open it from that icon. If the bars come back after switching panels, tap "Tap to return to full screen".
+- **"X-Plane offline" or dashes everywhere**: no flight is loaded.
+- **Loading a procedure or flight plan change fails**: the aircraft has no GPS that X-Plane runs (some add-ons replace it with their own).
+- **Keys do nothing and a "read only" banner shows**: pairing is on (`require_key=1` in the plugin's `settings.txt`); pair the device as described above.
 
 ## Development
 
-`server.py` serves the pages and talks to X-Plane's web API (port 8086) and UDP data output (port 49000). `GTNTraining.lua` edits the GPS flight plan from inside the simulator. Front-end code is plain JavaScript and CSS with no build step.
+`plugin/` is the native plugin (C++): it serves the pages and API, reads and writes datarefs and commands directly, and drives the GPS flight plan through X-Plane's navigation API. Front-end code is plain JavaScript and CSS with no build step. The [X-Plane plugin workflow](.github/workflows/plugin.yml) builds it on Windows and macOS and checks its answers on a small sample database with a stub X-Plane; build and test steps are in [plugin/README.md](plugin/README.md).
 
-Tests run against the local bridge and never write to the simulator:
+Browser tests use [playwright-core](https://playwright.dev) and Chrome. The commands below are for Git Bash; in PowerShell, set `$env:NODE_PATH = "<folder with playwright-core>"` first and drop the `NODE_PATH=` prefix. With X-Plane running the plugin (read only, they never write to the simulator):
 
 ```sh
-python3 test_navigation.py
 NODE_PATH=<folder with playwright-core> node test_panel.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_navigation_touch.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_switcher.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_single_engine.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
 ```
 
-`automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
+`automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
 
-Working notes from the build are in [docs/NOTES.md](docs/NOTES.md).
+To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then either push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`) or run the Release workflow from the Actions tab and type the tag. The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 ## Limits
 
-Only the Laminar C172 G1000 is supported for now. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated (their GTN keys are grayed out). Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+
+## License
+
+MIT License, © 2026 Arturo Díaz and Vespertulo; see [LICENSE](LICENSE). All panel artwork is original and drawn from the SVG sources in [art/](art/). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

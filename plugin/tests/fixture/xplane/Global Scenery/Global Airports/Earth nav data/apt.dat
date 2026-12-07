@@ -1,0 +1,52 @@
+I
+1200 Version - GTN panel demo data. Approximate, not for navigation.
+
+1 89 0 0 MPDA Enrique Malek Intl
+1302 city David
+1302 country PAN Panama
+1302 datum_lat 8.391000
+1302 datum_lon -82.435000
+1302 icao_code MPDA
+100 45.00 1 0 0.25 0 2 1 04 8.38181647 -82.44225260 0 0 3 0 0 1 22 8.40018353 -82.42774740 0 0 3 0 0 1
+1050 132500 ATIS
+1053 121700 GND
+1054 118700 TWR
+1055 133000 PANAMA CTR
+
+1 10 0 0 MPBO Bocas del Toro Intl
+1302 city Bocas del Toro
+1302 country PAN Panama
+1302 datum_lat 9.340900
+1302 datum_lon -82.250800
+1302 icao_code MPBO
+100 30.00 1 0 0.25 0 2 1 08 9.33972797 -82.25753624 0 0 3 0 0 1 26 9.34207203 -82.24406376 0 0 3 0 0 1
+1051 122800 CTAF
+
+1 19 0 0 MPCH Capitan Manuel Nino Intl
+1302 city Changuinola
+1302 country PAN Panama
+1302 datum_lat 9.459000
+1302 datum_lon -82.516800
+1302 icao_code MPCH
+100 23.00 1 0 0.25 0 2 1 03 9.45471352 -82.51930891 0 0 3 0 0 1 21 9.46328648 -82.51429109 0 0 3 0 0 1
+1051 122800 CTAF
+
+1 49 0 0 MRGF Golfito
+1302 city Golfito
+1302 country CRI Costa Rica
+1302 datum_lat 8.654000
+1302 datum_lon -83.182200
+1302 icao_code MRGF
+100 23.00 1 0 0.25 0 2 1 09 8.65421985 -83.18856816 0 0 3 0 0 1 27 8.65378015 -83.17583184 0 0 3 0 0 1
+1051 123300 CTAF
+
+1 49 0 0 MRPM Palmar Sur
+1302 city Palmar Sur
+1302 country CRI Costa Rica
+1302 datum_lat 8.951000
+1302 datum_lon -83.468600
+1302 icao_code MRPM
+100 23.00 1 0 0.25 0 2 1 05 8.94695076 -83.47348519 0 0 3 0 0 1 23 8.95504924 -83.46371481 0 0 3 0 0 1
+1051 123300 CTAF
+
+99

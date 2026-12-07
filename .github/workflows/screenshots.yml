@@ -1,0 +1,42 @@
+name: Screenshots
+
+# Retakes the README screenshots on the plugin's test server and offers them as an artifact
+# (screenshots, WebP files for docs/screenshots). Run it from the Actions tab after a visible change.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["automation/take_screenshots.cjs", ".github/workflows/screenshots.yml"]
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the desktop test server
+        run: |
+          cmake -S plugin -B build -DGTN750_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target gtn750_test_server
+      - name: Take the screenshots
+        run: |
+          # The G5 power key is U+23FB, which the runner's own fonts lack.
+          sudo apt-get install -y -qq fonts-symbola > /dev/null
+          npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright-core@1.49.1
+          pip install --quiet pillow
+          mkdir -p /tmp/gtn/plugins/GTN750/lin_x64 && cp -r plugin/tests/fixture/xplane "/tmp/gtn/X-Plane 12"
+          ln -s "$PWD" /tmp/gtn/plugins/GTN750/web && echo port=8750 > /tmp/gtn/plugins/GTN750/settings.txt
+          GTN_XPLANE="/tmp/gtn/X-Plane 12/" GTN_PLUGIN_PATH=/tmp/gtn/plugins/GTN750/lin_x64/GTN750.xpl build/gtn750_test_server &
+          mkdir -p /tmp/gtn-twin/plugins/GTN750/lin_x64 && cp -r plugin/tests/fixture/xplane "/tmp/gtn-twin/X-Plane 12"
+          ln -s "$PWD" /tmp/gtn-twin/plugins/GTN750/web && echo port=8751 > /tmp/gtn-twin/plugins/GTN750/settings.txt
+          GTN_STUB_AIRCRAFT=twin GTN_XPLANE="/tmp/gtn-twin/X-Plane 12/" GTN_PLUGIN_PATH=/tmp/gtn-twin/plugins/GTN750/lin_x64/GTN750.xpl build/gtn750_test_server &
+          sleep 3
+          NODE_PATH=/tmp/pw/node_modules GTN_TWIN_PORT=8751 node automation/take_screenshots.cjs /tmp/shots
+          mkdir -p /tmp/webp
+          python -c "import glob,os;from PIL import Image;[Image.open(f).save('/tmp/webp/'+os.path.basename(f)[:-4]+'.webp',quality=90,method=6) for f in glob.glob('/tmp/shots/*.png')]"
+          ls -l /tmp/webp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/webp/

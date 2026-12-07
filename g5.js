@@ -29,8 +29,8 @@ function tape(c,x,value,step,scale,speeds){
     for (const [low,high,color,offset] of [
       [speeds.Vs1,speeds.Vno,'#44cb63',54],[speeds.Vno,speeds.Vne,'#ffd542',54],
       [speeds.Vso,speeds.Vfe,white,58]
-    ]) box(c,x+offset,y(high),3,y(low)-y(high),color);
-    box(c,x+45,y(speeds.Vne)-2,15,4,'#ff393d');
+    ]) if (low>0 && high>low) box(c,x+offset,y(high),3,y(low)-y(high),color);
+    if (speeds.Vne>0) box(c,x+45,y(speeds.Vne)-2,15,4,'#ff393d');
   }
   // Readout with rolling low-order digits, as on the instrument.
   const shown=Math.max(left?0:-9999,value);
@@ -138,6 +138,7 @@ function attitude(s,id='att'){
   for(const x of [77,246])line(c,x,132,x+32,132,'#ffd321',4);
   tape(c,0,s.speed,10,2.8,s.speeds);
   if(s.speeds) for(const [key,mark] of [['Vr','R'],['Vx','X'],['Vg','G'],['Vy','Y']]){
+    if(!(s.speeds[key]>0))continue;
     const y=132-(s.speeds[key]-s.speed)*2.8;
     if(y<37 || y>208)continue;
     box(c,61,y-6,12,12,'#0b0d0f');label(c,mark,67,y,11,cyan);
@@ -234,13 +235,13 @@ const connection=document.getElementById('connection');
 const pairHelp=document.getElementById('pairHelp');
 connection.onclick=()=>{
   document.getElementById('pairInfo').textContent=last?.paired
-    ? 'Los controles están habilitados en esta pestaña.'
-    : 'Para habilitar las perillas, abre http://127.0.0.1:8750/pair-g5 en la Mac que ejecuta X-Plane. Abre la dirección privada que aparece allí en Safari del iPhone.';
+    ? 'Controls are enabled in this tab.'
+    : 'To enable the knobs, open http://localhost:8750/pair-g5 in a browser on the PC running X-Plane, then open the private address it shows on this phone.';
   pairHelp.showModal();
 };
 function refresh(){
   if(last && performance.now()-updated<2200){for(const draw of instruments) draw();status.hidden=true;}
-  else {connection.textContent='Conexión con X-Plane';surface('att');surface('hsi');status.textContent='Sin datos de X-Plane';status.hidden=false;}
+  else {connection.textContent='X-Plane connection';surface('att');surface('hsi');status.textContent='No data from X-Plane';status.hidden=false;}
 }
 async function poll(){
   if(!document.hidden){
@@ -252,8 +253,7 @@ async function poll(){
       if(requested<lastWrite)return setTimeout(poll,0);
       last=s;updated=performance.now();sampleTurnRate(s);
       if(s.paired)connection.classList.remove('hint');
-      connection.textContent=s.paired?'Controles habilitados · X-Plane':
-        'Solo lectura · X-Plane';
+      connection.textContent=s.paired?'Controls enabled · X-Plane':'Read only · X-Plane';
     }catch{}
     refresh();
   }
@@ -272,7 +272,7 @@ function refreshPad(){
 }
 for(const key of ['1','2','3','4','5','6','7','8','9','⌫','0']){
   const b=document.createElement('button');b.textContent=key;
-  if(key==='⌫')b.setAttribute('aria-label','Borrar dígito');
+  if(key==='⌫')b.setAttribute('aria-label','Delete digit');
   b.onclick=()=>{
     if(key==='⌫')quickDigits=quickDigits.slice(0,-1);
     else if(quickReplace || quickDigits.length<(quickBaro?4:3))quickDigits=(quickReplace?'':quickDigits)+key;
@@ -321,7 +321,7 @@ for (const frame of document.querySelectorAll('.frame')) {
       button.disabled=Boolean(fieldKeys[item]) && !last?.paired;
       button.onclick=()=>{
         index=i;
-        if(item==='Heading')quickFields.querySelector('[aria-label="Entrada rápida HDG"]').click();
+        if(item==='Heading')quickFields.querySelector('[aria-label="Quick entry HDG"]').click();
         else press();
       };
       return button;
@@ -330,7 +330,7 @@ for (const frame of document.querySelectorAll('.frame')) {
   const quickFields=frame.querySelector('.quickFields');
   for(const [item,title] of [['Baro','BARO'],['Heading','HDG'],['Course','CRS'],['Centre','CTR']]){
     const b=document.createElement('button');b.type='button';b.className='quick';b.textContent=title;
-    b.setAttribute('aria-label',item==='Centre'?'Centrar aguja':'Entrada rápida '+title);
+    b.setAttribute('aria-label',item==='Centre'?'Centre needle':'Quick entry '+title);
     quickFields.append(b);
     b.onclick=()=>{
       if(item==='Centre'){if(!busy && last?.paired)centre();return;}
@@ -342,7 +342,7 @@ for (const frame of document.querySelectorAll('.frame')) {
       quickDigits=String(pending ?? (quickBaro?Math.round(last.baro*100):Math.round(last[fieldKeys[selected]])||360));
       if(!quickBaro)quickDigits=quickDigits.padStart(3,'0');
       quickReplace=true;refreshPad();
-      document.getElementById('quickTitle').textContent={Baro:'Barómetro',Heading:'Rumbo seleccionado',Course:'Curso VLOC',OBS:'Curso OBS'}[selected];
+      document.getElementById('quickTitle').textContent={Baro:'Barometer',Heading:'Selected heading',Course:'VLOC course',OBS:'OBS course'}[selected];
       quickSet.onclick=()=>{
         quickPad.close();
         if((item==='Course' && courseItem()!==selected) || !beginEdit(selected))return;
@@ -366,8 +366,8 @@ for (const frame of document.querySelectorAll('.frame')) {
     if(adi)attitude(state,canvas.id);else compass(state,canvas.id);
   });
   function beginEdit(item) {
-    if(last && !last.paired){mode='message';display.textContent='Solo lectura · abre el enlace privado del G5';return false;}
-    if (!last || performance.now()-updated>=2200) {display.textContent='Sin datos de X-Plane';return false;}
+    if(last && !last.paired){mode='message';display.textContent='Read only · open the G5 pairing link';return false;}
+    if (!last || performance.now()-updated>=2200) {display.textContent='No data from X-Plane';return false;}
     if(mode==='edit')clearEdit();
     field=item;
     value=Math.round({Heading:last.bug,Altitude:last.altitude,Course:last.obs,OBS:last.gpsObs,Baro:last.baro*100}[item]);
@@ -388,7 +388,7 @@ for (const frame of document.querySelectorAll('.frame')) {
     refresh();
   }
   function pairingHint(){
-    close();connection.classList.add('hint');connection.textContent='Solo lectura · X-Plane';
+    close();connection.classList.add('hint');connection.textContent='Read only · X-Plane';
   }
   // Send the newest knob value; turns made while a request is in flight collapse into the next one.
   async function pump() {
@@ -410,7 +410,7 @@ for (const frame of document.querySelectorAll('.frame')) {
         last[fieldKeys[editing]]=editing==='Baro'?sending/100:sending;
       }
       if(closeWhenSent && mode==='edit' && field===editing)close();
-    } catch(e) {clearTimeout(idle);clearEdit();mode='message';display.textContent=e.message==='stale'?'Sin datos de X-Plane':'Revisa el ajuste en X-Plane';}
+    } catch(e) {clearTimeout(idle);clearEdit();mode='message';display.textContent=e.message==='stale'?'No data from X-Plane':'Revisa el ajuste en X-Plane';}
     finally {busy=false;closeWhenSent=false;}
   }
   function finishEdit(){
