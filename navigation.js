@@ -341,7 +341,7 @@ function navigationPage(screen,grid,button,note){
   }
   if(page==='Number Entry'){
     const e=numberEntry,input=document.createElement('input');input.setAttribute('aria-label',e.title);
-    keypad(screen,input,{title:e.title,numeric:true,hint:e.hint,unit:e.unit,format:e.format,max:e.max,ok:e.ok,
+    keypad(screen,input,{title:e.title,numeric:true,dot:e.dot,hint:e.hint,unit:e.unit,format:e.format,max:e.max,ok:e.ok,
       enter:()=>{e.apply(input.value);page=historyStack.pop()||'Home';render();}});
     return true;
   }

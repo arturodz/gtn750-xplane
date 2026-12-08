@@ -139,6 +139,7 @@ async function refreshCockpit() {
     if (!r.ok) throw Error();
     const prev=aircraft;
     aircraft = await r.json();
+    flightTimersTick(aircraft);
     const routeChanged=await updateRoute().catch(()=>false);
     if (routeChanged || (aircraft.airport !== prev?.airport || aircraft.procedure !== prev?.procedure || aircraft.transition !== prev?.transition || aircraft.gpsFix !== prev?.gpsFix || aircraft.seq !== prev?.seq || aircraft.legIndex !== prev?.legIndex)) {
       await readPlan();

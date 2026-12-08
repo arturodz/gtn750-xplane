@@ -88,3 +88,4 @@ jobs:
           node automation/test_unavailable.cjs
           node automation/test_weather.cjs
           node automation/test_traffic.cjs
+          node automation/test_utilities.cjs
