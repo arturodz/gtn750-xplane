@@ -187,21 +187,21 @@ json sample(Nav& nav) {
     }
 
     // Airports with an ICAO-style ident, nearest first. Seaplane bases and heliports have no METAR.
-    std::vector<Candidate> near;
+    std::vector<Candidate> nearby;
     for (const auto& [ident, a] : nav.airports()) {
         if (!a || a->aptType != "1" || !a->datum_lat || !a->datum_lon || ident.size() != 4) continue;
         if (!std::all_of(ident.begin(), ident.end(), [](char ch) { return ch >= 'A' && ch <= 'Z'; })) continue;
         double nm = nm_distance(here.lat, here.lon, *a->datum_lat, *a->datum_lon);
-        if (nm <= mid * kSpacingNm) near.push_back({ident, a->name, *a->datum_lat, *a->datum_lon, double(a->elevation.value_or(0)), nm});
+        if (nm <= mid * kSpacingNm) nearby.push_back({ident, a->name, *a->datum_lat, *a->datum_lon, double(a->elevation.value_or(0)), nm});
     }
-    std::sort(near.begin(), near.end(), [](const Candidate& a, const Candidate& b) { return a.nm < b.nm; });
-    if (near.size() > 60) near.resize(60);
+    std::sort(nearby.begin(), nearby.end(), [](const Candidate& a, const Candidate& b) { return a.nm < b.nm; });
+    if (nearby.size() > 60) nearby.resize(60);
 
     // Downloaded METARs where X-Plane has them; a report from the simulated weather otherwise. Airports
     // without a station of their own only make the list while it is short.
     json airports = json::array(), extra = json::array();
-    for (size_t start = 0; start < near.size(); start += 10) {
-        std::vector<Candidate> part(near.begin() + long(start), near.begin() + long(std::min(near.size(), start + 10)));
+    for (size_t start = 0; start < nearby.size(); start += 10) {
+        std::vector<Candidate> part(nearby.begin() + long(start), nearby.begin() + long(std::min(nearby.size(), start + 10)));
         auto rows = main_thread().call([part, here] {
             json rows = json::array();
             for (const auto& c : part) {
