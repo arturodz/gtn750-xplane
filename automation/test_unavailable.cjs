@@ -14,7 +14,7 @@ const {chromium} = require('playwright-core');
     const marked = selector => page.locator(selector+'.na').evaluateAll(list => list.map(b => b.dataset.na));
     await page.goto('http://localhost:8750/');
     await page.locator('.homeTiles button').first().waitFor();
-    assert.deepEqual(await marked('.homeTiles button'), ['Traffic','Weather','Services']);
+    assert.deepEqual(await marked('.homeTiles button'), ['Traffic','Services']);
     // Gray, dimmed, and explained on touch; the page does not change.
     const look = await page.locator('.homeTiles button.na').first().evaluate(b => ({opacity:+getComputedStyle(b).opacity, aria:b.getAttribute('aria-disabled')}));
     assert(look.opacity < .6 && look.aria === 'true', JSON.stringify(look));

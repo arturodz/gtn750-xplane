@@ -86,3 +86,4 @@ jobs:
           node automation/test_engines.cjs
           node automation/test_single_engine.cjs
           node automation/test_unavailable.cjs
+          node automation/test_weather.cjs

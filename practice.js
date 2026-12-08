@@ -282,7 +282,7 @@ function drawMap() {
   const nav=term?{coords:term.coords,airport:term.id}:(preview?data:(displayed?.nav ?? data)) ?? {coords:{},airport:''};
   const center=term?term.center:(!preview && positionFix ? [positionFix.lat,positionFix.lon] : null) ?? nav.coords[nav.runway] ?? (Number.isFinite(nav.datum_lat) && Number.isFinite(nav.datum_lon) ? [nav.datum_lat,nav.datum_lon] : Object.values(nav.coords)[0]);
   if(!center){ctx.clearRect(0,0,w,h);ctx.fillStyle="white";ctx.fillText("No mapped procedure for "+nav.airport,12,24);return;}
-  const ringRadius=Math.min(w,h)*.36,ringNm=preview?null:mapRanges[rangeIndex];
+  const ringRadius=Math.min(w,h)*.36,ringNm=preview?null:(typeof weatherRing==='function'&&weatherRing())||mapRanges[rangeIndex];
   mapRange=ringNm?ringNm*h/(2*ringRadius):term?Math.max(term.min,term.dy,term.dx*h/w)*1.6*previewZoom:12*previewZoom;
   const [lat,lon]=center, scale=h/(2*mapRange);
   const cos=Math.max(.025,Math.cos(lat*Math.PI/180));
@@ -308,6 +308,7 @@ function drawMap() {
     ctx.fillStyle=mapLand;ctx.fill(land,'evenodd');ctx.strokeStyle='#6fae6f';ctx.lineWidth=1;ctx.stroke(land);ctx.stroke(coast);
   }
   const nearby=drawGeography(ctx,lat,lon,extentLat,extentLon,xy);
+  if(!preview&&typeof drawMapWeather==='function')drawMapWeather(ctx,point,w,h);
   const transition=preview?selection:(displayed?.transition ?? selection);
   const route=transition&&!term?legs(transition,nav):[];
   const paths=term?term.paths:procedurePaths(route,nav);
