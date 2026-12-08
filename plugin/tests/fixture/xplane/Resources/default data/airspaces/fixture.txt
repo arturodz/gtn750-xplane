@@ -1,0 +1,58 @@
+* Test airspaces around David (MPDA), Panama, for the Nearest Airspace page.
+* Made up for the tests: these are not the real Panamanian airspaces. X-Plane 12 ships its own file
+* (usa.txt) in this folder; users add OpenAir files for other countries to "Custom Data/Airspaces".
+
+AC C
+AN DAVID TMA (TEST)
+AL 1500ft MSL
+AH FL195
+AF 120.300
+AG David Approach
+DP 08:00:00 N 082:54:00 W
+DP 08:42:00 N 082:54:00 W
+DP 08:42:00 N 082:06:00 W
+DP 08:00:00 N 082:06:00 W
+
+AC D
+AN DAVID CTR (TEST)
+AL SFC
+AH 2500 MSL
+AF 118.700
+V X=08:23:28 N 082:26:06 W
+DC 5
+
+AC R
+AN MR-TEST CHIRIQUI RANGE
+AL GND
+AH 5000ft
+DP 08:07:12 N 082:37:12 W
+DP 08:07:12 N 082:26:24 W
+DP 08:03:00 N 082:26:24 W
+DP 08:03:00 N 082:37:12 W
+
+* A sector: two radials and the arc between them, drawn clockwise.
+AC E
+AN BOQUETE SECTOR (TEST)
+AL 700 AGL
+AH FL145
+V X=08:30:00 N 082:30:00 W
+V D=+
+DP 08:30:00 N 082:30:00 W
+DB 08:45:00 N 082:30:00 W, 08:30:00 N 082:14:51 W
+
+AC Q
+AN PUNTA BURICA DANGER AREA
+AL SFC
+AH UNL
+DP 8.0500 N 82.9000 W
+DP 8.0500 N 82.8000 W
+DP 7.9500 N 82.8000 W
+DP 7.9500 N 82.9000 W
+
+* More than 100 NM away: not listed.
+AC R
+AN FAR AWAY (TEST)
+AL SFC
+AH 9000ft MSL
+V X=10:30:00 N 084:00:00 W
+DC 3

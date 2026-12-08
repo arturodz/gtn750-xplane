@@ -4,6 +4,7 @@
 #include <atomic>
 #include <thread>
 
+#include "airspace.h"
 #include "mapdata.h"
 #include "navdata.h"
 
@@ -36,6 +37,7 @@ private:
     Config config_;
     Nav nav_;
     MapData map_;
+    Airspaces airspaces_;
     std::unique_ptr<httplib::Server> http_;
     std::thread thread_, preload_, addresses_;
     std::atomic<bool> listen_done_{true};

@@ -596,6 +596,13 @@ h1[data-wi]::before{content:'';display:inline-block;vertical-align:middle;width:
 .ndist{display:flex;align-items:center;justify-content:flex-end;gap:3px;height:60px;padding-right:8px;border-left:1px solid #666}.ndist small{font-size:14px}
 .nextra{display:grid;text-align:center;line-height:1.3;font-size:22px}.nextra b{font-weight:400}.nextra b small{font-size:14px}
 .nextra.ndb{display:flex;align-items:center;justify-content:center}
+.nearBox.kA :is(.nearHead,.nearRow){grid-template-columns:205px 108px 96px 88px}
+.nearBox.kA .nearHead span:nth-child(n+2){text-align:center}
+.airName{display:flex;flex-direction:column;min-width:0;padding:0 4px}.airName b{font-size:18px;font-weight:400;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.airName small{font-size:15px;color:#36d8f0;white-space:pre}
+.airStatus{font-size:17px;text-align:center;line-height:1.15;padding:0 6px;white-space:pre-line}.airStatus.alert{color:#ffd15a}
+.airAlt{display:grid;text-align:center;font-size:17px;line-height:1.25}.airAlt b{font-weight:400}.airAlt b:first-child{border-bottom:1px solid #8a9199}
+.nearBox.kA .ndist{gap:5px;font-size:21px}.nearBox.kA .ndist b{font-weight:400}.nearBox.kA .dtoArrow{font-size:18px}
 .display .nfreq{height:70px;width:102px;justify-self:center;font-size:23px}
 .nearBox.k1 .wpt,.wpId .k1.wpt,.wpNear .k1.wpt{background:radial-gradient(circle,#e82fe8 0 58%,transparent 62%)}
 .nearBox.k2 .wpt,.wpInfo.k2 .wpt,.wpNear .k2.wpt{background:radial-gradient(circle,#e82fe8 0 22%,transparent 26% 52%,#e82fe8 56% 70%,transparent 74%)}

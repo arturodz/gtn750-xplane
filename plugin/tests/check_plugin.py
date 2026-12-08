@@ -173,12 +173,56 @@ def check_weather(failures):
     print(f"weather: {len(wx['airports'])} METARs, grid {n} x {n}")
 
 
+def check_airspaces(failures):
+    # OpenAir files from "Resources/default data/airspaces" (fixture.txt) and "Custom Data/Airspaces" (written in main).
+    def ask(**q):
+        query = "&".join(f"{k}={v}" for k, v in dict(dict(lat=8.30, lon=-82.50, ft=3000, agl=2900), **q).items())
+        status, _, body, _ = fetch("/airspaces?" + query)
+        return json.loads(body)["airspaces"] if status == 200 else status
+
+    def rows(**q):
+        got = ask(**q)
+        return got if isinstance(got, int) else [(r["name"], r["status"], r["nm"]) for r in got]
+
+    cases = [
+        # Parked: inside the TMA; the CTR's ceiling is below the aircraft; the range is south; one more than 100 NM away is left out.
+        ({}, [("DAVID TMA (TEST)", "Inside", 0.0), ("DAVID CTR (TEST)", "Above", 1.7), ("MR-TEST CHIRIQUI RANGE", "", 10.8),
+              ("BOQUETE SECTOR (TEST)", "", 12.0), ("ZONA \u00c9PSILON", "", 18.8), ("PUNTA BURICA DANGER AREA", "", 23.3),
+              ("\u00c1REA LATIN-1", "", 25.1)]),
+        # Heading south at 120 kt: the range is 5.4 minutes ahead and moves up with the alerts.
+        ({"trk": 180, "gs": 120}, [("DAVID TMA (TEST)", "Inside", 0.0), ("MR-TEST CHIRIQUI RANGE", "Ahead 5 min", 10.8),
+                                   ("DAVID CTR (TEST)", "Above", 1.7)]),
+        # Low and close to the CTR: within 2 NM; the TMA floor is above.
+        ({"lon": -82.40, "ft": 1000, "agl": 900}, [("DAVID CTR (TEST)", "Within 2 NM", 0.9), ("DAVID TMA (TEST)", "Below", 0.0)]),
+        # Inside the CTR, heading out of it toward the sector whose floor is 700 ft above the ground.
+        ({"lat": 8.39, "lon": -82.435, "ft": 1500, "agl": 1400, "trk": 0, "gs": 100},
+         [("DAVID TMA (TEST)", "Inside", 0.0), ("DAVID CTR (TEST)", "Inside", 0.0), ("BOQUETE SECTOR (TEST)", "Ahead 4 min", 6.6)]),
+    ]
+    for query, want in cases:
+        got = rows(**query)
+        if got[: len(want)] != want:
+            failures.append(f"airspaces {query}: {got}")
+    first = ask()[0]
+    want = {"name": "DAVID TMA (TEST)", "type": "Class C", "cls": "C", "floor": "1500 MSL", "ceiling": "FL195", "nm": 0.0, "brg": None,
+            "status": "Inside", "alert": True, "freq": "120.300", "station": "David Approach"}
+    if first != want:
+        failures.append(f"airspace row: {first}")
+    if ask(lat="x") != 503:
+        failures.append("airspaces without a position should fail")
+    print(f"{len(cases) + 2} airspace answers checked")
+
+
 def main(binary):
     expected = json.loads((HERE / "expected.json").read_text())
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         install, plugin = Path(tmp) / "X-Plane 12", Path(tmp) / "plugins" / "GTN750"
         shutil.copytree(HERE / "fixture" / "xplane", install)
+        # The user's own airspace files: one UTF-8 with a byte order mark, one Windows-1252.
+        custom = install / "Custom Data" / "Airspaces"
+        custom.mkdir(parents=True)
+        (custom / "utf8.txt").write_bytes("\ufeffAC Q\nAN ZONA \u00c9PSILON\nAL SFC\nAH 3000ft MSL\nV X=08:18:00 N 082:10:00 W\nDC 1\n".encode())
+        (custom / "latin1.txt").write_bytes("AC P\r\nAN \u00c1REA LATIN-1\r\nAL SFC\r\nAH FL050\r\nV X=08:36:00 N 082:12:00 W\r\nDC 0.2\r\n".encode("cp1252"))
         (plugin / "lin_x64").mkdir(parents=True)
         (plugin / "web").symlink_to(REPO, target_is_directory=True)
         (plugin / "settings.txt").write_text("port=8751\n")
@@ -190,6 +234,7 @@ def main(binary):
             check_edits(expected["edits"], failures)
             check_guards(failures)
             check_weather(failures)
+            check_airspaces(failures)
         finally:
             server.terminate()
             server.wait(timeout=10)
