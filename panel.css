@@ -296,30 +296,32 @@ body.landscape .unit{align-self:start}
    segmented cylinder bars, three bar gauges (oil, fuel flow) and the electrical/fuel readouts. The wrappers become
    display:contents so every reading is a grid item of .engineBody on a 30-column grid. */
 .arc,.hgauge{display:none}
-body.landscape #engineMonitor .engineBody{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));grid-template-rows:auto auto minmax(120px,1fr) auto auto;column-gap:0;row-gap:5px}
+body.landscape #engineMonitor .engineBody{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));grid-template-rows:auto auto auto minmax(120px,1fr) auto auto;column-gap:0;row-gap:5px}
 body.landscape #engineMonitor .powerGroup,body.landscape #enginePower,body.landscape #engineSystems,body.landscape #engineFuel{display:contents}
 body.landscape #engineMonitor [data-field]{min-width:0;position:relative}
-body.landscape [data-field="map"]{grid-area:1/1/2/16}
-body.landscape [data-field="rpm"]{grid-area:1/16/2/31}
-body.landscape [data-field="power"]{grid-area:2/1/3/11}
-body.landscape #engineMonitor .powerGroup>h2{grid-area:2/11/3/21;text-align:center;align-self:center;margin:0}
-body.landscape [data-field="oat"]{grid-area:2/21/3/31}
-body.landscape #engineMonitor .cylinderGroup{grid-area:3/1/4/31;margin:0;padding:3px 0 0;min-height:120px}
+body.landscape [data-field="map"]{grid-area:2/1/3/16}
+body.landscape [data-field="rpm"]{grid-area:2/16/3/31}
+body.landscape [data-field="power"]{grid-area:3/1/4/16}
+body.landscape #engineMonitor .powerGroup>h2{grid-area:1/1/2/31;text-align:center;align-self:center;margin:0;line-height:16px}
+body.landscape [data-field="oat"]{grid-area:3/16/4/31}
+body.landscape #engineMonitor .cylinderGroup{grid-area:4/1/5/31;margin:0;padding:3px 0 0;min-height:120px}
 body.landscape #engineChart{inset:3px 0 0}
-body.landscape [data-field="oilP"]{grid-area:4/1/5/11}
-body.landscape [data-field="oilT"]{grid-area:4/11/5/21}
-body.landscape [data-field="flow"]{grid-area:4/21/5/31}
-body.landscape [data-field="bus"]{grid-area:5/1/6/7}
-body.landscape [data-field="amps"]{grid-area:5/7/6/13}
-body.landscape [data-field="used"]{grid-area:5/13/6/19}
-body.landscape [data-field="remaining"]{grid-area:5/19/6/25}
-body.landscape [data-field="minutes"]{grid-area:5/25/6/31}
+body.landscape [data-field="oilP"]{grid-area:5/1/6/11}
+body.landscape [data-field="oilT"]{grid-area:5/11/6/21}
+body.landscape [data-field="flow"]{grid-area:5/21/6/31}
+body.landscape [data-field="bus"]{grid-area:6/1/7/7}
+body.landscape [data-field="amps"]{grid-area:6/7/7/13}
+body.landscape [data-field="used"]{grid-area:6/13/7/19}
+body.landscape [data-field="remaining"]{grid-area:6/19/7/25}
+body.landscape [data-field="minutes"]{grid-area:6/25/7/31}
 body.landscape #engineChart .selRead{display:flex}
 /* arc dials: two JPI-style gauges across the full column width (see arcGauge in cockpit.js) */
 body.landscape [data-field="map"],body.landscape [data-field="rpm"]{--dh:clamp(72px,11.6vh,112px);container-type:inline-size}
 body.landscape .arc{display:block;width:100%;height:var(--dh);overflow:visible}
 body.landscape [data-field="map"],body.landscape [data-field="rpm"]{height:auto}
-body.landscape #engineMonitor [data-field="map"] dt,body.landscape #engineMonitor [data-field="rpm"] dt{position:absolute;left:3px;top:0;z-index:1;margin:0;font-size:15px!important;font-weight:800;letter-spacing:.02em!important;color:#fff;text-transform:none}
+body.landscape #engineMonitor [data-field="map"] dt,body.landscape #engineMonitor [data-field="rpm"] dt{position:absolute;left:4px;top:0;line-height:1;z-index:1;margin:0;font-size:15px!important;font-weight:800;letter-spacing:.02em!important;color:#fff;text-transform:none}
+body.landscape #engineMonitor [data-field="rpm"] dt{left:auto;right:4px;text-align:right}
+body.landscape #engineMonitor [data-field="map"] dt small{display:block;margin-top:3px;font-size:10px;font-weight:600;letter-spacing:0;color:#bdc9d0}
 body.landscape [data-field="map"] dd,body.landscape [data-field="rpm"] dd{position:absolute;left:0;right:0;bottom:0;justify-content:center;margin:0;z-index:1}
 body.landscape [data-field="map"] dd small,body.landscape [data-field="rpm"] dd small{display:none}
 body.landscape [data-field="map"] dd strong,body.landscape [data-field="rpm"] dd strong{font:800 min(17cqw,calc(var(--dh)*.3))/1 "DIN Alternate","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#fff!important}
@@ -331,13 +333,12 @@ body.landscape [data-field="map"] dd strong[data-alert="red"],body.landscape [da
 .arcMajor{stroke:#fff;stroke-width:1.6}.arcMinor{stroke:#fff;stroke-width:.9;opacity:.8}
 .arcTick{fill:#fff;font:700 12.5px/1 system-ui,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}
 .arcRedNum{fill:#ff5a55;font:800 12.5px/1 system-ui,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}
-.arcUnit{fill:#fff;font:600 10px/1 system-ui,sans-serif;text-anchor:end}
 .arcPointer{fill:#fff;stroke:#05080a;stroke-width:.8}
 /* strip: plain bordered boxes on the black monitor */
 body.landscape [data-field="power"],body.landscape [data-field="oat"]{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:0 3px;padding:2px 4px;border:1px solid #c9d1d5;border-radius:3px;background:transparent}
 body.landscape [data-field="power"] dd,body.landscape [data-field="oat"] dd{margin:0}
 body.landscape [data-field="power"] dt{order:2;text-transform:none}
-body.landscape [data-field="power"] dd strong,body.landscape [data-field="oat"] dd strong{font-size:18px}
+body.landscape #engineMonitor [data-field="power"] dd strong,body.landscape #engineMonitor [data-field="oat"] dd strong{font-size:20px;letter-spacing:-.025em}
 /* bar gauges */
 body.landscape [data-field="oilP"],body.landscape [data-field="oilT"],body.landscape [data-field="flow"]{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;padding:4px 5px 0;border-top:1px solid #354048}
 body.landscape #engineMonitor [data-field="oilP"] dd strong,body.landscape #engineMonitor [data-field="oilT"] dd strong,body.landscape #engineMonitor [data-field="flow"] dd strong{font-size:16px}
