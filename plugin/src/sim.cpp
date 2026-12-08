@@ -3,6 +3,7 @@
 #include "sim.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <thread>
 #include <unordered_map>
@@ -1048,5 +1049,97 @@ json engines_state(const fs::path& install) {
     return result;
 }
 
+
+// ------------------------------------------------------------------------------------------- traffic
+
+// Nearby aircraft from X-Plane's TCAS target table: X-Plane's own AI traffic, and multiplayer or
+// online traffic from plugins that feed TCAS (LiveTraffic, xPilot, swift...). Slot 0 is the user.
+json traffic() {
+    return main_thread().call([] {
+        const std::string T = "sim/cockpit2/tcas/targets/", P = T + "position/";
+        auto floats = [](const std::string& n) {
+            std::vector<float> v;
+            if (!xp::has(n)) return v;
+            json a = xp::value(n);
+            if (a.is_array())
+                for (auto& x : a) v.push_back(x.is_number() ? x.get<float>() : NAN);
+            return v;
+        };
+        auto bytes = [](const std::string& n) -> std::string {
+            if (!xp::has(n)) return "";
+            XPLMDataRef ref = XPLMFindDataRef(n.c_str());
+            int len = ref ? XPLMGetDatab(ref, nullptr, 0, 0) : 0;
+            std::string buf(size_t(std::max(len, 0)), '\0');
+            if (len > 0) buf.resize(size_t(std::max(0, XPLMGetDatab(ref, &buf[0], 0, len))));
+            return buf;
+        };
+        auto scalar = [](const std::string& n, double fallback = 0) {
+            try {
+                return xp::has(n) ? xp::number(n) : fallback;
+            } catch (const std::exception&) {
+                return fallback;
+            }
+        };
+        const double lat0 = scalar("sim/flightmodel/position/latitude"), lon0 = scalar("sim/flightmodel/position/longitude");
+        const double ele0 = scalar("sim/flightmodel/position/elevation");
+        json out = {{"lat", lat0},
+                    {"lon", lon0},
+                    {"altitude", py_round(ele0 / 0.3048)},
+                    {"heading", scalar("sim/flightmodel/position/true_psi")},
+                    {"track", scalar("sim/flightmodel/position/hpath")},
+                    {"gs", scalar("sim/flightmodel/position/groundspeed") * 1.943844},
+                    {"onGround", scalar("sim/flightmodel/failures/onground_any") > .5}};
+        json targets = json::array();
+        const std::string count = "sim/cockpit2/tcas/indicators/tcas_num_acf";
+        if (!xp::has(count) || !xp::has(P + "lat")) {
+            out["available"] = false;
+            out["targets"] = targets;
+            return out;
+        }
+        out["available"] = true;
+        auto lat = floats(P + "lat"), lon = floats(P + "lon"), ele = floats(P + "ele"), vs = floats(P + "vertical_speed");
+        auto track = floats(P + "hpath"), speed = floats(P + "V_msc"), vy = floats(P + "vy"), ground = floats(P + "weight_on_wheels");
+        std::string ids = bytes(T + "flight_id"), types = bytes(T + "icao_type");
+        // tcas_num_acf counts every plane, the user's slot 0 included.
+        size_t n = std::min({size_t(std::max(0.0, scalar(count))), lat.size(), lon.size(), ele.size()});
+        auto at = [](const std::vector<float>& v, size_t i) { return i < v.size() && std::isfinite(v[i]) ? double(v[i]) : 0.0; };
+        auto name = [](const std::string& all, size_t i) {
+            if (all.size() < (i + 1) * 8) return std::string();
+            std::string s = all.substr(i * 8, 8);
+            s.resize(std::min(s.find('\0'), s.size()));
+            while (!s.empty() && s.back() == ' ') s.pop_back();
+            return s;
+        };
+        const double rad = 3.14159265358979323846 / 180;
+        for (size_t i = 1; i < n; ++i) {
+            double a = lat[i], b = lon[i];
+            if (!std::isfinite(a) || !std::isfinite(b) || std::abs(a) > 90 || std::abs(b) > 180 || (a == 0 && b == 0)) continue;
+            // Great-circle distance and true bearing from the user aircraft.
+            double p1 = lat0 * rad, p2 = a * rad, dl = (b - lon0) * rad;
+            double h = std::pow(std::sin((p2 - p1) / 2), 2) + std::cos(p1) * std::cos(p2) * std::pow(std::sin(dl / 2), 2);
+            double nm = 2 * std::asin(std::min(1.0, std::sqrt(h))) * 3440.065;
+            if (nm > 100) continue;
+            double brg = std::fmod(std::atan2(std::sin(dl) * std::cos(p2), std::cos(p1) * std::sin(p2) - std::sin(p1) * std::cos(p2) * std::cos(dl)) / rad + 360, 360);
+            double climb = i < vs.size() && std::isfinite(vs[i]) ? double(vs[i]) : at(vy, i) * 196.8504;
+            double total = at(speed, i), up = climb / 196.8504;
+            json t = {{"slot", (long long)i},
+                      {"lat", py_round(a, 6)},
+                      {"lon", py_round(b, 6)},
+                      {"distance", py_round(nm, 2)},
+                      {"bearing", py_round(brg, 1)},
+                      {"relAlt", py_round((at(ele, i) - ele0) / 0.3048)},
+                      {"altitude", py_round(at(ele, i) / 0.3048)},
+                      {"vs", py_round(climb)},
+                      {"track", py_round(at(track, i), 1)},
+                      {"gs", py_round(std::sqrt(std::max(0.0, total * total - up * up)) * 1.943844)},
+                      {"onGround", at(ground, i) > .5},
+                      {"id", name(ids, i)},
+                      {"type", name(types, i)}};
+            targets.push_back(std::move(t));
+        }
+        out["targets"] = targets;
+        return out;
+    });
+}
 }  // namespace cockpit
 }  // namespace gtn

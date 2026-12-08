@@ -14,12 +14,12 @@ const {chromium} = require('playwright-core');
     const marked = selector => page.locator(selector+'.na').evaluateAll(list => list.map(b => b.dataset.na));
     await page.goto('http://localhost:8750/');
     await page.locator('.homeTiles button').first().waitFor();
-    assert.deepEqual(await marked('.homeTiles button'), ['Traffic','Services']);
+    assert.deepEqual(await marked('.homeTiles button'), ['Services']);
     // Gray, dimmed, and explained on touch; the page does not change.
     const look = await page.locator('.homeTiles button.na').first().evaluate(b => ({opacity:+getComputedStyle(b).opacity, aria:b.getAttribute('aria-disabled')}));
     assert(look.opacity < .6 && look.aria === 'true', JSON.stringify(look));
-    await tapNa('.homeTiles button[data-na="Traffic"]');
-    assert.equal(await page.locator('#feedback').innerText(), 'Traffic is not available in this panel.');
+    await tapNa('.homeTiles button[data-na="Services"]');
+    assert.equal(await page.locator('#feedback').innerText(), 'Services is not available in this panel.');
     assert.equal(await page.locator('#title').innerText(), 'Home');
     await tapNa('#msgKey');
     assert.equal(await page.locator('#feedback').innerText(), 'Messages is not available in this panel.');

@@ -450,6 +450,7 @@ function drawMap() {
     ctx.fillText(rangeLabel(radiusNm),-radius*.7,-radius*.7);
     ctx.restore();
   }
+  if(!preview&&typeof drawMapTraffic==='function')drawMapTraffic(ctx,point,rotation,w,h);
   if(positionFix){
     const [x,y]=point(positionFix.lat,positionFix.lon);
     ctx.save();ctx.translate(x,y);ctx.rotate((positionFix.heading||0)*Math.PI/180-rotation);if(!preview)ctx.scale(1.7,1.7);

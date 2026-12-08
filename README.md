@@ -65,15 +65,16 @@ If the page was in full screen, the next page shows "Tap to return to full scree
 
 ### GTN 750
 
-- **Home** opens the pages: Map, Terrain, Flight Plan, PROC, Nearest, Waypoint Info, Utilities, System. The bezel **HOME** key returns here (hold it for the map) and **Direct-To** opens Direct-To from anywhere.
+- **Home** opens the pages: Map, Traffic, Terrain, Flight Plan, PROC, Nearest, Waypoint Info, Utilities, System. The bezel **HOME** key returns here (hold it for the map) and **Direct-To** opens Direct-To from anywhere.
 - **Map**: tap the north arrow for Track Up / North Up, **In/Out** to change range, the four corner fields to choose their data, and the leg strip to open the flight plan. **CDI** switches GPS / VLOC and **OBS** toggles OBS (or unsuspends).
+- **Traffic** shows the aircraft around you that X-Plane puts in its TCAS table: X-Plane's own AI traffic, and online or multiplayer traffic from plugins that feed TCAS (for example LiveTraffic or xPilot). Heading up, with range rings (**In/Out**: 2, 6, 12, 24 or 40 NM). A hollow diamond is other traffic, a filled diamond is proximate traffic (within 6 NM and 1,200 ft), and a yellow circle is a traffic advisory (within 800 ft and closer than about half a mile, or closing on you within 30 seconds), with a yellow **TRAFFIC** box. The number is the height difference in hundreds of feet (+03 is 300 ft above you) and the arrow shows a climb or descent of 500 fpm or more. **Altitude Filter** switches between Normal (±2,700 ft), Above, Below and Unrestricted. The same symbols show on the Map; Map **Menu** turns them on or off. It is a display only: there are no aural alerts or resolution advisories.
 - **Flight Plan**: tap a row for Waypoint Options (activate leg, insert before/after, move, along-track offset, load airway, hold at waypoint, Direct-To, remove). Origin, Destination and Add Waypoint are under the list.
 - **PROC**: Departure, Arrival and Approach. Choose the airport, procedure, runway and transition from the list pages, check the sequence and the preview map, then **Load** (or **Load Approach & Activate**). Activate Vectors To Final and Activate Missed Approach are on the PROC page.
 - **Direct-To**: pick the waypoint with the keypad, from the flight plan (FPL) or from the nearest airports (NRST APT), optionally set a **Course To**, then **Activate**. **Hold** opens Hold at Waypoint: course, inbound/outbound, turn direction and leg time, then **Load Hold**. A pilot-defined hold is flown as a racetrack of waypoints in the flight plan and shows as one "Hold at …" row; remove it from that row's options.
 - **Nearest** lists airports, intersections, VORs and NDBs. Tapping one opens its **Waypoint Info** page (info, preview, procedures, runways, frequencies). Press Direct-To there to go to it.
 - **COM / NAV**: tap the active frequency to swap it with standby. Tap the standby frequency to tune: type digits only (2-1-5 gives 121.500), **Enter** sets standby, **XFER** sets it and makes it active, **Find** lists recent, nearest, flight plan and saved frequencies.
 - **XPDR**: tap the code to enter a squawk or change mode. **Audio Panel** and **Intercom** open their pages from the top strip.
-- **Grayed-out keys** are functions of the real unit that this panel does not have (Traffic, Weather, Services, most Utilities, some Nearest and Waypoint Info pages, some Audio Panel keys, MSG). They are dimmed with a dashed frame, and a tap says "… is not available in this panel." instead of doing nothing.
+- **Grayed-out keys** are functions of the real unit that this panel does not have (Weather, Services, most Utilities, some Nearest and Waypoint Info pages, some Audio Panel keys, MSG). They are dimmed with a dashed frame, and a tap says "… is not available in this panel." instead of doing nothing.
 
 ### GFC 500
 
@@ -142,6 +143,7 @@ NODE_PATH=<folder with playwright-core> node automation/test_switcher.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_single_engine.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_traffic.cjs
 ```
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
@@ -150,7 +152,7 @@ To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plu
 
 ## Limits
 
-The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated (their GTN keys are grayed out). Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Weather, charts, obstacles and terrain alerting are not simulated (their GTN keys are grayed out); traffic is shown but gives no aural alerts. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
 
 ## License
 
