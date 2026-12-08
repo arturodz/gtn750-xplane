@@ -42,7 +42,6 @@ function arcGauge(key){
   const svg=svgNode('svg',{viewBox:'-8 0 216 112','aria-hidden':'true',class:'arc'});
   svg.append(svgNode('path',{d:arcPath(60,0,1),class:'arcTrack'}),svgNode('g',{class:'arcZones'}),svgNode('g',{class:'arcScale'}),
     svgNode('path',{d:'M0 -55L-4.5 -46H4.5Z',class:'arcPointer',transform:'translate(100 100)'}));
-  svg.append(svgNode('text',{x:204,y:110,class:'arcUnit'},ARCS[key].unit||''));
   return svg;
 }
 const clampFraction=(value,lo,hi)=>Math.max(0,Math.min(1,(value-lo)/(hi-lo)));
@@ -77,14 +76,14 @@ function drawArc(key,data){
     const frac=v=>(v-lo)/(hi-lo);
     for(let v=lo;v<=hi+1e-6;v+=minor)scale.append(arcLine(66,v%step?68:71,frac(v),{class:v%step?'arcMinor':'arcMajor'}));
     for(let v=key==='map'?lo:lo+step;v<hi-1e-6;v+=step){
-      if(Number.isFinite(band?.redHigh)&&Math.abs(frac(v)-frac(band.redHigh))<.05)continue;
+      if(Number.isFinite(band?.redHigh)&&Math.abs(frac(v)-frac(band.redHigh))<.11)continue;
       const f=frac(v),[x,y]=arcPoint(92,f);
       scale.append(svgNode('text',{x:x.toFixed(1),y:(y+4.5).toFixed(1),class:'arcTick'},v));
     }
-    const label=(v,f,close)=>{const [x,y]=arcPoint(close?104:92,f);scale.append(svgNode('text',{x:x.toFixed(1),y:(y+4.5).toFixed(1),class:'arcRedNum'},Number(v.toFixed(1))));};
+    // The redline number sits on the same ring as the scale numbers and takes the place of a scale number too close to it.
     if(Number.isFinite(band?.redHigh)){
-      const f=clampFraction(band.redHigh,lo,hi),near=[...scale.querySelectorAll('.arcTick')].some(t=>Math.abs(frac(+t.textContent)-f)<.11);
-      label(band.redHigh,f,near);
+      const [x,y]=arcPoint(92,clampFraction(band.redHigh,lo,hi));
+      scale.append(svgNode('text',{x:x.toFixed(1),y:(y+4.5).toFixed(1),class:'arcRedNum'},Number(band.redHigh.toFixed(1))));
     }
   }
   const pointer=svg.querySelector('.arcPointer');
@@ -110,6 +109,7 @@ for(const [id,fields] of engineFields){
     const group=document.createElement('div'), term=document.createElement('dt'), reading=document.createElement('dd');
     const value=document.createElement('strong'), unitEl=document.createElement('small');
     term.textContent=label;
+    if(ARCS[key]?.unit)term.append(Object.assign(document.createElement('small'),{textContent:ARCS[key].unit}));
     value.dataset.engine=key;value.textContent='—';unitEl.textContent=unitLabel(key,unit);unitEl.dataset.unit=key;
     reading.append(value,unitEl);group.append(term,reading);group.dataset.field=key;
     if(ARCS[key])group.prepend(arcGauge(key));
