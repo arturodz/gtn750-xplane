@@ -10,9 +10,9 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 ![GTN 750 map with the GFC 500 beside it on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
 
-| GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
+| GTN 750, portrait tablet | G5s, phone | Radio stack, portrait tablet |
 |---|---|---|
-| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV with their keypad knobs on the left; DME, transponder in ALT and ADF on the right" width="400"> |
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-portrait.webp" alt="Radio stack on a portrait tablet, top to bottom: audio panel, COM 1 / NAV 1 and COM 2 / NAV 2 with their keypad knobs, DME, transponder in ALT, and ADF" width="260"> |
 
 ![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, bus, battery, fuel used, remaining and endurance, and the units key showing °F · GAL](docs/screenshots/single-engine-tablet-landscape.webp)
 

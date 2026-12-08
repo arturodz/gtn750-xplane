@@ -49,7 +49,7 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await shoot('gtn-tablet-landscape', landscape, base + '/', gtnMap);
     await shoot('gtn-tablet-portrait', portrait, base + '/', gtnMap);
     await shoot('g5-phone', phone, base + '/g5');
-    await shoot('radios-tablet-landscape', landscape, base + '/avionics', async (page, step) => {
+    await shoot('radios-tablet-portrait', portrait, base + '/avionics', async (page, step) => {
       if (step === 'after') await page.getByRole('button', {name:'Transponder ALT'}).click();
     });
     await shoot('single-engine-tablet-landscape', landscape, base + '/single-engine');
