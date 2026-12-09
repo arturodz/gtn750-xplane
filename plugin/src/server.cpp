@@ -348,6 +348,14 @@ void PanelServer::routes() {
             auto value = split_ws(*snap.direct);
             if (value.size() == 3) state["direct"] = json{{"id", value[0]}, {"lat", to_float(value[1])}, {"lon", to_float(value[2])}};
         }
+        // Field elevation (ft) of the airports in the plan, for VCALC's "Above WPT" target altitude.
+        json elevations = json::object();
+        for (auto& row : state["enroute"]) {
+            if (row["kind"] != 1) continue;
+            std::string id = row["id"].get<std::string>();
+            if (auto airport = nav_.airport(id); airport && airport->elevation) elevations[id] = *airport->elevation;
+        }
+        state["elevations"] = elevations;
         return state;
     };
 

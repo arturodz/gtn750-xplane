@@ -91,4 +91,5 @@ jobs:
           node automation/test_weather.cjs
           node automation/test_traffic.cjs
           node automation/test_utilities.cjs
+          node automation/test_vcalc.cjs
           node automation/test_airspace.cjs
