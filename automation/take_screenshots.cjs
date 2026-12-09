@@ -15,7 +15,7 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
 (async () => {
   fs.mkdirSync(out, {recursive:true});
   const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
-  const shoot = async (name, viewport, url, prepare = async () => {}) => {
+  const shoot = async (name, viewport, url, prepare = async () => {}, clip) => {
     const context = await browser.newContext({viewport, deviceScaleFactor:1.5, hasTouch:true});
     const page = await context.newPage();
     const errors = [];
@@ -25,7 +25,9 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await page.waitForTimeout(1500);  // The pages poll the plugin, so the network never goes idle.
     await prepare(page, 'after');
     await page.waitForTimeout(2500);
-    await page.screenshot({path:path.join(out, name + '.png')});
+    // A clip function picks one element, such as the GTN unit without the GFC 500 beside it.
+    const area = clip ? await clip(page) : undefined;
+    await page.screenshot({path:path.join(out, name + '.png'), ...(area && {clip:area})});
     await page.unrouteAll({behavior:'ignoreErrors'});
     await context.close();
     if (errors.length) throw Error(name + ': ' + errors.join('; '));
@@ -45,6 +47,19 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await page.waitForFunction(() => page === 'Map');
     await page.waitForTimeout(3000);
   };
+  // GTN pages: open them from Home with a tap per key, then show only the GTN unit (bezel included).
+  const gtnUnit = async page => {
+    const box = await page.locator('nav.bezel').locator('xpath=..').boundingBox();
+    return {x:Math.max(0, box.x - 4), y:Math.max(0, box.y - 4), width:box.width + 8, height:box.height + 8};
+  };
+  const gtnPage = (...keys) => async (page, step) => {
+    if (step === 'before') return;
+    await page.locator('.homeTiles button').first().waitFor();
+    for (const key of keys) {
+      await page.getByRole('button', {name:key, exact:true}).tap();
+      await page.waitForTimeout(500);
+    }
+  };
   try {
     await shoot('gtn-tablet-landscape', landscape, base + '/', gtnMap);
     await shoot('gtn-tablet-portrait', portrait, base + '/', gtnMap);
@@ -57,5 +72,12 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await shoot('panel-switcher', landscape, base + '/single-engine', async (page, step) => {
       if (step === 'after') await page.getByRole('button', {name:'Switch panel'}).click();
     });
+    await shoot('gtn-home', landscape, base + '/', gtnPage(), gtnUnit);
+    await shoot('gtn-traffic', landscape, base + '/', gtnPage('Traffic'), gtnUnit);
+    await shoot('gtn-weather', landscape, base + '/', gtnPage('Weather'), gtnUnit);
+    await shoot('gtn-metars', landscape, base + '/', gtnPage('Weather', 'METARs'), gtnUnit);
+    await shoot('gtn-airspace', landscape, base + '/', gtnPage('Nearest', 'Airspace'), gtnUnit);
+    await shoot('gtn-flight-timers', landscape, base + '/', gtnPage('Utilities', 'Flight Timers'), gtnUnit);
+    await shoot('gtn-fuel-planning', landscape, base + '/', gtnPage('Utilities', 'Fuel Planning'), gtnUnit);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exit(1); });
