@@ -1,6 +1,8 @@
 // Runs the plugin as a desktop web server on a stub XPLM, for tests without X-Plane:
 //   GTN_XPLANE=<X-Plane-like folder> GTN_PLUGIN_PATH=<plugin folder>/lin_x64/GTN750.xpl ./gtn750_test_server
 #include <atomic>
+#include <cmath>
+#include <cstring>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -82,6 +84,47 @@ static void twin() {
     stub_set_number("sim/cockpit2/fuel/fuel_totalizer_sum_kg", 45, xplmType_Float);
 }
 
+// Nearby traffic in X-Plane's TCAS target table (slot 0 is the user): one close enough for a traffic
+// advisory, one proximate, two further out and one parked on the ground at David.
+static void traffic() {
+    struct Target {
+        const char *id, *type;
+        double nm, bearing, rel_ft, vs_fpm, track, kt;
+        bool ground;
+    };
+    const Target targets[] = {{"N512TA", "C172", 0.8, 40, 300, -700, 220, 110, false},
+                              {"CMP231", "B738", 3.6, 300, -800, 0, 120, 250, false},
+                              {"HP1234", "PA28", 9.0, 160, 2500, 1200, 340, 120, false},
+                              {"TAE77", "C208", 18.0, 95, 6400, 0, 270, 160, false},
+                              {"N88GD", "BE58", 0.4, 200, -3000, 0, 0, 0, true}};
+    const double lat = 8.30, lon = -82.50, ele = 914.4, rad = 3.14159265358979323846 / 180;
+    std::vector<double> la(64, 0), lo(64, 0), el(64, 0), vs(64, 0), hp(64, 0), v(64, 0), wow(64, 0), mode_s(64, 0);
+    std::string ids(512, '\0'), types(512, '\0');
+    la[0] = lat, lo[0] = lon, el[0] = ele;
+    size_t i = 1;
+    for (const Target& t : targets) {
+        la[i] = lat + t.nm * std::cos(t.bearing * rad) / 60;
+        lo[i] = lon + t.nm * std::sin(t.bearing * rad) / (60 * std::cos(lat * rad));
+        el[i] = ele + t.rel_ft * 0.3048, vs[i] = t.vs_fpm, hp[i] = t.track, v[i] = std::hypot(t.kt / 1.943844, t.vs_fpm / 196.8504), wow[i] = t.ground;
+        mode_s[i] = double(0x0A0000 + i);
+        ids.replace(i * 8, std::strlen(t.id), t.id);
+        types.replace(i * 8, std::strlen(t.type), t.type);
+        ++i;
+    }
+    const std::string P = "sim/cockpit2/tcas/targets/position/";
+    stub_set_number("sim/cockpit2/tcas/indicators/tcas_num_acf", double(i), xplmType_Int);
+    stub_set_array((P + "lat").c_str(), la, xplmType_FloatArray);
+    stub_set_array((P + "lon").c_str(), lo, xplmType_FloatArray);
+    stub_set_array((P + "ele").c_str(), el, xplmType_FloatArray);
+    stub_set_array((P + "vertical_speed").c_str(), vs, xplmType_FloatArray);
+    stub_set_array((P + "hpath").c_str(), hp, xplmType_FloatArray);
+    stub_set_array((P + "V_msc").c_str(), v, xplmType_FloatArray);
+    stub_set_array((P + "weight_on_wheels").c_str(), wow, xplmType_IntArray);
+    stub_set_array("sim/cockpit2/tcas/targets/modeS_id", mode_s, xplmType_IntArray);
+    stub_set_bytes("sim/cockpit2/tcas/targets/flight_id", ids);
+    stub_set_bytes("sim/cockpit2/tcas/targets/icao_type", types);
+}
+
 int main() {
     std::signal(SIGINT, [](int) { running = false; });
     std::signal(SIGTERM, [](int) { running = false; });
@@ -111,6 +154,7 @@ int main() {
     stub_set_number("sim/cockpit2/radios/actuators/transponder_code", 1200, xplmType_Int);
     stub_set_number("sim/time/zulu_time_sec", 14 * 3600 + 30 * 60, xplmType_Float);  // 14:30 UTC on the 8th
     stub_set_number("sim/cockpit2/clock_timer/current_day", 8, xplmType_Int);
+    traffic();
     if (const char* aircraft = std::getenv("GTN_STUB_AIRCRAFT"); aircraft && std::string(aircraft) == "twin")
         twin();
     else

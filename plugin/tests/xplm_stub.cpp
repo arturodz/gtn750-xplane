@@ -69,6 +69,11 @@ void stub_set_text(const char* name, const char* text) {
     r->type = xplmType_Data;
     r->bytes = text;
 }
+void stub_set_bytes(const char* name, const std::string& bytes) {  // a byte array that may hold NULs
+    Ref* r = get(name);
+    r->type = xplmType_Data;
+    r->bytes = bytes;
+}
 void stub_set_array(const char* name, const std::vector<double>& values, XPLMDataTypeID type) {
     Ref* r = get(name);
     r->type = type;

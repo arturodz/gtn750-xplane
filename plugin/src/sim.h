@@ -117,6 +117,7 @@ json g5_state();
 json radio_state();
 json engine_monitor(const fs::path& install);
 json engines_state(const fs::path& install);  // every engine, for the engine panel
+json traffic();                               // nearby aircraft from X-Plane's TCAS targets
 void control(const std::string& action, const json& value);
 void command(const std::string& name);
 double read(const std::string& key);  // a REFS entry, read now on the main thread

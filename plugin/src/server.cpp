@@ -418,7 +418,7 @@ void PanelServer::routes() {
         static const std::vector<std::string> statics = {"/practice.js", "/navigation.js", "/waypoints.js", "/coast.json",
                                                          "/fonts/DejaVuSansCondensed.ttf", "/fonts/DejaVuSansCondensed-Bold.ttf", "/manifest.json",
                                                          "/panel.css", "/gtn.css", "/home-icons.webp", "/dto-icons.webp", "/gtn-softkeys.webp",
-                                                         "/xpdr-face.webp", "/wpt-frames.webp", "/cockpit.js", "/weather.js"};
+                                                         "/xpdr-face.webp", "/wpt-frames.webp", "/cockpit.js", "/weather.js", "/traffic.js"};
         if (std::find(statics.begin(), statics.end(), target) != statics.end()) return file(target.substr(1));
         if (target == "/pairing.js") {
             try {
@@ -429,7 +429,7 @@ void PanelServer::routes() {
             }
         }
         static const std::vector<std::string> api = {"/airports", "/procedure", "/position", "/cockpit", "/route", "/points", "/terminal",
-                                                     "/elevation", "/airways", "/g5-state", "/avionics-state", "/engine", "/engines-state", "/weather"};
+                                                     "/elevation", "/airways", "/g5-state", "/avionics-state", "/engine", "/engines-state", "/weather", "/traffic"};
         if (std::find(api.begin(), api.end(), path) == api.end()) return send_error(res, 404);
         json payload;
         try {
@@ -448,6 +448,8 @@ void PanelServer::routes() {
                 payload = cockpit::engines_state(config_.install);
             } else if (path == "/weather") {
                 payload = weather::report(nav_);
+            } else if (path == "/traffic") {
+                payload = cockpit::traffic();
             } else if (path == "/route") {
                 payload = flight_route();
             } else if (path == "/elevation") {

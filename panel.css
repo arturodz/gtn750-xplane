@@ -370,3 +370,5 @@ body.landscape #engineMonitor [data-field="flow"] dd strong{font-size:15px}
 #engineChart small.tit{display:flex;align-items:flex-start;justify-content:center;font-size:9px;font-weight:700;color:#c9d1d5;line-height:1}
 #engineChart[data-tit="1"] .val{font-size:12px;letter-spacing:-.04em}
 #engineChart[data-tit="1"] .val.tit{font-size:13px}
+#screen.trafficPage{display:flex;flex:1;flex-direction:column;padding:0;overflow:hidden}#trafficView{display:block;flex:1;width:100%;min-height:0;background:#000}
+#screen.trafficPage{position:relative}#trafficFilter{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:4px 10px;background:rgba(16,26,34,.85)}#trafficFilter small{font-size:12px;color:#d8dde2}#trafficFilter strong{color:var(--cyan,#19d3ee)}
