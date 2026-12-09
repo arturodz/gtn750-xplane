@@ -1,0 +1,90 @@
+name: SkunkCrafts Updater depot
+
+# When a release is published on GitHub (not while it is a draft), copy its Windows and macOS ZIPs
+# into the update depots SkunkCrafts Updater reads, on the skunkcrafts branch:
+#   https://raw.githubusercontent.com/<owner>/<repo>/skunkcrafts/windows/
+#   https://raw.githubusercontent.com/<owner>/<repo>/skunkcrafts/macos/
+# Each ZIP's GTN750/skunkcrafts_updater.cfg points at its own depot, so users who installed a ZIP
+# get the next release from the updater. Format: plugin/skunkcrafts_depot.py.
+# To publish (or publish again) an existing release by hand: Actions > SkunkCrafts Updater depot >
+# Run workflow, and type its tag. The branch then holds that release, even if it is an older one.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release to put in the depots, for example v0.2.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skunkcrafts-depot
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  BRANCH: skunkcrafts
+
+jobs:
+  depot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download the release ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TAG" in v[0-9]*) ;; *) echo "Not a version tag: $TAG"; exit 1;; esac
+          draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+          test "$draft" = false || { echo "$TAG is still a draft: publish it first"; exit 1; }
+          echo "NOTES_URL=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/zips"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/zips" \
+            --pattern "GTN750-plugin-windows-$TAG.zip" --pattern "GTN750-plugin-macos-$TAG.zip"
+          for os in windows macos; do
+            mkdir -p "$RUNNER_TEMP/unzipped/$os"
+            unzip -q "$RUNNER_TEMP/zips/GTN750-plugin-$os-$TAG.zip" -d "$RUNNER_TEMP/unzipped/$os"
+          done
+      - name: The depots published so far
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          if git fetch --depth 1 origin "refs/heads/$BRANCH"; then
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/previous"
+          else
+            echo "No $BRANCH branch yet: first publication."
+          fi
+      - name: Build the depots
+        run: |
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH"
+          for os in windows macos; do
+            python3 plugin/skunkcrafts_depot.py build --os "$os" --version "${TAG#v}" --base-url "$base" \
+              --src "$RUNNER_TEMP/unzipped/$os/GTN750" --out "$RUNNER_TEMP/depot/$os" \
+              --previous "$RUNNER_TEMP/previous/$os" --notes-url "$NOTES_URL"
+          done
+          cat > "$RUNNER_TEMP/depot/README.md" <<EOF
+          # SkunkCrafts Updater depots for the GTN 750 Panel plugin
+
+          Written by the SkunkCrafts Updater depot workflow when a release is published: do not edit by hand.
+          This branch holds $TAG. Windows: windows/, macOS: macos/. Install the plugin from the
+          [releases page](https://github.com/$GITHUB_REPOSITORY/releases), not from here.
+          EOF
+          printf '* -text\n' > "$RUNNER_TEMP/depot/.gitattributes"
+      - name: Publish on the skunkcrafts branch
+        run: |
+          # One commit, replacing the branch, so old plugin binaries do not pile up in the repository.
+          # A push is all or nothing, so users never see new lists with old files.
+          cd "$RUNNER_TEMP/depot"
+          git init -q -b "$BRANCH"
+          git config core.autocrlf false
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "SkunkCrafts Updater depots for $TAG"
+          auth=$(git -C "$GITHUB_WORKSPACE" config --get "http.https://github.com/.extraheader")
+          git -c "http.https://github.com/.extraheader=$auth" push --force \
+            "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          echo "Published $TAG: https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH/windows/skunkcrafts_updater.cfg"

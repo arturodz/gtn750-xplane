@@ -54,6 +54,10 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 near Da
 3. Unzip it and copy the **`GTN750`** folder into X-Plane 12's plugins folder. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl` on Windows, or `X-Plane 12/Resources/plugins/GTN750/mac_x64/GTN750.xpl` on a Mac (one file for Apple silicon and Intel).
 4. **Mac only:** the plugin is not signed by Apple, so macOS may refuse to load a copy downloaded from the internet. If X-Plane's `Log.txt` shows no `GTN750` lines, open Terminal and run `xattr -dr com.apple.quarantine "<path to X-Plane 12>/Resources/plugins/GTN750"`, then start X-Plane again.
 
+### Updates with SkunkCrafts Updater
+
+From the first release after v0.1.0, the `GTN750` folder includes a `skunkcrafts_updater.cfg`, so [SkunkCrafts Updater](https://updater.skunkcrafts.com/) finds it in `Resources/plugins` and offers each new release (Windows and macOS each get their own build). Install once from a release zip as above, then check for updates in SkunkCrafts Updater with X-Plane closed. Your `settings.txt` and paired devices are kept. If you installed v0.1.0, install a newer zip once by hand to get the file.
+
 ## Run
 
 1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
@@ -163,7 +167,7 @@ NODE_PATH=<folder with playwright-core> node automation/test_traffic.cjs
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
 
-To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then either push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`) or run the Release workflow from the Actions tab and type the tag. The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
+To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then either push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`) or run the Release workflow from the Actions tab and type the tag. The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Publishing it runs the [SkunkCrafts Updater depot workflow](.github/workflows/skunkcrafts.yml), which copies both zips to the `skunkcrafts` branch, where SkunkCrafts Updater downloads them (see [plugin/skunkcrafts_depot.py](plugin/skunkcrafts_depot.py)). Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 ## Limits
 

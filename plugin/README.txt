@@ -21,5 +21,9 @@ Install
    If Windows asks whether X-Plane may use the network, allow private networks.
    On a Mac, allow incoming connections for X-Plane if macOS asks.
 
+Updates: SkunkCrafts Updater finds this folder by skunkcrafts_updater.cfg and
+installs new releases (close X-Plane first). settings.txt and paired devices
+are kept.
+
 Settings: copy settings-example.txt to settings.txt and edit it.
 Log: X-Plane 12/Log.txt (lines starting with "GTN750").

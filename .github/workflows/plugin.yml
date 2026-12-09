@@ -65,6 +65,8 @@ jobs:
         run: |
           cmake -S plugin -B build -DGTN750_TESTS=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j4 --target gtn750_test_server
+      - name: SkunkCrafts Updater depot
+        run: python plugin/tests/test_skunkcrafts.py
       - name: Check answers on the sample database
         run: python plugin/tests/check_plugin.py build/gtn750_test_server
       - name: Browser tests on the test server
