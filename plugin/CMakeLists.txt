@@ -20,6 +20,7 @@ add_library(gtn750_core STATIC
     src/sim.cpp
     src/fms.cpp
     src/server.cpp
+    src/weather.cpp
     src/sevenzip.c
     ${LZMA_SOURCES})
 target_include_directories(gtn750_core PUBLIC src ${THIRD_PARTY} ${THIRD_PARTY}/lzma ${THIRD_PARTY}/xplm/XPLM)

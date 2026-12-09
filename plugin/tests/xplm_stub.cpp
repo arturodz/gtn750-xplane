@@ -1,6 +1,7 @@
 // A tiny stand-in for X-Plane's XPLM library so the plugin can run as a desktop program in tests.
 // Datarefs hold plain values, commands mostly only count, and the GPS keeps whatever flight plan text it is given.
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -18,6 +19,7 @@
 #include "XPLMPlugin.h"
 #include "XPLMProcessing.h"
 #include "XPLMUtilities.h"
+#include "XPLMWeather.h"
 
 #include "xplm_stub.h"
 
@@ -232,4 +234,52 @@ XPLMFlightLoopID XPLMCreateFlightLoop(XPLMCreateFlightLoop_t* p) {
 }
 void XPLMScheduleFlightLoop(XPLMFlightLoopID, float, int) {}
 void XPLMDestroyFlightLoop(XPLMFlightLoopID) { loop_fn = nullptr; }
+
+// Invented weather around David, Panama: a squall line 30-40 NM north-northeast with thunderstorm cores,
+// a thunderstorm over Golfito, and light rain over David. Only David has a downloaded METAR; David,
+// Bocas del Toro and Changuinola count as stations.
+static double fake_precip(double lat, double lon) {
+    auto blob = [&](double a, double b, double sigma, double peak) {
+        double d2 = (lat - a) * (lat - a) + (lon - b) * (lon - b);
+        return peak * std::exp(-d2 / (2 * sigma * sigma));
+    };
+    // Distance to the squall line segment, and how far along it the closest point is.
+    const double a0 = 8.75, b0 = -82.95, a1 = 9.05, b1 = -82.05;
+    double t = std::clamp(((lat - a0) * (a1 - a0) + (lon - b0) * (b1 - b0)) / ((a1 - a0) * (a1 - a0) + (b1 - b0) * (b1 - b0)), 0.0, 1.0);
+    double da = lat - (a0 + t * (a1 - a0)), db = lon - (b0 + t * (b1 - b0));
+    double line = (0.55 + 0.4 * std::sin(t * 3.14159265358979)) * std::exp(-(da * da + db * db) / (2 * 0.08 * 0.08));
+    double p = std::max({line, blob(8.70, -83.15, 0.07, 0.72), blob(8.42, -82.40, 0.20, 0.15)});
+    return p < 0.02 ? 0 : std::min(1.0, p);
 }
+void XPLMGetMETARForAirport(const char* id, XPLMFixedString150_t* out) {
+    std::memset(out->buffer, 0, sizeof out->buffer);
+    if (std::string(id) == "MPDA") std::strcpy(out->buffer, "MPDA 081300Z 24008KT 9999 -RA FEW012 BKN018 26/23 Q1010");
+}
+int XPLMGetWeatherAtLocation(double lat, double lon, double alt_m, XPLMWeatherInfo_t* w) {
+    int size = w->structSize;
+    std::memset(w, 0, size_t(size));
+    w->structSize = size;
+    double p = fake_precip(lat, lon);
+    w->temperature_alt = float(26 - 6.5 * alt_m / 1000);
+    w->dewpoint_alt = float(23 - 2 * alt_m / 1000 + 2 * p);
+    w->pressure_alt = float(101000 * std::exp(-alt_m / 8400));
+    w->pressure_sl = 101000;
+    w->precip_rate = float(p);
+    w->precip_rate_alt = float(p * 0.9);
+    w->wind_dir_alt = 240;
+    w->wind_spd_alt = float(4 + 6 * p);
+    w->visibility = float(10000 * (1 - 0.85 * p));
+    w->wind_layers[0] = {300, float(4 + 6 * p), 240, float(4 + 14 * p), 0, 0};
+    w->cloud_layers[0] = {2, 0.35f, 1800, 600};
+    if (p > 0.4)
+        w->cloud_layers[1] = {3, 0.85f, float(9000 + 4000 * p), 700};
+    else if (p > 0.05)
+        w->cloud_layers[1] = {1, 0.9f, 3000, 450};
+    w->cloud_layers[2] = {0, 0.2f, 10500, 9500};
+    const double stations[][2] = {{8.391, -82.435}, {9.3409, -82.2508}, {9.459, -82.5168}};
+    for (auto& s : stations)
+        if (std::abs(lat - s[0]) < 0.05 && std::abs(lon - s[1]) < 0.05) return 1;
+    return 0;
+}
+}
+

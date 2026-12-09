@@ -137,6 +137,42 @@ def check_guards(failures):
     print(f"{len(cases)} request guards checked")
 
 
+def check_weather(failures):
+    """The weather picture from the stub's invented weather (xplm_stub.cpp): grid, cores and METARs."""
+    status, _, body, _ = fetch("/weather")
+    if status != 200:
+        failures.append(f"/weather: HTTP {status}")
+        return
+    wx = json.loads(body)
+    n = wx["size"]
+    want = {"available": True, "size": 41, "spacing": 5.0, "lat": 8.3, "lon": -82.5}
+    for k, v in want.items():
+        if wx.get(k) != v:
+            failures.append(f"/weather {k}: {wx.get(k)!r} != {v!r}")
+    for k in ("precip", "snow", "cover", "tops", "convective"):
+        if len(wx[k]) != n * n:
+            failures.append(f"/weather {k}: {len(wx[k])} samples")
+    # Squall line cores north-northeast, nothing far south, the aircraft in light rain.
+    at = lambda nm_north, nm_east: wx["precip"][(n // 2 + round(nm_north / 5)) * n + n // 2 + round(nm_east / 5)]
+    if max(wx["precip"]) < 80 or at(-60, 0) != 0 or not 5 <= at(5, 5) < 30:
+        failures.append(f"/weather precip: max {max(wx['precip'])}, south {at(-60, 0)}, David {at(5, 5)}")
+    if not any(wx["convective"]) or max(wx["tops"]) < 400:
+        failures.append("/weather: no thunderstorm tops")
+    airports = {a["id"]: a for a in wx["airports"]}
+    if [a["id"] for a in wx["airports"]] != ["MPDA", "MRGF", "MPBO", "MRPM", "MPCH"]:
+        failures.append(f"/weather airports: {list(airports)}")
+    expect = {
+        "MPDA": ("downloaded", "MVFR", "MPDA 081300Z 24008KT 9999 -RA FEW012 BKN018 26/23 Q1010"),
+        "MRGF": ("simulated", "MVFR", "MRGF 081430Z 24014G22KT 5000 TSRA SCT019 BKN022CB FEW310 26/24 Q1010"),
+        "MPBO": ("simulated", "VFR", "MPBO 081430Z 24008KT 9999 SCT020 FEW310 26/23 Q1010"),
+    }
+    for ident, (source, category, metar) in expect.items():
+        got = airports.get(ident, {})
+        if (got.get("source"), got.get("category"), got.get("metar")) != (source, category, metar):
+            failures.append(f"/weather {ident}: {got.get('source')} {got.get('category')} {got.get('metar')!r}")
+    print(f"weather: {len(wx['airports'])} METARs, grid {n} x {n}")
+
+
 def main(binary):
     expected = json.loads((HERE / "expected.json").read_text())
     failures = []
@@ -153,6 +189,7 @@ def main(binary):
             check_requests(expected["requests"], failures)
             check_edits(expected["edits"], failures)
             check_guards(failures)
+            check_weather(failures)
         finally:
             server.terminate()
             server.wait(timeout=10)

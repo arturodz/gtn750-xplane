@@ -47,7 +47,7 @@
 <div class="increments"><button id="apDown"></button><button id="apUp"></button></div>
 <div id="apKeys" class="grid"></div><p id="apError" role="status"></p><button id="apApply" disabled>Enter <span aria-hidden="true">↵</span></button></section>
 <button id="closeControls">Back</button></dialog></main>
-<script src="/pairing.js"></script><script src="/practice.js"></script><script src="/navigation.js"></script><script src="/waypoints.js"></script><script>
+<script src="/pairing.js"></script><script src="/practice.js"></script><script src="/navigation.js"></script><script src="/waypoints.js"></script><script src="/weather.js"></script><script>
 const el = id => document.getElementById(id);
 let coupled = !!(panelPairing.key());
 let gpsPlan, data, selection, approach, plan, page = 'Home', historyStack = [];
@@ -161,7 +161,7 @@ function render() {
   if (page === 'Home') {
     grid.classList.add('homeTiles');
     for (const [label,next] of [
-      ['Map','Map'],['Traffic'],['Terrain','Terrain'],['Weather'],['Charts','Charts'],
+      ['Map','Map'],['Traffic'],['Terrain','Terrain'],['Weather','Weather'],['Charts','Charts'],
       ['Flight Plan','Active Flight Plan'],['PROC','Procedures'],['Nearest','Nearest'],
       ['Waypoint Info','Waypoint Info'],['Services'],['Utilities','Utilities'],['System','System']
     ]) {
@@ -189,6 +189,14 @@ function render() {
     audioPage(screen);
   } else if (page === 'Intercom Setup') {
     intercomPage(screen);
+  } else if (page === 'Weather') {
+    weatherPage(screen,grid);
+  } else if (page === 'Weather Menu') {
+    weatherMenu(button);
+  } else if (page === 'METAR List') {
+    grid.remove();metarList(screen);
+  } else if (page === 'METAR') {
+    grid.remove();metarPage(screen);
   } else if (page === 'Charts') {
     note('No approach plates in this panel. Use your own charts.');
   } else if (page === 'Map') {
@@ -215,6 +223,7 @@ function render() {
     refreshMapFields();drawMap();
   } else if (page==='Map Menu'){
     button(trackUp?'Orientation · Track Up':'Orientation · North Up',()=>{trackUp=!trackUp;localStorage.setItem('gtnMapOrientation',trackUp?'track':'north');render();});
+    button(mapNexrad?'Precipitation · On':'Precipitation · Off',()=>{mapNexrad=!mapNexrad;localStorage.setItem('gtnMapNexrad',mapNexrad?'on':'off');render();});
     button('Change User Fields',()=>{editFields=true;el('back').click();});
   } else if (page==='Select Data Field'){
     for(const [key,title] of Object.entries(fieldNames))button(key+' · '+title,()=>{
