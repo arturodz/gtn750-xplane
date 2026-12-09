@@ -415,7 +415,7 @@ void PanelServer::routes() {
                 return send_error(res, 503);
             }
         }
-        static const std::vector<std::string> statics = {"/practice.js", "/navigation.js", "/waypoints.js", "/coast.json",
+        static const std::vector<std::string> statics = {"/practice.js", "/navigation.js", "/waypoints.js", "/utilities.js", "/coast.json",
                                                          "/fonts/DejaVuSansCondensed.ttf", "/fonts/DejaVuSansCondensed-Bold.ttf", "/manifest.json",
                                                          "/panel.css", "/gtn.css", "/home-icons.webp", "/dto-icons.webp", "/gtn-softkeys.webp",
                                                          "/xpdr-face.webp", "/wpt-frames.webp", "/cockpit.js", "/weather.js", "/traffic.js"};

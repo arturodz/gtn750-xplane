@@ -677,3 +677,33 @@ h1[data-wi]::before{content:'';display:inline-block;vertical-align:middle;width:
 .wxReport dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:18px}
 .wxReport dt{color:#b9c2c9}.wxReport dd{margin:0;white-space:pre-line}
 .wxReport small{font-size:14px;color:#b9c2c9}
+
+/* Utilities › Flight Timers and Fuel Planning (utilities.js): keys in the unit's caption-over-cyan-value form. */
+.display .utilKey{box-sizing:border-box;min-height:0;height:63px;padding:3px 4px 8px;display:grid;justify-items:center;align-content:space-between;font-size:17px}
+.utilKey small{font-size:16px;color:#e6eaee;white-space:nowrap}
+.utilKey span{font-size:21px;color:var(--cyan);white-space:nowrap}
+.display .utilKey:disabled span{color:#7c8288}
+#screen:has(.timersGrid){flex:1;padding:10px 14px 0}
+.timersGrid{display:flex;flex-direction:column;gap:14px;height:auto}
+.timerSection{display:grid;grid-template-columns:190px repeat(3,1fr);gap:0 12px;align-items:end;padding-bottom:16px;border-bottom:1px solid #4a4f55}
+.timerSection h2{grid-column:1/-1;margin:0 0 6px;font-size:18px;font-weight:400;color:#e6eaee}
+.display .timerValue span,.timerReading{font-size:28px;letter-spacing:.04em}
+.timerValue.expired span{color:#ffd400}
+.timerReading{height:63px;display:grid;place-items:center;color:var(--cyan);border:1px solid #4a4f55;border-radius:4px;background:#000}
+.timerNote{margin:0!important;color:#ffd392;font-size:15px;text-align:center}.timerNote:empty{display:none}
+#screen:has(.fuelGrid){position:relative;flex:1;overflow:hidden;padding-top:17px}
+.fuelGrid{display:grid;grid-template-columns:repeat(3,170px);grid-auto-rows:63px;gap:17px 20px;justify-content:center;height:auto}
+.display .fuelSensor{font-size:19px}
+.fuelDist{display:grid;justify-items:center;align-content:space-between;padding:3px 0 8px;color:#fff}
+.fuelDist small{font-size:16px;color:#e6eaee}.fuelDist b{font-weight:400;font-size:21px}.fuelDist i{display:none}
+.fuelDist b::after{content:' NM';font-size:17px}
+.display .fuelIn.sensed{border-color:#4d5258;cursor:default}
+.display .fuelIn span{font-size:20px}
+.fuelResults{position:absolute;left:0;top:190px;width:600px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 0;padding:26px 20px 0;box-sizing:border-box}
+.fuelResults::before{content:'';position:absolute;left:20px;right:20px;top:0;border-top:1px solid #7a8088}
+.utilRes{text-align:center;white-space:nowrap;color:#fff}
+.utilRes small{display:block;font-size:16px;color:#e6eaee}
+.utilRes b{font-weight:400;font-size:22px;margin-top:6px;display:inline-block;letter-spacing:.04em}
+.utilRes i{font-style:normal;font-size:15px;margin-left:5px}
+.utilRes.short b{color:#ffd400}
+.fuelNote{position:absolute;left:0;right:0;top:400px;text-align:center}

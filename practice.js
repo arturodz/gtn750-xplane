@@ -39,11 +39,11 @@ function windResult({alt,baro,cas,tat,trk,hdg,gs}) {
     head:east*Math.sin(hdg*rad)+north*Math.cos(hdg*rad)};
 }
 let useWindSensors=false, windEdit;
-// Utilities menu as trainer tiles; only DALT / TAS / Winds exists here, the others are marked not available.
+// Utilities menu as trainer tiles; tools this panel does not have are marked not available.
 function utilities(grid,button){
   grid.classList.add('utilTiles');
-  for(const [label,next] of [['VNAV'],['Trip Planning'],['Fuel Planning'],['DALT / TAS / Winds','DALT / TAS / Winds'],
-    ['RAIM Prediction'],['Flight Timers'],['Scheduled Messages'],['Checklists'],['Logs'],['Clean Screen']]){
+  for(const [label,next] of [['VNAV'],['Trip Planning'],['Fuel Planning','Fuel Planning'],['DALT / TAS / Winds','DALT / TAS / Winds'],
+    ['RAIM Prediction'],['Flight Timers','Flight Timers'],['Scheduled Messages'],['Checklists'],['Logs'],['Clean Screen']]){
     const tile=button(label,()=>go(next));tile.dataset.tile=label;
     if(!next)notAvailable(tile);
   }

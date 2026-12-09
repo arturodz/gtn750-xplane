@@ -47,7 +47,7 @@
 <div class="increments"><button id="apDown"></button><button id="apUp"></button></div>
 <div id="apKeys" class="grid"></div><p id="apError" role="status"></p><button id="apApply" disabled>Enter <span aria-hidden="true">↵</span></button></section>
 <button id="closeControls">Back</button></dialog></main>
-<script src="/pairing.js"></script><script src="/practice.js"></script><script src="/navigation.js"></script><script src="/waypoints.js"></script><script src="/weather.js"></script><script src="/traffic.js"></script><script>
+<script src="/pairing.js"></script><script src="/practice.js"></script><script src="/navigation.js"></script><script src="/waypoints.js"></script><script src="/weather.js"></script><script src="/traffic.js"></script><script src="/utilities.js"></script><script>
 const el = id => document.getElementById(id);
 let coupled = !!(panelPairing.key());
 let gpsPlan, data, selection, approach, plan, page = 'Home', historyStack = [];
@@ -177,6 +177,10 @@ function render() {
     utilities(grid,button);
   } else if (page === 'DALT / TAS / Winds') {
     winds(screen,grid);
+  } else if (page === 'Flight Timers') {
+    flightTimersPage(screen,grid);
+  } else if (page === 'Fuel Planning') {
+    fuelPlanningPage(screen,grid);
   } else if (page === 'Winds Entry') {
     windsEntry(screen);
   } else if (radioPages[page]) {

@@ -25,8 +25,8 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.locator('#feedback').innerText(), 'Messages is not available in this panel.');
     // Working tiles stay as they were.
     await tap('Utilities');
-    assert.deepEqual(await page.locator('.utilTiles button:not(.na)').allInnerTexts(), ['DALT / TAS / Winds']);
-    assert.equal(await page.locator('.utilTiles button.na').count(), 9);
+    assert.deepEqual(await page.locator('.utilTiles button:not(.na)').allInnerTexts(), ['Fuel Planning','DALT / TAS / Winds','Flight Timers']);
+    assert.equal(await page.locator('.utilTiles button.na').count(), 7);
     await tap('Home'); await tap('Nearest');
     assert.deepEqual(await marked('.wpTile'), ['Nearest VRP','Nearest User Waypoint','Nearest Airspace','Nearest ARTCC','Nearest FSS','Nearest WX FREQ']);
     await tap('Home'); await tap('Waypoint Info');

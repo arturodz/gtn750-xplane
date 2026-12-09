@@ -154,6 +154,10 @@ int main() {
     stub_set_number("sim/cockpit2/radios/actuators/transponder_code", 1200, xplmType_Int);
     stub_set_number("sim/time/zulu_time_sec", 14 * 3600 + 30 * 60, xplmType_Float);  // 14:30 UTC on the 8th
     stub_set_number("sim/cockpit2/clock_timer/current_day", 8, xplmType_Int);
+    // In flight at 110 kt, 25 minutes after the flight was loaded (Flight Timers, Fuel Planning).
+    stub_set_number("sim/flightmodel/position/groundspeed", 56.59, xplmType_Float);
+    stub_set_number("sim/flightmodel/failures/onground_any", 0, xplmType_Int);
+    stub_set_number("sim/time/total_flight_time_sec", 1500, xplmType_Float);
     traffic();
     if (const char* aircraft = std::getenv("GTN_STUB_AIRCRAFT"); aircraft && std::string(aircraft) == "twin")
         twin();
