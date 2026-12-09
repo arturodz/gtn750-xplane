@@ -17,6 +17,7 @@ add_library(gtn750_core STATIC
     src/common.cpp
     src/navdata.cpp
     src/mapdata.cpp
+    src/airspace.cpp
     src/sim.cpp
     src/fms.cpp
     src/server.cpp

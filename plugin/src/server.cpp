@@ -250,7 +250,7 @@ std::vector<std::string> cached_local_addresses() {
 // ------------------------------------------------------------------------------------------- server
 
 PanelServer::PanelServer(Config config)
-    : config_(std::move(config)), nav_(config_.install), map_(nav_, config_.web / "map-context.zip") {}
+    : config_(std::move(config)), nav_(config_.install), map_(nav_, config_.web / "map-context.zip"), airspaces_(config_.install) {}
 
 PanelServer::~PanelServer() { stop(); }
 
@@ -429,7 +429,7 @@ void PanelServer::routes() {
             }
         }
         static const std::vector<std::string> api = {"/airports", "/procedure", "/position", "/cockpit", "/route", "/points", "/terminal",
-                                                     "/elevation", "/airways", "/g5-state", "/avionics-state", "/engine", "/engines-state", "/weather", "/traffic"};
+                                                     "/elevation", "/airways", "/g5-state", "/avionics-state", "/engine", "/engines-state", "/weather", "/traffic", "/airspaces"};
         if (std::find(api.begin(), api.end(), path) == api.end()) return send_error(res, 404);
         json payload;
         try {
@@ -450,6 +450,23 @@ void PanelServer::routes() {
                 payload = weather::report(nav_);
             } else if (path == "/traffic") {
                 payload = cockpit::traffic();
+            } else if (path == "/airspaces") {
+                // The page sends the aircraft it shows; the height above the ground is read here when it does not.
+                std::optional<double> agl;
+                if (std::string v = query(req, "agl"); !v.empty()) {
+                    agl = to_float(v);
+                } else {
+                    try {
+                        agl = main_thread().call([] {
+                            const std::string ref = "sim/flightmodel/position/y_agl";
+                            return xp::has(ref) ? std::optional<double>(xp::number(ref) / 0.3048) : std::nullopt;
+                        }, 1.0);
+                    } catch (const std::exception&) {
+                    }
+                }
+                Aircraft a{to_float(query(req, "lat")), to_float(query(req, "lon")), to_float(query(req, "ft")), agl,
+                           to_float(query(req, "trk", "0")), to_float(query(req, "gs", "0"))};
+                payload = airspaces_.nearest(a);
             } else if (path == "/route") {
                 payload = flight_route();
             } else if (path == "/elevation") {

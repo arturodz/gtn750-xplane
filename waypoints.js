@@ -3,7 +3,7 @@
 const wptKinds={1:'Airport',11:'Intersection',3:'VOR',2:'NDB'};
 // Menu tiles: [label, sprite cell, kind (0 = not available), x, y] in screen pixels, as the trainer lays them out.
 const wptTiles={
-  Nearest:[['Airport',0,1,93,24],['Intersection',1,11,243,24],['VOR',2,3,393,24],['VRP',3,0,18,169],['NDB',4,2,168,169],['User\nWaypoint',5,0,318,169],['Airspace',6,0,468,169],['ARTCC',7,0,93,314],['FSS',8,0,243,314],['WX FREQ',9,0,393,314]],
+  Nearest:[['Airport',0,1,93,24],['Intersection',1,11,243,24],['VOR',2,3,393,24],['VRP',3,0,18,169],['NDB',4,2,168,169],['User\nWaypoint',5,0,318,169],['Airspace',6,'A',468,169],['ARTCC',7,0,93,314],['FSS',8,0,243,314],['WX FREQ',9,0,393,314]],
   'Waypoint Info':[['Airport',0,1,93,44],['Intersection',1,11,243,44],['VOR',2,3,393,44],['VRP',3,0,168,179],['NDB',4,2,318,179],['User\nWaypoint',5,0,93,314],['Create\nWaypoint',10,0,243,314],['Import\nWaypoints',11,0,393,314]]};
 const wptState={point:{},kind:1,tab:'Info',rwy:0};   // point: the waypoint last viewed for each type
 const wptKind=()=>Object.keys(wptKinds).find(k=>wptKinds[k]===page.split(' – ').pop())|0;
@@ -55,7 +55,7 @@ function wptMenu(screen,name){
   for(const [label,icon,kind,x,y] of wptTiles[name]){
     const b=mk('button','wpTile',label);b.style.cssText='left:'+x+'px;top:'+y+'px;--w:'+icon;
     b.setAttribute('aria-label',label.replace('\n',' '));
-    b.onclick=()=>name==='Nearest'?go('Nearest '+wptKinds[kind]):openWptInfo(kind);
+    b.onclick=()=>name==='Nearest'?go('Nearest '+(wptKinds[kind]||label)):openWptInfo(kind);
     if(!kind)notAvailable(b,(name==='Nearest'?'Nearest ':'')+label.replace('\n',' '));
     screen.append(b);
   }
@@ -108,6 +108,7 @@ async function fetchNearest(){
 }
 // Called with every position update: re-sorts and updates in place, and looks again once the aircraft has moved far enough.
 function refreshNearest(p){
+  if(airState?.list.isConnected&&Date.now()-airState.at>2000)fetchAirspaces();
   if(!nearState?.list.isConnected)return;
   if(!nearState.at||Math.abs(p.lat-nearState.at.lat)+Math.abs(p.lon-nearState.at.lon)>.015)fetchNearest();else paintNearest();
 }
@@ -118,6 +119,42 @@ function nearestPage(screen,kind){
   box.setAttribute('aria-label','Nearest '+wptKinds[kind]);screen.append(box);
   nearState={kind,list,rows:[],els:new Map(),at:null};
   if(positionFix)fetchNearest();else list.textContent='Waiting for aircraft position';
+}
+
+// ---- Nearest Airspace: the plugin reads the OpenAir files of the installed X-Plane and works out each status
+// (Inside, Ahead, Within 2 NM, or Above / Below when only the altitude keeps the aircraft out), alerts first.
+let airState;
+function airspacePage(screen){
+  screen.className='wpPage';
+  const list=mk('div','nearList dtoList'),box=mk('section','nearBox kA',null,mk('div','nearHead',null,...['Airspace','Status','Altitude','Distance'].map(c=>mk('span','',c))),list);
+  box.setAttribute('aria-label','Nearest Airspace');screen.append(box);
+  airState={list,at:0,busy:false};
+  if(positionFix)fetchAirspaces();else list.textContent='Waiting for aircraft position';
+}
+async function fetchAirspaces(){
+  const s=airState,pos=positionFix;if(!s?.list.isConnected||!pos||s.busy)return;
+  s.busy=true;s.at=Date.now();
+  try{
+    const gs=(aircraft?.senseGs||0)*1.943844,trk=Number.isFinite(aircraft?.trueTrack)?aircraft.trueTrack:pos.heading;
+    const r=await navGet('/airspaces',{lat:pos.lat,lon:pos.lon,ft:pos.feet,trk:trk.toFixed(1),gs:gs.toFixed(0)});
+    if(s===airState&&s.list.isConnected)paintAirspaces(s,r,pos);
+  }catch{if(s===airState&&!s.list.querySelector('.nearRow'))s.list.textContent='Airspace data unavailable';}
+  finally{s.busy=false;}
+}
+function airspaceRow(a,pos){
+  const name=mk('div','airName',null,mk('b','',a.name),mk('small','',a.type+(a.freq?'  '+a.freq:'')));
+  name.title=a.name+(a.station?' · '+a.station:'');
+  const alt=mk('span','airAlt',null,mk('b','',a.ceiling),mk('b','',a.floor));alt.setAttribute('aria-label',a.floor+' to '+a.ceiling);
+  const dist=mk('span','ndist',null);
+  if(a.brg==null)dist.append(typed('b','',nmText(a.nm),'NM'));
+  else{const arrow=mk('i','dtoArrow','↑');arrow.style.transform='rotate('+(a.brg-pos.heading)+'deg)';dist.append(arrow,typed('b','',nmText(a.nm),'NM'));}
+  return mk('div','nearRow',null,name,mk('span','airStatus'+(a.alert?' alert':''),a.status.replace(/^Ahead /,'Ahead\n')),alt,dist);
+}
+function paintAirspaces(s,r,pos){
+  const top=s.list.scrollTop;
+  if(r.airspaces.length)s.list.replaceChildren(...r.airspaces.map(a=>airspaceRow(a,pos)));
+  else s.list.replaceChildren(mk('p','',r.files?'No airspaces within 100 NM':'No airspace data. X-Plane 12 includes US airspaces; add OpenAir files for other countries to Custom Data/Airspaces.'));
+  s.list.scrollTop=top;
 }
 
 // ---- Waypoint Info
@@ -238,6 +275,7 @@ function wptPreview(){
 }
 function waypointPages(screen){
   if(page==='Nearest'||page==='Waypoint Info'){wptMenu(screen,page);return true;}
+  if(page==='Nearest Airspace'){airspacePage(screen);return true;}
   const m=page.match(/^Nearest (Airport|Intersection|VOR|NDB)$/);
   if(m){nearestPage(screen,Object.keys(wptKinds).find(k=>wptKinds[k]===m[1])|0);return true;}
   if(page.startsWith('Waypoint Info – ')){wptInfoPage(screen,wptKind());return true;}

@@ -28,7 +28,7 @@ const {chromium} = require('playwright-core');
     assert.deepEqual(await page.locator('.utilTiles button:not(.na)').allInnerTexts(), ['Fuel Planning','DALT / TAS / Winds','Flight Timers']);
     assert.equal(await page.locator('.utilTiles button.na').count(), 7);
     await tap('Home'); await tap('Nearest');
-    assert.deepEqual(await marked('.wpTile'), ['Nearest VRP','Nearest User Waypoint','Nearest Airspace','Nearest ARTCC','Nearest FSS','Nearest WX FREQ']);
+    assert.deepEqual(await marked('.wpTile'), ['Nearest VRP','Nearest User Waypoint','Nearest ARTCC','Nearest FSS','Nearest WX FREQ']);
     await tap('Home'); await tap('Waypoint Info');
     assert.deepEqual(await marked('.wpTile'), ['VRP','User Waypoint','Create Waypoint','Import Waypoints']);
     await page.locator('#audioBtn').click();
