@@ -234,3 +234,143 @@ function fuelPlanningPage(screen, grid) {
   }, 1000);
   if (fuelPlan.sensors) readFuelSensors().then(update);
 }
+
+// ------------------------------------------------------------------------------------------------- VCALC
+// The vertical calculator: a descent at a chosen vertical speed that reaches a target altitude at (or an offset before
+// or after) a waypoint of the X-Plane flight plan. Distances follow the flight plan legs from present position, using
+// the GPS distance to the active waypoint; altitude is the pilot's altimeter and ground speed is X-Plane's.
+const VCALC_DEFAULTS = {alt:1000, type:'Above WPT', vs:500, offset:0, after:false, messages:true};
+const vcalc = (() => {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('gtnVcalc')) || {}; } catch {}
+  return {...VCALC_DEFAULTS, target:null, ...saved};
+})();
+const saveVcalc = () => { try { localStorage.setItem('gtnVcalc', JSON.stringify(vcalc)); } catch {} };
+const nmBetween = (a, b) => {
+  const rad = Math.PI/180, h = Math.sin((b.lat - a.lat)*rad/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon - a.lon)*rad/2)**2;
+  return 6880.13*Math.asin(Math.sqrt(Math.min(1, h)));
+};
+// The waypoints still ahead, from the active one to the end of the flight plan, each with its distance along the route.
+function vcalcWaypoints(a = aircraft, route = flightRoute) {
+  const fix = a?.gpsFix;
+  if (!fix || !Number.isFinite(a?.lat)) return [];
+  const legs = (route?.legs || []).filter(l => l.id && Number.isFinite(l.lat) && Number.isFinite(l.lon) && (l.lat || l.lon));
+  // With an approach active the GPS flies its legs (segment 2); otherwise the en route legs.
+  const inApproach = !!a.procedure;
+  let start = legs.findIndex(l => l.id === fix && (l.segment === 2) === inApproach);
+  if (start < 0) start = legs.findIndex(l => l.id === fix);
+  const here = Number.isFinite(a.distance) && a.distance > 0 ? a.distance : null;
+  if (start < 0) {
+    const d = route?.direct;
+    return d?.id === fix ? [{id:fix, lat:d.lat, lon:d.lon, nm:here ?? nmBetween(a, d), last:true}] : [];
+  }
+  const out = [];
+  let nm = here ?? nmBetween(a, legs[start]);
+  for (let i = start; i < legs.length; i++) {
+    if (i > start) {
+      if (legs[i].id === legs[i - 1].id) continue;  // The destination ends the en route list and starts the approach.
+      nm += nmBetween(out.at(-1), legs[i]);
+    }
+    out.push({id:legs[i].id, lat:legs[i].lat, lon:legs[i].lon, nm});
+  }
+  if (out.length) out.at(-1).last = true;
+  return out;
+}
+// The profile for the current settings: what is left to descend and when to start.
+function vcalcResult(s = vcalc, a = aircraft, route = flightRoute) {
+  if (!a) return {status:'X-Plane offline'};
+  const points = vcalcWaypoints(a, route);
+  if (!points.length) return {status:'No active flight plan'};
+  const target = points.find(p => p.id === s.target) || points.at(-1);
+  const elevation = route?.elevations?.[target.id];
+  const aboveWpt = s.type === 'Above WPT' && Number.isFinite(elevation);
+  const targetMsl = s.alt + (aboveWpt ? elevation : 0);
+  const altitude = Number.isFinite(a.senseAlt) && a.senseAlt !== 0 ? a.senseAlt : a.elevation/0.3048;
+  const gs = a.senseGs*1.94384449;
+  const after = s.after && !target.last;
+  const distance = target.nm + (after ? 1 : -1)*s.offset;
+  const r = {target:target.id, aboveWpt, targetMsl, distance};
+  if (!(gs >= 35)) return {...r, status:'Ground speed below 35 kt'};
+  if (distance <= 0) return {...r, status:'Target passed'};
+  const drop = r.drop = altitude - targetMsl;
+  if (Math.abs(drop) < 100) return {...r, status:'At target altitude'};
+  if (drop < 0) return {...r, status:'Below target altitude'};
+  r.vsRequired = -drop/(distance/gs*60);
+  r.toTod = distance - drop/s.vs*gs/60;
+  if (r.toTod > 0) return {...r, timeToTod:r.toTod/gs*3600, status:'Time to TOD'};
+  return {...r, status:'Descend to target'};
+}
+// Called with every /cockpit reading: the unit's VCALC messages, when Display Messages is on.
+const vcalcSaid = {tod:false, alt:false};
+function vcalcTick() {
+  if (!vcalc.messages) return;
+  const r = vcalcResult();
+  if (r.timeToTod > 90 || !r.status?.startsWith('Time') && r.status !== 'Descend to target') vcalcSaid.tod = false;
+  if (r.timeToTod <= 60 && !vcalcSaid.tod) { vcalcSaid.tod = true; utilityToast('VCALC: Approaching top of descent.'); }
+  // Within a minute of the target altitude at the profile's vertical speed.
+  const near = r.drop >= 100 && r.drop <= vcalc.vs;
+  if (near && !vcalcSaid.alt) { vcalcSaid.alt = true; utilityToast('VCALC: Approaching target altitude.'); }
+  if (!near) vcalcSaid.alt = false;
+}
+function vcalcPage(screen, grid) {
+  el('title').textContent = 'Utilities – VCALC';
+  grid.classList.add('vcalcGrid');
+  const set = (k, v) => { vcalc[k] = v; saveVcalc(); };
+  const altKey = utilKey('Target ALT', '', () => {
+    numberEntry = {title:'Target Altitude (FT)', unit:' FT', max:5, ok:v => /^\d{1,5}$/.test(v) && +v <= 60000, apply:v => set('alt', +v)};
+    go('Number Entry');
+  }, 'vcalcIn');
+  const typeKey = utilKey('Altitude Type', '', () => { set('type', vcalc.type === 'MSL' ? 'Above WPT' : 'MSL'); update(); }, 'vcalcIn');
+  const vsKey = utilKey('VS Profile', '', () => {
+    numberEntry = {title:'VS Profile (FPM)', unit:' FPM', max:4, ok:v => /^\d{1,4}$/.test(v) && +v >= 100 && +v <= 6000, apply:v => set('vs', +v)};
+    go('Number Entry');
+  }, 'vcalcIn');
+  const offsetKey = utilKey('Offset', '', () => {
+    numberEntry = {title:'Target Offset (NM)', unit:' NM', dot:true, max:4, ok:v => /^\d{1,2}(\.\d?)?$/.test(v), apply:v => set('offset', +v)};
+    go('Number Entry');
+  }, 'vcalcIn');
+  const afterKey = utilKey('Before / After', '', () => { set('after', !vcalc.after); update(); }, 'vcalcIn');
+  const targetKey = utilKey('Target Waypoint', '', () => {
+    const points = vcalcWaypoints();
+    if (!points.length) { utilityToast('VCALC needs an active flight plan or Direct-To.'); return; }
+    const current = (points.find(p => p.id === vcalc.target) || points.at(-1)).id;
+    pick('Target Waypoint', points.map(p => [p.id, p.id + '  ' + p.nm.toFixed(1) + ' NM']), current, v => set('target', v));
+  }, 'vcalcIn');
+  const messages = mk('button', 'windSensor vcalcMessages', 'Display Messages'); messages.type = 'button';
+  messages.onclick = () => { set('messages', !vcalc.messages); update(); };
+  const restore = utilKey('Restore', 'Defaults', () => { Object.assign(vcalc, VCALC_DEFAULTS); saveVcalc(); update(); }, 'vcalcRestore');
+  restore.setAttribute('aria-label', 'Restore Defaults');
+  grid.append(altKey, typeKey, vsKey, offsetKey, afterKey, targetKey, messages, restore);
+  const results = mk('div', 'vcalcResults');
+  const status = mk('div', 'vcalcStatus', null, mk('small', '', 'Status'), mk('b'), mk('span'));
+  status.setAttribute('role', 'status'); status.setAttribute('aria-label', 'VCALC status');
+  const vsReq = utilResult('VS Required', 'vsreq'), dist = utilResult('Distance to Target', 'tgtdist');
+  results.append(status, vsReq.c, dist.c);
+  screen.append(results, mk('p', 'windNote vcalcNote', 'FOR PLANNING PURPOSES ONLY'));
+  function update() {
+    if (!altKey.isConnected) return false;
+    const r = vcalcResult(), points = vcalcWaypoints();
+    const target = points.find(p => p.id === vcalc.target) || points.at(-1);
+    const airport = target && Number.isFinite(flightRoute?.elevations?.[target.id]);
+    altKey.lastChild.textContent = vcalc.alt.toLocaleString('en-US') + ' FT';
+    // Above WPT needs a field elevation, so it is offered for airports only, as on the unit.
+    typeKey.lastChild.textContent = vcalc.type === 'Above WPT' && target && !airport ? 'MSL' : vcalc.type;
+    typeKey.disabled = !!target && !airport;
+    vsKey.lastChild.textContent = '-' + vcalc.vs.toLocaleString('en-US') + ' FPM';
+    offsetKey.lastChild.textContent = vcalc.offset.toFixed(1) + ' NM';
+    afterKey.lastChild.textContent = vcalc.after && !target?.last ? 'After' : 'Before';
+    afterKey.disabled = !!target?.last;
+    targetKey.lastChild.textContent = target?.id || '_____';
+    messages.setAttribute('aria-pressed', String(vcalc.messages));
+    status.children[1].textContent = r.status;
+    status.children[2].textContent = Number.isFinite(r.timeToTod) ? hms(r.timeToTod) : '';
+    status.classList.toggle('descend', r.status === 'Descend to target');
+    vsReq.v.textContent = Number.isFinite(r.vsRequired) ? Math.round(r.vsRequired).toLocaleString('en-US') : '____';
+    vsReq.u.textContent = 'FPM';
+    dist.v.textContent = Number.isFinite(r.distance) && r.distance > 0 ? r.distance.toFixed(1) : '___._';
+    dist.u.textContent = 'NM';
+    return true;
+  }
+  update();
+  const timer = setInterval(() => { if (!update()) clearInterval(timer); }, 1000);
+}

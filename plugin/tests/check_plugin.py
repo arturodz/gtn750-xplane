@@ -114,6 +114,15 @@ def raw_status(method, path, headers, body=None):
         return e.code
 
 
+def check_elevations(failures):
+    # VCALC's "Above WPT" needs the field elevation of the airports in the plan (apt.dat: MPDA 89 ft, MPBO 10 ft).
+    route = json.loads(fetch("/route")[2])
+    airports = [r["id"] for r in route["enroute"] if r["kind"] == 1]
+    expected = {k: v for k, v in {"MPDA": 89, "MPBO": 10}.items() if k in airports}
+    if not expected or route.get("elevations") != expected:
+        failures.append(f"route elevations: {route.get('elevations')!r} for airports {airports}")
+
+
 def check_guards(failures):
     # DNS rebinding and cross-site requests are refused; the panel's own requests still work.
     body = json.dumps({"action": "xpdrCode", "value": 1200}).encode()
@@ -232,6 +241,7 @@ def main(binary):
             wait()
             check_requests(expected["requests"], failures)
             check_edits(expected["edits"], failures)
+            check_elevations(failures)
             check_guards(failures)
             check_weather(failures)
             check_airspaces(failures)

@@ -18,7 +18,7 @@ const {chromium} = require('playwright-core');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await tap('Utilities');
-    assert.deepEqual(await page.locator('.utilTiles button:not(.na)').allInnerTexts(), ['Fuel Planning','DALT / TAS / Winds','Flight Timers']);
+    assert.deepEqual(await page.locator('.utilTiles button:not(.na)').allInnerTexts(), ['VCALC','Fuel Planning','DALT / TAS / Winds','Flight Timers']);
 
     // Flight Timers: the generic timer counts up, stops, and resets.
     await tap('Flight Timers');

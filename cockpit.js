@@ -141,6 +141,7 @@ async function refreshCockpit() {
     aircraft = await r.json();
     flightTimersTick(aircraft);
     const routeChanged=await updateRoute().catch(()=>false);
+    vcalcTick();
     if (routeChanged || (aircraft.airport !== prev?.airport || aircraft.procedure !== prev?.procedure || aircraft.transition !== prev?.transition || aircraft.gpsFix !== prev?.gpsFix || aircraft.seq !== prev?.seq || aircraft.legIndex !== prev?.legIndex)) {
       await readPlan();
       if (page === 'Active Flight Plan' || page === 'Procedures') render();
