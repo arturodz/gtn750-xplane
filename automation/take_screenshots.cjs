@@ -11,6 +11,13 @@ const twin = 'http://localhost:' + (process.env.GTN_TWIN_PORT || 8751);
 const landscape = {width:1280, height:800}, portrait = {width:800, height:1280}, phone = {width:412, height:915};
 // The test server does not fly the autopilot: give the GFC 500 a sample state so its lamps show.
 const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:5000};
+// It has no flight plan either: for VCALC, a sample plan (BOXER, then MPDA 15 NM on) and an aircraft 10 NM from BOXER
+// at 6,500 ft and 120 kt, as in automation/test_vcalc.cjs.
+const vcalcPlane = {gpsFix:'BOXER', distance:10, senseAlt:6500, senseGs:120/1.94384449, procedure:''};
+const vcalcPlan = {revision:'screenshot', fields:{ADES:'MPDA', CYCLE:'2406'},
+  enroute:[{id:'BOXER',kind:11,via:'DRCT',lat:8.141,lon:-82.435},{id:'MPDA',kind:1,via:'ADES',lat:8.391,lon:-82.435}],
+  legs:[{segment:0,index:0,id:'BOXER',alt:0,lat:8.141,lon:-82.435},{segment:0,index:1,id:'MPDA',alt:0,lat:8.391,lon:-82.435}],
+  elevations:{MPDA:89}};
 
 (async () => {
   fs.mkdirSync(out, {recursive:true});
@@ -60,6 +67,20 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
       await page.waitForTimeout(500);
     }
   };
+  const gtnVcalc = async (page, step) => {
+    if (step === 'before') {
+      await page.route('**/cockpit', async route => {
+        try {
+          const response = await route.fetch();
+          await route.fulfill({response, json:{...await response.json(), ...vcalcPlane}});
+        } catch {}
+      });
+      await page.route(/\/route(\?.*)?$/, route => route.fulfill({json:vcalcPlan}));
+      return;
+    }
+    await gtnPage('Utilities', 'VCALC')(page, step);
+    await page.locator('.vcalcStatus b', {hasText:'Time to TOD'}).waitFor();
+  };
   try {
     await shoot('gtn-tablet-landscape', landscape, base + '/', gtnMap);
     await shoot('gtn-tablet-portrait', portrait, base + '/', gtnMap);
@@ -77,6 +98,7 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await shoot('gtn-weather', landscape, base + '/', gtnPage('Weather'), gtnUnit);
     await shoot('gtn-metars', landscape, base + '/', gtnPage('Weather', 'METARs'), gtnUnit);
     await shoot('gtn-airspace', landscape, base + '/', gtnPage('Nearest', 'Airspace'), gtnUnit);
+    await shoot('gtn-vcalc', landscape, base + '/', gtnVcalc, gtnUnit);
     await shoot('gtn-flight-timers', landscape, base + '/', gtnPage('Utilities', 'Flight Timers'), gtnUnit);
     await shoot('gtn-fuel-planning', landscape, base + '/', gtnPage('Utilities', 'Fuel Planning'), gtnUnit);
   } finally { await browser.close(); }
