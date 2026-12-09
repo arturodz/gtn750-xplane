@@ -90,6 +90,8 @@ main{min-height:0;display:grid;gap:3px;padding:max(3px,env(safe-area-inset-top))
 .adf .tag{grid-column:1/-1}
 .adf .window{grid-template-columns:auto 1fr auto 1fr;gap:2cqw;padding:0 2cqw}
 .adf .digits{font-size:min(34cqh,6.4cqw)}
+/* The right-hand window (standby, or the FLT/ET timer) is smaller than the active frequency, by the .72 the COM/NAV windows use for their smaller digits. */
+.adf .stby.digits{font-size:calc(min(34cqh,6.4cqw)*.72)}
 .adf .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4cqw;min-height:0}
 .adf .knob{grid-row:2/4;grid-column:2;height:min(54cqh,15cqw);max-height:none}
 /* Footer, status and dialogs */
