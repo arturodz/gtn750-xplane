@@ -2,7 +2,8 @@ name: Release
 
 # Push a tag such as v0.1.0 to build the plugin for Windows and macOS and attach
 # GTN750-plugin-windows-<tag>.zip and GTN750-plugin-macos-<tag>.zip to a draft GitHub release.
-# Nothing is public until the draft is published on GitHub.
+# Nothing is public until the draft is published on GitHub. Publishing it also puts both ZIPs in the
+# SkunkCrafts Updater depots (skunkcrafts.yml).
 # Without pushing a tag: Actions > Release > Run workflow, and type the version (for example v0.1.0).
 # If that tag already exists, its commit is built; otherwise the chosen branch's commit is built and
 # the tag is created on it when the draft is published.
@@ -108,4 +109,4 @@ jobs:
         run: |
           gh release create "$TAG" GTN750-plugin-windows-*.zip GTN750-plugin-macos-*.zip \
             --repo "$GITHUB_REPOSITORY" --target "${{ needs.resolve.outputs.sha }}" --draft --prerelease --title "GTN 750 Panel $TAG" \
-            --notes "X-Plane 12.1+ plugin. Windows: unzip GTN750-plugin-windows and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\. macOS (Apple silicon and Intel): unzip GTN750-plugin-macos and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Then follow GTN750/README.txt. The macOS build has not yet been flown in X-Plane."
+            --notes "X-Plane 12.1+ plugin. Windows: unzip GTN750-plugin-windows and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\. macOS (Apple silicon and Intel): unzip GTN750-plugin-macos and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Then follow GTN750/README.txt. Later releases can be installed with SkunkCrafts Updater. The macOS build has not yet been flown in X-Plane."
