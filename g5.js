@@ -429,7 +429,7 @@ for (const frame of document.querySelectorAll('.frame')) {
     } else if (mode==='menu') {
       index=(index+steps%menu.length+menu.length)%menu.length;showMenu();
     } else {
-      if (mode!=='edit' && !beginEdit(adi?'Baro':'Heading')) return;
+      if (mode!=='edit' && !beginEdit(adi?'Baro':courseItem()||'Heading')) return;
       // A quick spin covers large heading and course changes; slow turns stay at one degree.
       const now=performance.now(),fast=!precise && now-lastTurn<45;lastTurn=now;
       if (field==='Baro') value=clamp(value+steps,2200,3299);
@@ -476,6 +476,26 @@ for (const frame of document.querySelectorAll('.frame')) {
     hold=setTimeout(longPress,700);
   };
   let directTurn=false;
+  if(!adi){
+    let dragX=null,dragRest=0;
+    glass.style.touchAction='none';
+    glass.onpointerdown=e=>{
+      if(!e.isPrimary || adi || !courseItem() || frame.classList.contains('off') || mode==='menu')return;
+      glass.setPointerCapture(e.pointerId);dragX=e.clientX;dragRest=0;
+    };
+    glass.onpointermove=e=>{
+      if(dragX===null || !glass.hasPointerCapture(e.pointerId))return;
+      dragRest+=(e.clientX-dragX)/8;dragX=e.clientX;  // 8 px of travel per degree
+      const steps=Math.trunc(dragRest);
+      if(!steps)return;
+      dragRest-=steps;
+      const item=courseItem();
+      if(mode==='edit' && field!==item){finishEdit();return;}
+      if(mode!=='edit' && !beginEdit(item))return;
+      turn(steps,true);
+    };
+    glass.onpointerup=glass.onpointercancel=()=>{if(dragX!==null && mode==='edit')finishEdit();dragX=null;};
+  }
   knob.onpointermove=e=>{
     if (!knob.hasPointerCapture(e.pointerId) || held) return;
     const a=angle(e), change=a-previousAngle;

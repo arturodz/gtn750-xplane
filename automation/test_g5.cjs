@@ -129,6 +129,17 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.locator('#quickValue').innerText(),'045°');
     await page.locator('#quickSet').tap();
     await page.waitForFunction(()=>!document.querySelector('[data-field]'));assert.equal(sent.action,'course');assert.equal(sent.value,45);
+    // On a VOR the knob turns the course straight away, without the menu.
+    await lowerKnob.press('ArrowUp');
+    await page.waitForFunction(()=>last.obs===46);assert.equal(sent.action,'course');
+    await page.waitForFunction(()=>!document.querySelector('[data-field]'),null,{timeout:8000});
+    // A drag across the HSI card turns the course too: 8 px per degree.
+    const card=await hsi.locator('.glass').boundingBox(),cy=card.y+card.height/2;
+    await page.mouse.move(card.x+card.width/2,cy);await page.mouse.down();
+    for(let dx=4;dx<=24;dx+=4)await page.mouse.move(card.x+card.width/2+dx,cy);
+    await page.mouse.up();
+    await page.waitForFunction(()=>last.obs===49);assert.equal(sent.action,'course');
+    await page.waitForFunction(()=>!document.querySelector('[data-field]'),null,{timeout:8000});
     source.CDI=2;source.seq=1;
     await lowerKnob.tap();await hsi.getByRole('button',{name:'OBS',exact:true}).tap();
     await lowerKnob.press('ArrowUp');await lowerKnob.tap();
