@@ -35,7 +35,7 @@ Screenshots come from the plugin's test server with sample data, not from a real
 ## What you need
 
 - **X-Plane 12.1 or later** on a Windows PC, a Mac (Apple silicon or Intel) or a 64-bit Linux PC.
-- An aircraft whose GPS X-Plane runs itself: the default G1000 aircraft, steam-gauge aircraft with a GNS 430/530, or FMS aircraft. The Laminar **Cessna 172 SP G1000** is the most tested. Add-ons with their own GTN or G1000 may not take the flight plan.
+- An aircraft whose GPS X-Plane runs itself: the default G1000 aircraft, steam-gauge aircraft with a GNS 430/530, or FMS aircraft. The Laminar **Cessna 172 SP G1000** is the most tested; the Cessna T210 (Carenado, and SimCoders REP engine readings) is also supported. Add-ons with their own GTN or G1000 may not take the flight plan.
 - A tablet (and optionally a phone) on the **same Wi-Fi** as the computer, with any modern browser (Chrome on Android, Safari on iPad and iPhone).
 
 ## Install
