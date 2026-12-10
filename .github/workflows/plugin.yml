@@ -52,6 +52,31 @@ jobs:
           name: GTN750-plugin-macos
           path: dist/
 
+  linux:
+    # The oldest Ubuntu runner, so the .xpl needs no newer glibc than Ubuntu 22.04 has.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Build GTN750.xpl
+        run: |
+          cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target GTN750
+          for f in XPluginStart XPluginStop XPluginEnable XPluginDisable XPluginReceiveMessage; do
+            nm -D --defined-only build/GTN750.xpl | grep -q " T $f$" || { echo "Missing $f"; exit 1; }
+          done
+          # Only the five entry points are exported, and no C++ runtime is needed from the system.
+          test "$(nm -D --defined-only build/GTN750.xpl | grep -c ' T ')" = 5 || { nm -D --defined-only build/GTN750.xpl; exit 1; }
+          ! objdump -p build/GTN750.xpl | grep -E 'NEEDED +lib(stdc\+\+|gcc_s)' || { echo "Needs the system C++ runtime"; exit 1; }
+          objdump -p build/GTN750.xpl | grep -E 'NEEDED|GLIBC_' | sort -u
+      - name: Package
+        run: plugin/package.sh build/GTN750.xpl dist lin_x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTN750-plugin-linux
+          path: dist/
+
   test:
     runs-on: ubuntu-latest
     steps:

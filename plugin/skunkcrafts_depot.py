@@ -17,7 +17,8 @@ Format: the developer guide https://updater.skunkcrafts.com/PUBLISHING.md (part 
   an earlier depot published and this one no longer has, so a removed file does not stay forever.
 - changelog.txt: newest version first as a bare line, "- " entries, a blank line between versions.
 
-Windows and macOS have their own ZIP, so each has its own depot (<base>/windows, <base>/macos)
+Windows, macOS and Linux have their own ZIP, so each has its own depot (<base>/windows, <base>/macos,
+<base>/linux)
 and the cfg inside each ZIP points at its own. Files the plugin or the user write into the
 GTN750 folder (settings.txt, panel-key.txt) are never in a depot, so an update leaves them alone:
 the updater never deletes a file that is not in the blacklist.
@@ -33,7 +34,7 @@ from pathlib import Path, PurePosixPath
 NAME = "GTN 750 Panel"
 # raw.githubusercontent.com serves the files of the skunkcrafts branch as they are, over HTTPS.
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/arturodz/gtn750-xplane/skunkcrafts"
-OSES = {"windows": "win_x64", "macos": "mac_x64"}
+OSES = {"windows": "win_x64", "macos": "mac_x64", "linux": "lin_x64"}
 
 CFG = "skunkcrafts_updater.cfg"
 WHITELIST = "skunkcrafts_updater_whitelist.txt"

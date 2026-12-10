@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Assemble the X-Plane plugin folder: dist/GTN750/{win_x64 or mac_x64/GTN750.xpl, web/, README.txt,
+# Assemble the X-Plane plugin folder: dist/GTN750/{win_x64, mac_x64 or lin_x64/GTN750.xpl, web/, README.txt,
 # skunkcrafts_updater.cfg}.
-#     plugin/package.sh <path to GTN750.xpl> [output folder, default dist] [win_x64 | mac_x64, default win_x64]
+#     plugin/package.sh <path to GTN750.xpl> [output folder, default dist] [win_x64 | mac_x64 | lin_x64, default win_x64]
 set -euo pipefail
 xpl="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 out="${2:-dist}"
@@ -23,7 +23,7 @@ cp THIRD_PARTY_NOTICES.txt "$dest/THIRD_PARTY_NOTICES.txt"
 # SkunkCrafts Updater finds the plugin by this file and checks its depot for newer releases.
 # Same text as plugin/skunkcrafts_depot.py cfg (the depot build refuses a ZIP whose file differs).
 version=$(sed -n 's/^project(GTN750Panel VERSION \([0-9.]*\).*/\1/p' plugin/CMakeLists.txt)
-case "$platform" in win_x64) depot=windows;; mac_x64) depot=macos;; *) echo "Unknown platform $platform"; exit 1;; esac
+case "$platform" in win_x64) depot=windows;; mac_x64) depot=macos;; lin_x64) depot=linux;; *) echo "Unknown platform $platform"; exit 1;; esac
 base="${SKUNKCRAFTS_BASE_URL:-https://raw.githubusercontent.com/arturodz/gtn750-xplane/skunkcrafts}"
 printf 'name|GTN 750 Panel\nmodule|%s/%s\nversion|%s\nlocked|false\nzone|custom\n' "${base%/}" "$depot" "$version" \
   > "$dest/skunkcrafts_updater.cfg"

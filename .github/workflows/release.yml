@@ -1,8 +1,9 @@
 name: Release
 
 # Push a tag such as v0.1.0 to build the plugin for Windows and macOS and attach
-# GTN750-plugin-windows-<tag>.zip and GTN750-plugin-macos-<tag>.zip to a draft GitHub release.
-# Nothing is public until the draft is published on GitHub. Publishing it also puts both ZIPs in the
+# GTN750-plugin-windows-<tag>.zip, GTN750-plugin-macos-<tag>.zip and GTN750-plugin-linux-<tag>.zip to a
+# draft GitHub release.
+# Nothing is public until the draft is published on GitHub. Publishing it also puts the ZIPs in the
 # SkunkCrafts Updater depots (skunkcrafts.yml).
 # Without pushing a tag: Actions > Release > Run workflow, and type the version (for example v0.1.0).
 # If that tag already exists, its commit is built; otherwise the chosen branch's commit is built and
@@ -95,8 +96,39 @@ jobs:
           name: release-macos
           path: GTN750-plugin-macos-*.zip
 
+  linux:
+    needs: [resolve, checks]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+      - name: Check the tag matches the plugin version
+        run: |
+          version=$(sed -n 's/^project(GTN750Panel VERSION \([0-9.]*\).*/\1/p' plugin/CMakeLists.txt)
+          test "v$version" = "$TAG" || { echo "Tag $TAG does not match plugin version $version"; exit 1; }
+      - name: Build GTN750.xpl
+        run: |
+          cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target GTN750
+          for f in XPluginStart XPluginStop XPluginEnable XPluginDisable XPluginReceiveMessage; do
+            nm -D --defined-only build/GTN750.xpl | grep -q " T $f$" || { echo "Missing $f"; exit 1; }
+          done
+          # Only the five entry points are exported, and no C++ runtime is needed from the system.
+          test "$(nm -D --defined-only build/GTN750.xpl | grep -c ' T ')" = 5 || { nm -D --defined-only build/GTN750.xpl; exit 1; }
+          ! objdump -p build/GTN750.xpl | grep -E 'NEEDED +lib(stdc\+\+|gcc_s)' || { echo "Needs the system C++ runtime"; exit 1; }
+          objdump -p build/GTN750.xpl | grep -E 'NEEDED|GLIBC_' | sort -u
+      - name: Package
+        run: |
+          plugin/package.sh build/GTN750.xpl dist lin_x64
+          cd dist && zip -qr "../GTN750-plugin-linux-$TAG.zip" GTN750
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: GTN750-plugin-linux-*.zip
+
   release:
-    needs: [resolve, windows, macos]
+    needs: [resolve, windows, macos, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -107,6 +139,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" GTN750-plugin-windows-*.zip GTN750-plugin-macos-*.zip \
+          gh release create "$TAG" GTN750-plugin-windows-*.zip GTN750-plugin-macos-*.zip GTN750-plugin-linux-*.zip \
             --repo "$GITHUB_REPOSITORY" --target "${{ needs.resolve.outputs.sha }}" --draft --prerelease --title "GTN 750 Panel $TAG" \
-            --notes "X-Plane 12.1+ plugin. Windows: unzip GTN750-plugin-windows and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\. macOS (Apple silicon and Intel): unzip GTN750-plugin-macos and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Then follow GTN750/README.txt. Later releases can be installed with SkunkCrafts Updater. The macOS build has not yet been flown in X-Plane."
+            --notes "X-Plane 12.1+ plugin. Windows: unzip GTN750-plugin-windows and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\. macOS (Apple silicon and Intel): unzip GTN750-plugin-macos and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Linux (x86-64): unzip GTN750-plugin-linux and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Then follow GTN750/README.txt. Later releases can be installed with SkunkCrafts Updater. The macOS and Linux builds have not yet been flown in X-Plane."
