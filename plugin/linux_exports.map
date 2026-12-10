@@ -1,0 +1,11 @@
+/* Linux: GTN750.xpl exports only the X-Plane plugin entry points. */
+{
+  global:
+    XPluginStart;
+    XPluginStop;
+    XPluginEnable;
+    XPluginDisable;
+    XPluginReceiveMessage;
+  local:
+    *;
+};

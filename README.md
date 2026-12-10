@@ -1,6 +1,6 @@
 # GTN 750, GFC 500 and G5 style panels for X-Plane 12
 
-Turn a tablet and a phone into a home IFR panel for X-Plane 12 on **Windows** or **macOS**: a GTN 750-style navigator with a GFC 500-style autopilot, two G5-style instruments, a radio stack and engine monitors. A native X-Plane plugin serves the pages over your Wi-Fi and reads and controls the airplane live. No other software is needed.
+Turn a tablet and a phone into a home IFR panel for X-Plane 12 on **Windows**, **macOS** or **Linux**: a GTN 750-style navigator with a GFC 500-style autopilot, two G5-style instruments, a radio stack and engine monitors. A native X-Plane plugin serves the pages over your Wi-Fi and reads and controls the airplane live. No other software is needed.
 
 ![GTN 750 map with the GFC 500 beside it on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
 
@@ -34,14 +34,14 @@ Screenshots come from the plugin's test server with sample data, not from a real
 
 ## What you need
 
-- **X-Plane 12.1 or later** on a Windows PC or a Mac (Apple silicon or Intel).
+- **X-Plane 12.1 or later** on a Windows PC, a Mac (Apple silicon or Intel) or a 64-bit Linux PC.
 - An aircraft whose GPS X-Plane runs itself: the default G1000 aircraft, steam-gauge aircraft with a GNS 430/530, or FMS aircraft. The Laminar **Cessna 172 SP G1000** is the most tested. Add-ons with their own GTN or G1000 may not take the flight plan.
 - A tablet (and optionally a phone) on the **same Wi-Fi** as the computer, with any modern browser (Chrome on Android, Safari on iPad and iPhone).
 
 ## Install
 
 1. Close X-Plane.
-2. Download **GTN750-plugin-windows-…zip** or **GTN750-plugin-macos-…zip** from the [Releases page](https://github.com/arturodz/gtn750-xplane/releases).
+2. Download **GTN750-plugin-windows-…zip**, **GTN750-plugin-macos-…zip** or **GTN750-plugin-linux-…zip** from the [Releases page](https://github.com/arturodz/gtn750-xplane/releases).
 3. Unzip it and copy the **`GTN750`** folder into `X-Plane 12/Resources/plugins`.
 4. **Mac only:** the plugin is not signed by Apple. If it does not load, open Terminal and run `xattr -dr com.apple.quarantine "<path to X-Plane 12>/Resources/plugins/GTN750"`.
 
@@ -51,17 +51,17 @@ Screenshots come from the plugin's test server with sample data, not from a real
 
 1. Start X-Plane and load a flight.
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**.
-3. Type the address it shows (such as `http://192.168.1.20:8750/`) into the tablet's browser. If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections.
+3. Type the address it shows (such as `http://192.168.1.20:8750/`) into the tablet's browser. If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections; on Linux, open TCP port 8750 if a firewall is on.
 4. Tap the **panel key** (just above the full-screen key on the GTN bezel, bottom-left on the other pages) to switch between G5, GTN 750, Radios, 1 engine and 2 engines. Tap the full-screen key, or add the page to the Home screen, for a full-screen panel.
 
 ## Problems?
 
 - **The tablet can't open the page:** check it is on the same Wi-Fi, type `http://` in front of the address, and in Windows Security allow **X-Plane** through the firewall on **Private** networks.
-- **No "GTN 750 Panel" in the Plugins menu:** check that you have `Resources/plugins/GTN750/win_x64/GTN750.xpl` (Windows) or `.../mac_x64/GTN750.xpl` (Mac), and look for `GTN750` lines in X-Plane's `Log.txt`.
+- **No "GTN 750 Panel" in the Plugins menu:** check that you have `Resources/plugins/GTN750/win_x64/GTN750.xpl` (Windows) `.../mac_x64/GTN750.xpl` (Mac) or `.../lin_x64/GTN750.xpl` (Linux), and look for `GTN750` lines in X-Plane's `Log.txt`.
 - **Dashes everywhere / "X-Plane offline":** load a flight.
 
 More fixes, how every page works, pairing a key for shared Wi-Fi, and what is not simulated are in the **[User guide](docs/USER_GUIDE.md)**. Building and testing the plugin is in [Development](docs/DEVELOPMENT.md).
 
 ## Credits and license
 
-By [Arturo Díaz](https://github.com/arturodz), who created the panel, and [Vespertulo](https://github.com/Vespertulo), who added the native plugin for Windows and macOS, support for any aircraft, and the radio and engine pages. MIT License, see [LICENSE](LICENSE). All artwork is original (sources in [art/](art/)); third-party components are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+By [Arturo Díaz](https://github.com/arturodz), who created the panel, and [Vespertulo](https://github.com/Vespertulo), who added the native plugin for Windows, macOS and Linux, support for any aircraft, and the radio and engine pages. MIT License, see [LICENSE](LICENSE). All artwork is original (sources in [art/](art/)); third-party components are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

@@ -24,6 +24,8 @@ Optional `GTN750\settings.txt` (see `settings-example.txt`): `port=8750`, `requi
 
 Windows (Visual Studio 2022): `cmake -S plugin -B build -A x64 && cmake --build build --config Release`, then `plugin/package.sh build/Release/GTN750.xpl` (Git Bash) assembles `dist/GTN750`.
 
+Linux: `cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target GTN750`, then `plugin/package.sh build/GTN750.xpl dist lin_x64`. The C++ runtime is linked in and only the `XPlugin*` entry points are exported (`linux_exports.map`); CI builds on Ubuntu 22.04 so the plugin runs on that glibc or newer.
+
 Tests (Linux/macOS): `cmake -S plugin -B build -DGTN750_TESTS=ON && cmake --build build --target gtn750_test_server`, then `python plugin/tests/check_plugin.py build/gtn750_test_server`. This runs the plugin against a stub XPLM on the sample database in `tests/fixture/xplane` and checks its navigation, map and flight plan answers against `tests/expected.json` (recorded from the original Python bridge). Python is only used to run this check.
 
 The browser tests can run against the same test server, which plays a C172 near David (MPDA): give it the fixture folder and port 8750,

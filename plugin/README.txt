@@ -1,4 +1,4 @@
-GTN 750 Panel - X-Plane 12 plugin (Windows and macOS)
+GTN 750 Panel - X-Plane 12 plugin (Windows, macOS and Linux)
 =====================================================
 
 Needs X-Plane 12.1 or later and an aircraft whose GPS X-Plane runs itself
@@ -10,6 +10,7 @@ Install
 2. Copy this whole GTN750 folder into X-Plane 12's Resources/plugins folder.
    Windows: X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl
    Mac:     X-Plane 12/Resources/plugins/GTN750/mac_x64/GTN750.xpl
+   Linux:   X-Plane 12/Resources/plugins/GTN750/lin_x64/GTN750.xpl
    Mac only: the plugin is not signed by Apple. If X-Plane does not load it,
    run in Terminal:
      xattr -dr com.apple.quarantine "<X-Plane 12>/Resources/plugins/GTN750"
@@ -20,6 +21,7 @@ Install
    1 engine (/single-engine) and 2 engines (/engines).
    If Windows asks whether X-Plane may use the network, allow private networks.
    On a Mac, allow incoming connections for X-Plane if macOS asks.
+   On Linux, open TCP port 8750 if a firewall (such as ufw) is on.
 
 Updates: SkunkCrafts Updater finds this folder by skunkcrafts_updater.cfg and
 installs new releases (close X-Plane first). settings.txt and paired devices

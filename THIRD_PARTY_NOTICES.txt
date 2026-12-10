@@ -96,7 +96,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
-Natural Earth map data (web/map-context.zip)
+Natural Earth map data (web/map-context.zip, web/coast.json)
 Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
 Public domain.
 

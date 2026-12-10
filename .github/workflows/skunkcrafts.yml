@@ -1,9 +1,10 @@
 name: SkunkCrafts Updater depot
 
-# When a release is published on GitHub (not while it is a draft), copy its Windows and macOS ZIPs
+# When a release is published on GitHub (not while it is a draft), copy its Windows, macOS and Linux ZIPs
 # into the update depots SkunkCrafts Updater reads, on the skunkcrafts branch:
 #   https://raw.githubusercontent.com/<owner>/<repo>/skunkcrafts/windows/
 #   https://raw.githubusercontent.com/<owner>/<repo>/skunkcrafts/macos/
+#   https://raw.githubusercontent.com/<owner>/<repo>/skunkcrafts/linux/
 # Each ZIP's GTN750/skunkcrafts_updater.cfg points at its own depot, so users who installed a ZIP
 # get the next release from the updater. Format: plugin/skunkcrafts_depot.py.
 # To publish (or publish again) an existing release by hand: Actions > SkunkCrafts Updater depot >
@@ -45,8 +46,10 @@ jobs:
           echo "NOTES_URL=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url)" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/zips"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/zips" \
-            --pattern "GTN750-plugin-windows-$TAG.zip" --pattern "GTN750-plugin-macos-$TAG.zip"
-          for os in windows macos; do
+            --pattern "GTN750-plugin-windows-$TAG.zip" --pattern "GTN750-plugin-macos-$TAG.zip" --pattern "GTN750-plugin-linux-$TAG.zip"
+          for os in windows macos linux; do
+            # Releases before v0.2.0 had no Linux ZIP.
+            test -f "$RUNNER_TEMP/zips/GTN750-plugin-$os-$TAG.zip" || { echo "No $os ZIP in $TAG"; continue; }
             mkdir -p "$RUNNER_TEMP/unzipped/$os"
             unzip -q "$RUNNER_TEMP/zips/GTN750-plugin-$os-$TAG.zip" -d "$RUNNER_TEMP/unzipped/$os"
           done
@@ -61,7 +64,8 @@ jobs:
       - name: Build the depots
         run: |
           base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BRANCH"
-          for os in windows macos; do
+          for os in windows macos linux; do
+            test -d "$RUNNER_TEMP/unzipped/$os/GTN750" || continue
             python3 plugin/skunkcrafts_depot.py build --os "$os" --version "${TAG#v}" --base-url "$base" \
               --src "$RUNNER_TEMP/unzipped/$os/GTN750" --out "$RUNNER_TEMP/depot/$os" \
               --previous "$RUNNER_TEMP/previous/$os" --notes-url "$NOTES_URL"
@@ -70,7 +74,7 @@ jobs:
           # SkunkCrafts Updater depots for the GTN 750 Panel plugin
 
           Written by the SkunkCrafts Updater depot workflow when a release is published: do not edit by hand.
-          This branch holds $TAG. Windows: windows/, macOS: macos/. Install the plugin from the
+          This branch holds $TAG. Windows: windows/, macOS: macos/, Linux: linux/. Install the plugin from the
           [releases page](https://github.com/$GITHUB_REPOSITORY/releases), not from here.
           EOF
           printf '* -text\n' > "$RUNNER_TEMP/depot/.gitattributes"
