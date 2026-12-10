@@ -1,0 +1,393 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#090b0d"><meta name="apple-mobile-web-app-title" content="GTN 750"><link rel="manifest" href="/manifest.json">
+<title>GTN 750 practice panel</title>
+<link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/gtn.css">
+<main><div class="unit"><div class="display">
+<div class="radioStrip"><div class="radioWin" data-win="com1"><button class="activeKey" data-active="com1" aria-label="COM1 active frequency, transfer"><small>COM</small><strong>—</strong></button><i class="flip" aria-hidden="true">↕</i><button data-radio="com1" aria-label="COM1 standby frequency"><small>STBY</small><span>—</span></button></div>
+<div class="audioStack"><button id="audioBtn">Audio Panel</button><button id="icsBtn">Intercom</button></div>
+<div class="audioStack indicators"><div>MIC <b id="micInd">—</b></div><div>MON <b id="monInd">—</b></div></div>
+<div class="audioStack xpdrStack"><button id="ident" disabled><small>XPDR</small>IDENT</button><button id="squawk" aria-label="Transponder code and mode"><strong>----</strong><small>—</small></button></div>
+<div class="radioWin" data-win="nav1"><button class="activeKey" data-active="nav1" aria-label="NAV1 active frequency, transfer"><small>NAV</small><strong>—</strong></button><i class="flip" aria-hidden="true">↕</i><button data-radio="nav1" aria-label="NAV1 standby frequency"><small>STBY</small><span>—</span></button></div></div>
+<article><h1 id="title">Home</h1><div id="screen"></div>
+<section id="xpdrPanel" aria-label="Transponder" hidden><div class="xpdrLayout">
+<div class="xpdrCode"><b>XPDR</b><output id="xpdrInput" aria-label="Squawk code"></output></div>
+<button id="xpdrErase" aria-label="Backspace">Backspace<span aria-hidden="true">⟵</span></button>
+<div id="xpdrKeys" role="group" aria-label="Squawk digits"></div><button id="xpdrVfr">VFR</button>
+<fieldset id="xpdrModes"><legend>Mode</legend><button data-xpdr="1">Standby</button><button data-xpdr="2">On</button><button data-xpdr="3">Altitude Reporting</button></fieldset>
+</div></section></article>
+<footer id="softkeys"><button id="back" class="softkey" style="--key:0">Back</button>
+<button id="msgKey" class="softkey mapOnly" style="--key:1" aria-label="Messages">MSG</button>
+<button id="mapMenuKey" class="softkey mapOnly" style="--key:2">Menu</button>
+<button id="cdi" class="softkey" style="--key:3" aria-label="CDI source" disabled>CDI</button>
+<button id="obs" class="softkey mapOnly" style="--key:4" disabled>OBS</button>
+<button id="rangeIn" class="softkey mapOnly" style="--key:5" aria-label="Zoom in">In</button>
+<button id="rangeOut" class="softkey mapOnly" style="--key:6" aria-label="Zoom out">Out</button>
+<button id="pgUp" class="softkey pager" style="--key:5" hidden>Up</button><button id="pgDown" class="softkey pager" style="--key:6" hidden>Down</button>
+<button id="pageKey" class="softkey" hidden></button><button id="pageKey2" class="softkey" hidden></button><button id="xpdrSet" aria-label="Enter">Enter <span aria-hidden="true">↵</span></button><small id="gpsLive"></small></footer></div>
+<nav class="bezel" aria-label="Bezel keys"><span class="model">GTN 750</span><button id="home" aria-label="Home">HOME</button><button id="dto" aria-label="Direct-To">D➜</button><button id="fullscreen" type="button" aria-label="Full screen"></button></nav></div>
+<aside><header><h2>GFC 500</h2><span id="coupling"></span><button type="button" id="goAround" aria-label="Go Around (TO/GA)" disabled>TO/GA</button></header>
+<section class="gmc" aria-label="Autopilot">
+<button data-target="bug" class="dial" aria-label="Set heading"><small>HDG / TRK</small><i aria-hidden="true"></i><strong>—</strong></button>
+<button data-mode="APR" disabled>APR</button><button data-mode="NAV" disabled>NAV</button>
+<button data-mode="HDG" disabled>HDG</button><button class="trk" data-mode="TRK" disabled>TRK</button>
+<button data-mode="AP" aria-label="AP" disabled><span>AP</span></button><button class="lvl" data-mode="LVL" disabled>LVL</button>
+<button class="fd" data-mode="FD" disabled>FD</button><button class="yd" data-mode="YD" disabled>YD</button>
+<button id="pitchWheel" aria-label="Pitch wheel references"><small>DN</small><i aria-hidden="true"></i><small>UP</small><strong id="pitchTarget"></strong></button>
+<button data-mode="IAS" disabled>IAS</button><button class="vnav" data-mode="VNAV" disabled>VNAV</button>
+<button data-mode="VS" disabled>VS</button><button data-mode="ALT" disabled>ALT</button>
+<button data-target="altitude" class="dial" aria-label="Set selected altitude"><small>ALT SEL</small><i aria-hidden="true"></i><strong>—</strong></button>
+</section></aside>
+<p role="status" id="feedback"></p>
+<dialog id="controls"><section id="pitchMenu"><h2>Pitch wheel reference</h2>
+<button data-target="vs" aria-label="Set vertical speed">Vertical speed <strong>—</strong></button>
+<button data-target="ias" aria-label="Set indicated airspeed">Indicated airspeed <strong>—</strong></button></section>
+<section id="apEditor" aria-labelledby="apName"><h2 id="apName"></h2>
+<label class="referenceField"><input id="apValue" type="text" inputmode="none" maxlength="6" autocomplete="off"><span id="apUnits"></span></label>
+<div class="increments"><button id="apDown"></button><button id="apUp"></button></div>
+<div id="apKeys" class="grid"></div><p id="apError" role="status"></p><button id="apApply" disabled>Enter <span aria-hidden="true">↵</span></button></section>
+<button id="closeControls">Back</button></dialog></main>
+<script src="/pairing.js"></script><script src="/practice.js"></script><script src="/navigation.js"></script><script src="/waypoints.js"></script><script src="/weather.js"></script><script src="/traffic.js"></script><script src="/utilities.js"></script><script>
+const el = id => document.getElementById(id);
+let coupled = !!(panelPairing.key());
+let gpsPlan, data, selection, approach, plan, page = 'Home', historyStack = [];
+const catalog = new Map();
+async function getProcedure(airport, procedure='') {
+  const query=new URLSearchParams({airport});
+  if(procedure) query.set('approach',procedure);
+  const key=query.toString();
+  if(!catalog.has(key)){
+    const r=await fetch('/procedure?'+key);
+    if(!r.ok) throw Error('Airport database unavailable');
+    catalog.set(key,await r.json());
+  }
+  return catalog.get(key);
+}
+function approachName(id){
+  const kinds={R:'RNAV',I:'ILS',L:'LOC',D:'VOR/DME',S:'VOR',B:'LOC BC'};
+  return kinds[id[0]] ? kinds[id[0]]+' '+id.slice(1) : id;
+}
+async function chooseAirport(code,id){
+  data=await getProcedure(code,id);
+  approach=id ? approachName(id) : '';
+  selection=id && data.faf ? 'Vectors' : '';
+  localStorage.setItem('practiceAirport',code);
+  el('back').click();
+}
+async function readPlan(){
+  if(!aircraft?.procedure){gpsPlan=null;if(coupled) plan=null;return;}
+  const live=aircraft;
+  const nav=await getProcedure(live.airport,live.procedure);
+  if(live!==aircraft) return;
+  const approachLeg=flightRoute?.fields.APP===live.procedure&&flightRoute?.fields.ADES===live.airport&&flightRoute.legs.find(r=>r.segment===2&&r.index===live.legIndex);
+  gpsPlan={nav,transition:live.transition,active:live.legIndex>=0&&(!approachLeg||approachLeg.id===live.gpsFix),coupled:true};
+  if(coupled) plan=gpsPlan;
+}
+function go(next) { historyStack.push(page); page = next; render(); }
+function selectPlan(active) {
+  if (!coupled) return openPlan(active);
+  if (!aircraft || !paired || sending) return;
+  operate(async () => {
+    await sendControl(active ? 'activate-approach' : 'load-approach',selection);
+    openPlan(active);
+  });
+}
+function openPlan(active) {
+  plan = {nav:data, transition: selection, active, coupled};
+  historyStack = ['Home']; page = 'Active Flight Plan'; render();
+}
+function legs(transition,nav=data) {
+  const entry = nav.transitions[transition], common = nav.common;
+  if (!entry || transition === 'Vectors') return common;
+  const overlap = entry.at(-1).fix === common[0].fix && common[0].type === 'IF';
+  return entry.concat(common.slice(overlap ? 1 : 0));
+}
+// Page-specific softkeys: Cancel replaces Back; the key at the right end (Activate, Enter) is cleared by render().
+function cancelKey(){const b=el('back');b.textContent='Cancel';b.dataset.glyph='✕';b.setAttribute('aria-label','Cancel');}
+function pageKey(label,action,enabled=true,glyph='',id='pageKey'){const b=el(id);b.hidden=false;b.textContent=label;b.setAttribute('aria-label',label);b.dataset.glyph=glyph;b.onclick=action;b.disabled=!enabled;return b;}
+function render() {
+  const back=el('back'),key=el('pageKey');back.textContent='Back';delete back.dataset.glyph;back.removeAttribute('aria-label');key.hidden=true;el('pageKey2').hidden=true;
+  const screen = el('screen'); screen.replaceChildren(); el('title').textContent = page; screen.className='';
+  el('softkeys').classList.toggle('onMap',page==='Map');el('softkeys').classList.remove('zoomKeys');
+  const xpdr=page==='Transponder';
+  el('softkeys').classList.toggle('onXpdr',xpdr);
+  el('xpdrPanel').hidden=!xpdr;screen.hidden=xpdr;
+  el('title').hidden=page==='Map'||xpdr;
+  el('back').disabled = !historyStack.length;
+  if(xpdr)return;
+  const grid = document.createElement('div'); grid.className = 'grid'; screen.append(grid);
+  function button(label, action, enabled = true) {
+    const b = document.createElement('button'); b.textContent = label; b.disabled = !enabled; b.onclick = action; grid.append(b); return b;
+  }
+  // Selection key in the unit's form: caption above, current value in cyan. `name` keeps the accessible name.
+  function field(caption, value, name, action, enabled = true) {
+    const b=button('',action,enabled),small=document.createElement('small'),span=document.createElement('span');
+    small.textContent=caption;span.textContent=value||'________';b.append(small,span);
+    b.classList.add('field');b.setAttribute('aria-label',name);return b;
+  }
+  function note(text) { const p = document.createElement('p'); p.textContent = text; screen.append(p); }
+  function sequence(transition, active, nav=data, parent=screen) {
+    const list = document.createElement('ol');
+    const rows=legs(transition,nav);
+    let target=0;
+    if(active && plan?.coupled){
+      target=aircraft?.legIndex ?? -1;
+      const fix=aircraft?.gpsFix;
+      if(fix && rows[target]?.fix && rows[target].fix!==fix){
+        const matches=rows.map((row,i)=>row.fix===fix?i:-1).filter(i=>i>=0);
+        target=matches.length===1?matches[0]:-1;
+      }
+    }
+    let prev=null;
+    rows.forEach((leg,i) => {
+      const {fix,type}=leg;
+      const isTarget = active && i===target;
+      const unnamed = {CA:'Course to altitude', VA:'Heading to altitude', VI:'Heading to intercept', CI:'Course to intercept', VM:'Heading to manual termination'};
+      const row = document.createElement('li');
+      const hold=type[0]==='H',coord=nav.coords[fix];
+      let dtk='',dis='';
+      if(hold)dtk=leg.course==null?'':String(Math.round(leg.course)||360).padStart(3,'0')+'°';
+      else if(coord&&prev&&['TF','CF','DF'].includes(type)){
+        const [t,d]=bearingDistance({lat:prev[0],lon:prev[1]},{lat:coord[0],lon:coord[1]});dtk=magnetic(parseFloat(t));dis=d;
+      }else if(!fix&&leg.course!=null)dtk=String(Math.round(leg.course)||360).padStart(3,'0')+'°';
+      const name=(isTarget ? '→ ' : '') + (hold?'Hold':fix || (leg.constraint?leg.constraint.replace(/^[+-]/,'').toUpperCase():unnamed[type]) || 'Unnamed leg');
+      for(const text of [name,dtk,dis]){const s=document.createElement('span');s.textContent=text;row.append(s);}
+      row.title=type;
+      if (isTarget) row.className = 'active'; list.append(row);
+      if(coord)prev=coord;
+    }); parent.append(list);
+  }
+  if(navigationPage(screen,grid,button,note))return;
+  if (page === 'Home') {
+    grid.classList.add('homeTiles');
+    for (const [label,next] of [
+      ['Map','Map'],['Traffic','Traffic'],['Terrain','Terrain'],['Weather','Weather'],['Charts','Charts'],
+      ['Flight Plan','Active Flight Plan'],['PROC','Procedures'],['Nearest','Nearest'],
+      ['Waypoint Info','Waypoint Info'],['Services'],['Utilities','Utilities'],['System','System']
+    ]) {
+      const tile=button(label,()=>go(next));
+      if(!next)notAvailable(tile);
+      tile.style.setProperty('--icon',String(grid.children.length-1));
+    }
+  } else if (page === 'System') {
+    note('GTN 750 practice panel');
+    note('Installed simulator navigation cycle · '+(data?.cycle ?? '—'));
+    note('Trainer reference software · 6.73.1');
+  } else if (page === 'Utilities') {
+    utilities(grid,button);
+  } else if (page === 'DALT / TAS / Winds') {
+    winds(screen,grid);
+  } else if (page === 'Flight Timers') {
+    flightTimersPage(screen,grid);
+  } else if (page === 'Fuel Planning') {
+    fuelPlanningPage(screen,grid);
+  } else if (page === 'VCALC') {
+    vcalcPage(screen,grid);
+  } else if (page === 'Winds Entry') {
+    windsEntry(screen);
+  } else if (radioPages[page]) {
+    radioPage(screen);
+  } else if (page === 'Radio Find') {
+    radioFind(screen);
+  } else if (page === 'Radio Airport') {
+    radioAirport(screen);
+  } else if (page === 'Audio Panel') {
+    audioPage(screen);
+  } else if (page === 'Intercom Setup') {
+    intercomPage(screen);
+  } else if (page === 'Weather') {
+    weatherPage(screen,grid);
+  } else if (page === 'Weather Menu') {
+    weatherMenu(button);
+  } else if (page === 'METAR List') {
+    grid.remove();metarList(screen);
+  } else if (page === 'METAR') {
+    grid.remove();metarPage(screen);
+  } else if (page === 'Charts') {
+    note('No approach plates in this panel. Use your own charts.');
+  } else if (page === 'Map') {
+    screen.className='mapPage';
+    const view=document.createElement('div');view.className='mapView';screen.prepend(view);
+    const canvas=document.createElement('canvas');canvas.id='movingMap';canvas.width=740;canvas.height=400;
+    canvas.setAttribute('aria-label','Moving map');view.append(canvas);
+    const orientation=document.createElement('button');orientation.id='orientation';orientation.setAttribute('aria-label','Map orientation');
+    orientation.innerHTML='<b><i>N</i></b><small></small>';orientation.onclick=()=>{trackUp=!trackUp;localStorage.setItem('gtnMapOrientation',trackUp?'track':'north');drawMap();};
+    view.append(orientation);
+    for(let i=0;i<4;i++){
+      const field=document.createElement('button');field.dataset.mapSlot=i;
+      field.append(document.createElement('small'),document.createElement('strong'));
+      field.onclick=()=>{fieldSlot=i;go('Select Data Field');};view.append(field);
+    }
+    grid.remove();
+    const strip=document.createElement('button');strip.id='legStrip';strip.setAttribute('aria-label','Active flight plan leg');
+    strip.innerHTML='<span class="legNames"><span></span><b></b><span></span></span><span class="courseDots" aria-hidden="true"><em>○</em><em>○</em><em>│</em><em>○</em><em>○</em><i>▲</i></span>';
+    strip.onclick=()=>go('Active Flight Plan');view.append(strip);
+    el('rangeIn').onclick=()=>zoomMap(-1);
+    el('rangeOut').onclick=()=>zoomMap(1);
+    el('mapMenuKey').textContent=editFields?'Done':'Menu';
+    el('mapMenuKey').onclick=()=>{if(editFields){editFields=false;render();}else go('Map Menu');};
+    refreshMapFields();drawMap();
+  } else if (page === 'Traffic') {
+    grid.remove();trafficPage(screen);
+  } else if (page==='Map Menu'){
+    button(mapTraffic?'Traffic · On':'Traffic · Off',()=>{mapTraffic=!mapTraffic;localStorage.setItem('gtnMapTraffic',mapTraffic?'on':'off');render();});
+    button(trackUp?'Orientation · Track Up':'Orientation · North Up',()=>{trackUp=!trackUp;localStorage.setItem('gtnMapOrientation',trackUp?'track':'north');render();});
+    button(mapNexrad?'Precipitation · On':'Precipitation · Off',()=>{mapNexrad=!mapNexrad;localStorage.setItem('gtnMapNexrad',mapNexrad?'on':'off');render();});
+    button('Change User Fields',()=>{editFields=true;el('back').click();});
+  } else if (page==='Select Data Field'){
+    for(const [key,title] of Object.entries(fieldNames))button(key+' · '+title,()=>{
+      mapFields[fieldSlot]=key;localStorage.setItem('gtnMapFields',JSON.stringify(mapFields));el('back').click();
+    });
+  } else if (page === 'Procedures') {
+    grid.classList.add('procMenu');
+    const fields=flightRoute?.fields||{};
+    field('Departure',fields.SID,'Departure',()=>openTerminal('SID'));field('Arrival',fields.STAR,'Arrival',()=>openTerminal('STAR'));
+    field('Approach',plan?plan.nav.airport+' '+approachName(plan.nav.procedure):'','Approach',()=>{
+      // Open the selection on the approach that is already loaded.
+      if(plan&&!approach){data=plan.nav;approach=approachName(data.procedure);selection=plan.transition;}
+      go('Procedures – Approach');
+    });
+    const activate=transition=>{selection=transition; data=plan.nav; approach=approachName(data.procedure); selectPlan(true);};
+    button('Activate Approach', () => activate(plan.transition), !!plan && !plan.active);
+    button('Activate Vectors To Final', () => activate('Vectors'), !!plan?.nav.faf && !(plan.active&&plan.transition==='Vectors'));
+    button('Activate Missed Approach',()=>operate(()=>sendControl('missed-approach')),coupled && aircraft?.seq===2 && !!plan?.nav.mapFix && aircraft?.gpsFix===plan.nav.mapFix);
+    if (!data) note('Airport data unavailable. Check the simulator navdata path and reload.');
+  } else if (page === 'Procedures – Approach') {
+    screen.className='approachPage';
+    const preview=document.createElement('div');preview.className='preview';screen.prepend(preview);
+    const seq=document.createElement('section');preview.append(seq);
+    const caption=document.createElement('h2');caption.textContent='Sequence';seq.append(caption);
+    if(selection) sequence(selection,false,data,seq);
+    const canvas=document.createElement('canvas');canvas.id='movingMap';canvas.dataset.preview='true';
+    canvas.width=420;canvas.height=285;canvas.setAttribute('aria-label','Approach preview map');preview.append(canvas);
+    zoomKeys(drawMap);drawMap();
+    field('Airport',data?.airport,'Airport · '+(data?.airport || 'Search'), () => go('Select Airport'));
+    field('Approach',approach,approach || 'Select Approach', () => go('Select Approach'), !!data?.approaches.length);
+    if(data && !data.approaches.length) note('No instrument approaches in cycle '+data.cycle+' for '+data.airport+'.');
+    if(approach && !data.runway) note('Runway-independent approach available for local rehearsal.');
+    field('Transition',selection,selection || 'Select Transition', () => go('Select Transition'), !!approach);
+    const otherDest=coupled&&flightRoute?.fields.ADES&&flightRoute.fields.ADES!==data?.airport;
+    if(otherDest && approach){
+      note('Current destination '+flightRoute.fields.ADES+'. Changing destination replaces its arrival and approach.');
+      button('Set Destination to '+data.airport,()=>operate(async()=>{
+        const airport=data.airport;
+        const choices=await navGet('/points',{q:airport,kind:1,lat:positionFix?.lat??0,lon:positionFix?.lon??0});
+        const point=choices.find(r=>r.id===airport);
+        if(!point)throw Error('Airport position unavailable');
+        await sendControl('route',undefined,{op:'destination',revision:flightRoute.revision,point});
+        await updateRoute();render();
+      }),paired);
+    }
+    if (paired) field('Navigation',coupled ? 'X-Plane GPS' : 'Local rehearsal',coupled ? 'Navigation · X-Plane GPS' : 'Navigation · Local rehearsal', () => { coupled = !coupled; render(); });
+    button('Load Approach', () => selectPlan(false), !!selection && !otherDest && (coupled ? !!data.runway && !!aircraft?.hasEnroute : !!plan));
+    button('Load Approach & Activate', () => selectPlan(true), !!selection && !otherDest && (!coupled || (!!data.runway && !!aircraft)));
+
+  } else if (page.startsWith('Select ')) {
+    if(page==='Select Airport'){
+      const input=document.createElement('input');input.placeholder='Airport identifier or name';input.setAttribute('aria-label',input.placeholder);
+      const suggest=keypad(screen,input,{title:'Airport Identifier'});
+      const status=document.createElement('p');screen.append(status);
+      input.oninput=async()=>{
+        const q=input.value.trim();grid.replaceChildren();status.textContent='';
+        if(!q){suggest();return;}
+        try{
+          const r=await fetch('/airports?'+new URLSearchParams({q}));
+          if(!r.ok)throw Error();
+          const found=await r.json();if(input.value.trim()!==q)return;
+          if(!found.length)status.textContent='No matching airport.';
+          const use=row=>()=>chooseAirport(row.airport).catch(()=>status.textContent='Airport database unavailable.');
+          for(const row of found)button(row.airport+' · '+row.name,use(row));
+          suggest(found[0]?.airport,found[0]?.name,found[0]&&use(found[0]),1);
+        }catch{status.textContent='Airport database unavailable.';suggest();}
+      };
+      input.focus();
+    }else{
+      const apr=page==='Select Approach';
+      const box=listPopup(screen,apr?'Select Approach – '+data.airport:'Select Transition – '+data.airport+' '+approach,
+        apr?data.approaches.map(id=>[approachName(id),()=>chooseAirport(data.airport,id).catch(()=>note('Procedure unavailable.'))])
+          :[...(data.faf?['Vectors']:[]),...Object.keys(data.transitions)].map(value=>[value,()=>{selection=value;el('back').click();},value]),apr?approach:selection);
+      if(apr&&data.airport==='MPDA' && !data.approaches.some(id=>/^[DVS]04/.test(id))){
+        const p=document.createElement('p');p.textContent='VOR/DME RWY 04 is absent from GPS cycle '+data.cycle+'.';box.append(p);
+      }
+    }
+  } else if (plan) {
+    note(plan.nav.airport+' · '+approachName(plan.nav.procedure)+' · ' + (plan.coupled ? (plan.active ? 'Active on aircraft GPS' : 'Loaded in GPS') : (plan.active ? 'Active locally' : 'Loaded')));
+    if (plan.transition === 'Vectors' && plan.active) note('Vectors to Final');
+    sequence(plan.transition,plan.active && (plan.coupled || plan.transition !== 'Vectors'),plan.nav);
+  } else note('No approach loaded.');
+}
+// On a Waypoint Info page the key opens Direct-To with that waypoint chosen; otherwise with the default one.
+el('dto').onclick=()=>{const p=page.startsWith('Waypoint Info –')?wptState.point[wptKind()]:null;directTo=p?{tab:'Waypoint',point:p}:undefined;go('Direct-To');};
+let holdTimer, held=false;
+el('home').onpointerdown=()=>{held=false;holdTimer=setTimeout(()=>{held=true;historyStack=['Home'];page='Map';render();},700);};
+for(const ev of ['pointerup','pointercancel','pointerleave']) el('home').addEventListener(ev,()=>clearTimeout(holdTimer));
+el('home').onclick = () => {if(!held){historyStack=[];page='Home';render();}held=false;};
+el('back').onclick=async()=>{
+  const drawer=page==='Waypoint Options'&&document.querySelector('.waypointSidebar');
+  if(drawer){
+    if(drawer.inert)return;
+    drawer.inert=true;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      await drawer.animate([{transform:'translateX(0)'},{transform:'translateX(102%)'}],{duration:200,easing:'ease-in',fill:'forwards'}).finished;
+    if(page!=='Waypoint Options'||!drawer.isConnected)return;
+  }
+  page=historyStack.pop()||'Home';render();
+  if(drawer)el('screen').scrollTop=waypointScroll;
+};
+async function telemetry() {
+  try { const r = await fetch('/position'); if (!r.ok) throw Error();
+    const p = await r.json(); positionFix=p;drawMap();refreshDirectTo();if(page==='Terrain')drawTerrain();refreshWptInfo();refreshNearest(p);
+  } catch {positionFix=null;drawMap(); }
+  setTimeout(telemetry,document.hidden?1000:250);
+}
+getProcedure(localStorage.getItem('practiceAirport') || 'MPDA').then(p=>{data=p;if(page!=='Find Waypoint')render();}).catch(()=>{});
+// Up/Down page the list on screen, as on the unit; they appear only when it overflows.
+const pager=()=>document.querySelector('.waypointLayout>section:first-child,.dtoList')||el('screen');
+function updatePager(){
+  const s=pager(),more=page!=='Map'&&!el('softkeys').classList.contains('zoomKeys')&&s.scrollHeight>s.clientHeight+4;
+  el('pgUp').hidden=el('pgDown').hidden=!more;
+  el('pgUp').disabled=s.scrollTop<=0;el('pgDown').disabled=s.scrollTop+s.clientHeight>=s.scrollHeight-2;
+}
+for(const [id,dir] of [['pgUp',-1],['pgDown',1]])el(id).onclick=()=>{const s=pager();s.scrollBy({top:dir*(s.clientHeight-84),behavior:'smooth'});};
+new MutationObserver(updatePager).observe(el('screen'),{childList:true,subtree:true});
+el('screen').addEventListener('scroll',updatePager,true);
+// The screen keeps its 600 × 708 pixels; the whole unit scales to the space the device leaves.
+// In full screen (or from the Home Screen icon) the page must not scroll: if the side column still
+// overflows, the whole panel shrinks until everything fits the screen.
+// How much the panel exceeds the screen (1 = fits).
+function panelOverflow(){
+  const r=document.documentElement;
+  r.classList.remove('fit');const h=r.scrollHeight,w=r.scrollWidth;r.classList.add('fit');
+  return Math.max(Math.max(h,innerHeight)/innerHeight,w/innerWidth);
+}
+function fitPanel(){
+  const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
+  const full=!!(doc.fullscreenElement||doc.webkitFullscreenElement||navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  root.classList.toggle('fit',full);
+  const W=innerWidth,H=innerHeight,landscape=W>H&&W>=700;
+  document.body.classList.toggle('landscape',landscape);
+  let z=1;
+  for(let i=0;i<4;i++){
+    const w0=W/z,h0=H/z;
+    main.style.zoom=z===1?'':z;main.style.height=full&&landscape&&z<1?h0+'px':'';
+    unit.style.zoom=1;
+    const w=unit.offsetWidth,h=unit.offsetHeight;
+    // Portrait leaves room underneath for the autopilot and the status lines.
+    const below=landscape?0:[...main.children].filter(n=>n!==unit&&n.offsetParent&&n.offsetHeight).reduce((s,n)=>s+n.offsetHeight+6,12);
+    unit.style.zoom=Math.max(.4,landscape?Math.min((h0-12)/h,(w0-354)/w):Math.min((w0-12)/w,Math.max(.5,(h0-below)/h)));
+    if(!full)break;
+    const over=panelOverflow();
+    if(over<=1.002)break;
+    z=Math.max(.3,z/over*.995);
+  }
+  const zooms=main.style.zoom+'/'+unit.style.zoom;
+  if(zooms!==fitPanel.last){fitPanel.last=zooms;drawMap();}
+}
+addEventListener('resize',()=>{fitPanel.last='';fitPanel();});fitPanel();
+for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>requestAnimationFrame(fitPanel));
+// Live readings can change the side column after the fit; check once a second and fit again if it overflows.
+// Also retry at full size while shrunk, in case the overflow was only while the readings loaded.
+setInterval(()=>{if(document.documentElement.classList.contains('fit')&&(panelOverflow()>1.002||document.querySelector('main').style.zoom))fitPanel();},1000);
+notAvailable(el('msgKey'),'Messages');
+render(); telemetry();
+</script><script src="/cockpit.js"></script></html>
