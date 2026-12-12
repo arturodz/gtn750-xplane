@@ -1,3 +1,5 @@
+// ponytail: AbortSignal.timeout is missing before iOS 16 Safari; without it every engine and G5 poll fails.
+if(!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};
 // Migrate the key from previously paired tabs so Safari can reuse it on this origin.
 const panelPairing = (() => {
   // A browser that blocks web storage throws on every access: keep the key in memory then.
