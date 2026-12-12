@@ -9,7 +9,7 @@ const {chromium} = require('playwright-core');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const base = 'http://localhost:8750';
-    const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
+    const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines'], ['/gtn-engine', 'GTN + engine']];
     for (const [from] of panels) {
       for (const [to, name] of panels) {
         await page.goto(base+from);
@@ -23,6 +23,11 @@ const {chromium} = require('playwright-core');
         await page.waitForURL(base+to);
       }
     }
+    // GTN + engine: the GTN page with the engine monitor framed in its side column, without its own keys.
+    await page.goto(base+'/gtn-engine');
+    const engine = page.frameLocator('#engineFrame');
+    await engine.locator('#engineMonitor').waitFor();
+    assert.equal(await engine.getByRole('button', {name:'Switch panel'}).count(), 0, 'Engine frame has its own switcher');
     // Leaving a page in full screen asks for one tap on the next page to turn it back on.
     await page.goto(base+'/g5');
     await page.evaluate(() => sessionStorage.setItem('panelFullscreen', '1'));
