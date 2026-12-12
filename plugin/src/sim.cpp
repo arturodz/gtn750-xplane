@@ -791,6 +791,7 @@ void rep_engine(json& result, const json& gallons) {
     // ponytail: assumes REP fuel_flow_0 is kg/s like X-Plane's; check against the REP gauge in the sim.
     if (v.contains("flow") && num(v["flow"]).is_number() && v["flow"].get<double>() >= 0) {
         double gph = v["flow"].get<double>() * 3600 / (6 * .45359237);
+        if (gph < 0.05) gph = 0;  // same zero floor as X-Plane's own flow, so a stopped engine has no endurance
         result["flow"] = gph;
         result["minutes"] = gph > 0 && gallons.is_number() ? json(60 * gallons.get<double>() / gph) : json();
     }

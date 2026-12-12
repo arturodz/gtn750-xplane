@@ -173,7 +173,7 @@ function render() {
   for (const k of ['remaining', 'used', 'flow']) out(k).textContent = num(f[k]) ? units.fromGal(f[k]).toFixed(1) : '--';
   $('#fuelUnit').textContent = units.fuel === 'L' ? 'litres' : 'US gal';
   $('#flowLabel').textContent = 'TOTAL ' + units.flowUnit().toUpperCase();
-  out('minutes').textContent = num(f.minutes) && f.minutes < 6000 ? `${Math.floor(f.minutes/60)}:${String(Math.floor(f.minutes%60)).padStart(2, '0')}` : '--:--';
+  out('minutes').textContent = !num(f.minutes) ? '--:--' : f.minutes >= 6000 ? 'NA' : `${Math.floor(f.minutes/60)}:${String(Math.floor(f.minutes%60)).padStart(2, '0')}`;
   // Electrics and outside air
   const rows = [['BUS', num(s.bus) ? s.bus.toFixed(1)+' V' : '--']];
   s.engines.forEach((e, i) => rows.push([`AMPS${eng[i] ? ' '+eng[i] : ''}`, num(e.amps) ? Math.round(e.amps)+' A' : '--']));

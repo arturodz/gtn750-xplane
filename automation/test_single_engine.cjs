@@ -26,6 +26,12 @@ const {chromium} = require('playwright-core');
     await page.evaluate(()=>renderEngine({remaining:0,used:2,flow:0,minutes:null,egt:[1350,1360],cht:[300,302]}));
     assert.equal(await page.locator('[data-engine="remaining"]').innerText(),'0.0');
     assert.equal(await page.locator('[data-engine="minutes"]').innerText(),'—');
+    // Near-zero flow (engine stopped) gives thousands of hours: show NA instead.
+    await page.evaluate(()=>renderEngine({remaining:50,flow:0.001,minutes:3e6}));
+    assert.equal(await page.locator('[data-engine="minutes"]').innerText(),'NA');
+    await page.evaluate(()=>renderEngine({remaining:50,flow:15,minutes:200}));
+    assert.equal(await page.locator('[data-engine="minutes"]').innerText(),'3:20');
+    await page.evaluate(()=>renderEngine({remaining:0,used:2,flow:0,minutes:null,egt:[1350,1360],cht:[300,302]}));
     const temperatures=page.locator('#cylinders tbody tr').first().locator('td');
     assert.equal(await temperatures.count(),2);
     assert.equal(await temperatures.first().evaluate(cell=>cell.style.getPropertyValue('--level')),'50%');

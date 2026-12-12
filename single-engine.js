@@ -160,7 +160,8 @@ function renderEngine(data){
     if(Number.isFinite(n)){
       const mins=Math.floor(n);
       const v=toShown(key,n);
-      text=key==='minutes'?Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0'):(Math.abs(v)<0.5*10**-digits?0:v).toFixed(digits);
+      // ponytail: 100 h+ only happens with the engine stopped or near zero flow; same cutoff as engines.js.
+      text=key==='minutes'?(mins>=6000?'NA':Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')):(Math.abs(v)<0.5*10**-digits?0:v).toFixed(digits);
     }
     const value=document.querySelector('[data-engine="'+key+'"]');
     value.textContent=text;applyEngineAlert(value,n,engineLimits[key]);
