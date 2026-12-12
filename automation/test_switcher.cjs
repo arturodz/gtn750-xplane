@@ -28,6 +28,14 @@ const {chromium} = require('playwright-core');
     const engine = page.frameLocator('#engineFrame');
     await engine.locator('#engineMonitor').waitFor();
     assert.equal(await engine.getByRole('button', {name:'Switch panel'}).count(), 0, 'Engine frame has its own switcher');
+    // An iPad with Safari's toolbar showing leaves a short frame: the monitor must still fit, bottom row included.
+    await page.setViewportSize({width:1180,height:734});
+    await page.goto(base+'/gtn-engine');
+    await engine.locator('#engineMonitor').waitFor();
+    await page.waitForTimeout(500);
+    const clipped = await engine.locator('#engineMonitor').evaluate(m => m.scrollHeight - m.clientHeight);
+    assert(clipped <= 2, 'Engine monitor is clipped by '+clipped+'px beside the GTN');
+    await page.setViewportSize({width:800,height:1280});
     // Leaving a page in full screen asks for one tap on the next page to turn it back on.
     await page.goto(base+'/g5');
     await page.evaluate(() => sessionStorage.setItem('panelFullscreen', '1'));
