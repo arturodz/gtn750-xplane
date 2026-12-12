@@ -15,7 +15,8 @@ const engineFields=[
   ]]
 ];
 // Readings shown in the units chosen on this device (units.js). Data comes in °F (engine), °C (outside air) and US gallons.
-const CONV={oilT:'F',egt:'F',cht:'F',tit:'F',oat:'C',flow:'gal',used:'gal',remaining:'gal'};
+const CONV={oilT:'F',egt:'F',cht:'F',tit:'F',// OAT stays in °C, as pilots read it; engine temperatures follow the units key.
+flow:'gal',used:'gal',remaining:'gal'};
 const toShown=(key,n)=>({F:units.fromF,C:units.fromC,gal:units.fromGal}[CONV[key]]||(v=>v))(n);
 const unitLabel=(key,unit)=>CONV[key]==='F'||CONV[key]==='C'?units.tempUnit():CONV[key]==='gal'?(key==='flow'?units.flowUnit():units.fuelUnit()):unit;
 // EDM-style gauges (landscape layout): arc dials for MAP and RPM, horizontal bars for oil and fuel flow.
