@@ -6,13 +6,13 @@ Everything the [README](../README.md) leaves out: how each page works, network a
 
 Any device on your local network can control the simulator, so use the default on a home network you trust; on shared or public Wi-Fi, require a key. The plugin only answers when it is opened by the PC's IP address or network name, and it ignores button presses sent by other websites. To require a key, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
 
-The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot beside the GTN; portrait puts it underneath. The engine monitor has its own page.
+The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot beside the GTN; portrait puts it underneath. The engine monitor has its own page, or sits under the GFC 500 on the GTN + engine page.
 
 ## Switching panels and full screen
 
- Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine**, **2 engines** or **GTN + engine**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+Each page has a small panel key: on the GTN (and GTN + engine) it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine**, **2 engines** or **GTN + engine**; the page you are on is outlined in blue, and a tap outside the menu closes it.
 
-<img src="screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: G5, GTN 750, Radios, 1 engine and 2 engines, with 1 engine outlined" width="480">
+<img src="screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: G5, GTN 750, Radios, 1 engine, 2 engines and GTN + engine, with 1 engine outlined" width="480">
 
 For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the other pages); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time. If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
@@ -45,6 +45,8 @@ The engine monitor for a single, on a page of its own (it used to sit beside the
 ### GTN + engine (`/gtn-engine`)
 
 The GTN 750 page with the 1 engine monitor under a compact GFC 500, for a tablet that shows both at once. It opens at `http://<PC address>:8750/gtn-engine` or from the panel key. The engine monitor works as on the [1 engine page](#1-engine-single-engine), with its units key next to Limits.
+
+<img src="screenshots/gtn-engine-tablet-landscape.webp" alt="GTN + engine on a landscape tablet: GTN 750 map, a compact GFC 500 and the 1 engine monitor" width="640">
 
 ### G5s (phone)
 
@@ -97,4 +99,4 @@ The panel works with any aircraft that uses X-Plane's own GPS; it was developed 
 
 ## About the screenshots
 
-Taken with the plugin's test server, which stands in for X-Plane: a C172 near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the 2 engines page. The test server holds the airplane still with a sample ground speed of 110 kt, so the GTN shows ground speed but the G5's airspeed and altitude read zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The traffic, weather, METARs and airspaces are made-up samples from the test server (the airspaces are labelled TEST), not real data. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
+Taken with the plugin's test server, which stands in for X-Plane: a C172 near David, Panama, for the GTN, G5s, radios, the 1 engine monitor and GTN + engine, and a sample turbocharged six-cylinder twin for the 2 engines page. The test server holds the airplane still with a sample ground speed of 110 kt, so the GTN shows ground speed but the G5's airspeed and altitude read zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The traffic, weather, METARs and airspaces are made-up samples from the test server (the airspaces are labelled TEST), not real data. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.

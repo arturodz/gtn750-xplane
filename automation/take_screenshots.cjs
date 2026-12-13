@@ -90,6 +90,7 @@ const vcalcPlan = {revision:'screenshot', fields:{ADES:'MPDA', CYCLE:'2406'},
     });
     await shoot('single-engine-tablet-landscape', landscape, base + '/single-engine');
     await shoot('engines-tablet-landscape', landscape, twin + '/engines');
+    await shoot('gtn-engine-tablet-landscape', landscape, base + '/gtn-engine', gtnMap);
     await shoot('panel-switcher', landscape, base + '/single-engine', async (page, step) => {
       if (step === 'after') await page.getByRole('button', {name:'Switch panel'}).click();
     });
