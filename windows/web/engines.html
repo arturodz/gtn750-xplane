@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="2 engines"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>2 engines</title>
+<style>
+@font-face{font-family:Panel;src:url(/fonts/DejaVuSansCondensed-Bold.ttf);font-weight:700}
+@font-face{font-family:PanelText;src:url(/fonts/DejaVuSansCondensed.ttf)}
+:root{--bg:#07090b;--card:#11161b;--edge:#2b343c;--text:#e9eef2;--dim:#8f9aa3;--fill:#e9eef2;--green:#2fd36b;--yellow:#ffd23d;--red:#ff4040;--cyan:#5fd7ff;--neutral:#3a4650}
+*{box-sizing:border-box}
+html,body{overflow:hidden;overscroll-behavior:none;height:100%}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);color:var(--text);font:700 14px Panel,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;touch-action:manipulation}
+main{min-height:0;min-width:0;display:grid;gap:4px;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,2.5fr) minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"gauges" "cyl" "lower"}
+main.nocyl{grid-template-rows:minmax(0,2.6fr) minmax(0,1fr);grid-template-areas:"gauges" "lower"}
+@media (orientation:landscape){
+  main{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"gauges gauges" "cyl lower"}
+  main.nocyl{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"gauges" "lower"}
+}
+.card{position:relative;min-width:0;min-height:0;container-type:size;background:linear-gradient(#141a20,#0d1115);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+h2,h3{margin:0;font-weight:700;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+/* ---- gauges: one card per parameter, one vertical bar per engine */
+#gauges{grid-area:gauges;min-height:0;display:grid;gap:4px;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.gauge{display:grid;grid-template-rows:auto minmax(0,1fr);padding:clamp(3px,2.5cqh,8px) clamp(3px,4cqw,8px) clamp(3px,2cqh,6px)}
+.gauge h3{text-align:center;font-size:clamp(10px,min(7.5cqh,15cqw),20px);line-height:1.1}
+.gauge h3 small{display:block;font:400 clamp(9px,min(5cqh,11cqw),15px) PanelText,Arial,sans-serif;color:#6f7a83;letter-spacing:.04em}
+.bars{min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,4cqw,10px);padding-top:clamp(2px,1.5cqh,6px)}
+.bar{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:clamp(2px,1cqh,4px)}
+.bar .eng{font-size:clamp(9px,min(5cqh,10cqw),15px);color:var(--dim);line-height:1}
+.track{position:relative;height:100%;width:min(100%,clamp(14px,30cqw,44px));background:#05070a;border:1px solid #303a43;border-radius:3px}
+.track .scale{position:absolute;inset:0 auto 0 -1px;width:clamp(3px,4cqw,6px);transform:translateX(-100%)}
+.track .scale i{position:absolute;left:0;right:0}
+.band-g{background:var(--green)}.band-y{background:var(--yellow)}.band-r{background:var(--red)}
+.track .fill{position:absolute;left:2px;right:2px;bottom:2px;border-radius:1px;background:var(--fill);transition:height .2s linear}
+.track .line{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);box-shadow:0 0 3px #000}
+.val{min-width:100%;text-align:center;font-size:clamp(11px,min(9cqh,17cqw),30px);line-height:1.1;font-variant-numeric:tabular-nums;border-radius:3px;padding:0 2px;white-space:nowrap}
+.caution .fill{background:var(--yellow)}.caution .val{color:var(--yellow)}
+.warning .fill{background:var(--red)}.warning .val{background:var(--red);color:#fff}
+.missing .val{color:#56616a}.missing .fill{height:0!important}
+.off .val{color:var(--dim)}
+/* ---- per-cylinder EGT and CHT, one block per engine */
+#cyl{grid-area:cyl;min-height:0;display:grid;gap:4px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.cylcard{display:grid;grid-template-rows:auto minmax(0,1fr);padding:clamp(3px,4cqh,8px) clamp(4px,2cqw,10px)}
+.cylcard h2{font-size:clamp(10px,min(10cqh,4.5cqw),17px);display:flex;justify-content:space-between;gap:6px}
+.cylcard h2 span{color:var(--cyan)}
+.cyls{min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,2cqw,10px);padding-top:clamp(2px,2cqh,6px)}
+.cy{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:2px;border-radius:4px;padding:1px 0}
+.cy b{font-size:clamp(9px,min(9cqh,4cqw),15px);color:var(--dim);line-height:1}
+.cy .col{position:relative;width:min(70%,34px);height:100%;background:#05070a;border:1px solid #303a43;border-radius:2px}
+.cy .egt{position:absolute;left:2px;right:2px;bottom:2px;background:var(--cyan);border-radius:1px}
+.cy .chtmark{position:absolute;left:-4px;right:-4px;height:3px;background:var(--fill)}
+.cy output{font-size:clamp(9px,min(10cqh,4.2cqw),17px);line-height:1;font-variant-numeric:tabular-nums}
+.cy.peak{background:#5fd7ff1c}.cy.peak b{color:var(--cyan)}
+.cy.caution output,.cy.caution b{color:var(--yellow)}.cy.caution .chtmark{background:var(--yellow)}
+.cy.warning output{background:var(--red);color:#fff;border-radius:2px;padding:0 2px}.cy.warning .chtmark{background:var(--red)}
+.cylkey{font:400 clamp(9px,min(8cqh,3.4cqw),14px) PanelText,Arial,sans-serif;color:var(--dim);letter-spacing:0}
+.cylkey i{display:inline-block;width:.8em;height:.8em;margin:0 .25em 0 .6em;vertical-align:-.05em;background:var(--cyan)}.cylkey i.w{height:.25em;vertical-align:.2em;background:var(--fill)}
+/* ---- fuel and electrics */
+#lower{grid-area:lower;min-height:0;display:grid;gap:4px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.fuel,.elec{display:grid;padding:clamp(4px,4cqh,10px) clamp(6px,3cqw,12px)}
+.fuel{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(2px,2.5cqh,8px)}
+.fuel h2,.elec h2{font-size:clamp(10px,min(10cqh,6cqw),17px)}
+.tanks{min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(2px,2cqh,6px);align-content:center}
+.tank{min-height:0;display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.4em;align-items:center;gap:8px;font-size:clamp(9px,min(11cqh,4.6cqw),18px)}
+.tank b{color:var(--dim);white-space:nowrap}
+.tank .gl{height:min(100%,1.1em);background:#05070a;border:1px solid #303a43;border-radius:2px;position:relative}
+.tank .gl i{position:absolute;left:1px;top:1px;bottom:1px;background:var(--green);border-radius:1px}
+.tank.low .gl i{background:var(--yellow)}.tank.low output{color:var(--yellow)}
+.tank output{text-align:right;font-variant-numeric:tabular-nums}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
+.stat{display:grid;line-height:1.1;min-width:0}
+.stat span{font:400 clamp(9px,min(8cqh,3.3cqw),14px) PanelText,Arial,sans-serif;color:var(--dim);white-space:nowrap}
+.stat output{font-size:clamp(11px,min(14cqh,5.6cqw),26px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.elec{grid-template-rows:auto minmax(0,1fr)}
+.elec .rows{display:grid;grid-auto-rows:minmax(0,1fr);align-content:space-evenly;min-height:0}
+.elec .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:clamp(10px,min(12cqh,8cqw),22px);font-variant-numeric:tabular-nums}
+.elec .row span{font:400 clamp(9px,min(9cqh,6cqw),16px) PanelText,Arial,sans-serif;color:var(--dim)}
+/* ---- footer, status, help */
+footer{display:flex;align-items:center;justify-content:center;min-height:30px;padding:0 0 env(safe-area-inset-bottom)}
+#connection{border:0;background:transparent;color:#bdc9d0;font-size:13px;padding:4px 12px}
+#fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:#bdc9d0}#fullscreen[hidden]{display:none}
+#status{position:fixed;z-index:3;top:45%;left:10%;width:80%;text-align:center;background:#261615;color:#ffe3d8;border:1px solid #df755a;padding:10px;border-radius:4px}#status[hidden]{display:none}
+dialog{color:white;background:#15191d;border:1px solid #71808b;border-radius:8px}
+dialog::backdrop{background:#0009}
+#help{max-width:min(34rem,92vw);font:400 15px PanelText,Arial,sans-serif}#help h2{color:#fff;font:700 18px Panel,Arial,sans-serif;letter-spacing:0}#help p,#help li{line-height:1.4}
+#help button{min-height:44px;background:#2b333b;color:white;border:1px solid #61707c;border-radius:4px;font-size:16px;padding:0 18px}
+.sw{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:2px}
+</style>
+<main id="panel" class="nocyl">
+  <section id="gauges" aria-label="Engine gauges"></section>
+  <section id="cyl" aria-label="Cylinder temperatures"></section>
+  <section id="lower">
+    <section class="card fuel" aria-label="Fuel"><h2>FUEL <span class="cylkey" id="fuelUnit">US gal</span></h2><div class="tanks" id="tanks"></div>
+      <div class="totals">
+        <div class="stat"><span>REMAIN</span><output data-f="remaining">--</output></div>
+        <div class="stat"><span>USED</span><output data-f="used">--</output></div>
+        <div class="stat"><span id="flowLabel">TOTAL GPH</span><output data-f="flow">--</output></div>
+        <div class="stat"><span>ENDUR</span><output data-f="minutes">--:--</output></div>
+      </div>
+    </section>
+    <section class="card elec" aria-label="Electrical and outside air"><h2>ELEC</h2><div class="rows" id="elec"></div></section>
+  </section>
+</main>
+<footer><button id="connection" aria-haspopup="dialog">Connecting to X-Plane…</button></footer>
+<button id="fullscreen" type="button" aria-label="Full screen"></button>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">Engine panel</h2><p id="helpStatus"></p>
+<ul><li>One bar per engine for each reading: <b>L</b> and <b>R</b> on a twin, numbered on three or more, a single bar on a single.</li>
+<li>The coloured strip beside each bar shows the limits set in the aircraft (Plane Maker): <span class="sw" style="background:#2fd36b"></span> normal, <span class="sw" style="background:#ffd23d"></span> caution, <span class="sw" style="background:#ff4040"></span> limit. Without limits the bar has no strip.</li>
+<li>A reading turns yellow in the caution range and red past a limit. Low limits are ignored while that engine is stopped.</li>
+<li><b>Cylinders</b>: the cyan column is each cylinder's EGT, the white mark and number its CHT. The hottest CHT is highlighted.</li>
+<li>Fuel in US gallons or litres, temperatures in °F or °C: tap the units key at the bottom right to change them. Endurance is remaining fuel at the current total flow.</li></ul>
+<form method="dialog"><button>Close</button></form></dialog>
+<output id="status" role="status">Connecting to X-Plane…</output>
+<script src="/pairing.js"></script><script src="/units.js"></script><script src="/engines.js"></script></html>

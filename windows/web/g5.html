@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="G5"><meta name="apple-mobile-web-app-capable" content="yes"><title>N5276V · Dual G5</title>
+<style>
+*{box-sizing:border-box}html,body{overflow:hidden;overscroll-behavior:none}body{margin:0;background:#090b0c;color:white;font:600 16px -apple-system,Arial,sans-serif}
+body{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}main{min-height:0;padding: max(1px,env(safe-area-inset-top)) max(1px,env(safe-area-inset-right)) 1px max(1px,env(safe-area-inset-left));display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;align-items:center;justify-items:center}
+section{position:relative;container-type:size;width:100%;height:100%;display:grid;place-items:center}
+.frame{width:min(100cqw,94.854cqh);aspect-ratio:682/719;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(44px,1.3fr);min-height:0;background:linear-gradient(145deg,#191919,#0e0e0f 70%,#39393a 83%);border:1px solid #56595c;border-radius:3%;padding:0 1.4%;box-shadow:inset 0 2px 2px #7778, inset 0 -2px 3px #000}
+.frame::before{content:"ATTITUDE";align-self:center;text-align:center;letter-spacing:.12em;font-size:clamp(11px,4cqh,20px);color:#eee}section+section .frame::before{content:"HSI"}.power{border-radius:50%;background:radial-gradient(circle,#343535 49%,#101010 53%,transparent 65%)}canvas{width:100%;height:100%;min-height:0;display:block;background:#050606;border:2px solid #080909;border-radius:3px}
+footer{display:flex;align-items:center;justify-content:space-between;color:#c5c8ca;font-size:13px;letter-spacing:.15em}
+footer button{width:46px;height:44px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:transparent;color:white;border:0;font-size:20px}
+footer .knob{width:64px;height:58px;display:grid;place-items:center}
+.knob::before{content:"";display:block;width:48px;height:48px;border-radius:50%;border:2px solid #777;background:radial-gradient(circle at 40% 35%,#49494b,#252526 72%,#111 80%)}
+.glass{position:relative;min-height:0;aspect-ratio:562/424;width:100%}.glass canvas{position:absolute;inset:0}.glass aside{position:absolute;bottom:3px;left:3px;right:3px;text-align:center;background:#111e;color:white;padding:6px;font:600 15px Arial;border:1px solid #bbb}.glass aside:empty{display:none}
+.frame.off .glass{visibility:hidden}.frame.off{background:#17191a}.glass strong{color:#6eeeff}
+output{position:fixed;z-index:2;top:45%;left:10%;width:80%;text-align:center;background:#261615;color:#ffe3d8;border:1px solid #df755a;padding:8px;border-radius:4px}output[hidden]{display:none}
+@media(orientation:landscape){main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}}
+.glass aside[data-field]{display:block;position:absolute;right:0;left:auto;bottom:auto;padding:0;background:transparent;border:2px solid #63e8ff;border-radius:2px;pointer-events:none}
+.glass aside[data-field="Altitude"]{top:6.4%;width:22.5%;height:6.8%}
+.glass aside[data-field="Baro"]{bottom:0;width:22.5%;height:7.6%}
+.glass aside[data-field="Heading"]{bottom:0;width:19%;height:8%}
+.glass aside:is([data-field="Course"],[data-field="OBS"]){bottom:16%;left:1%;right:auto;width:auto;height:auto;padding:4px;background:#101316;color:#65e9ff}
+.glass aside:has(>button){display:flex;gap:2px;padding:2px}
+.glass aside button{flex:1;min-width:0;min-height:44px;font:600 13px Arial;background:linear-gradient(#495058,#16191b);color:white;border:1px solid #89939a;border-radius:3px}
+.glass aside button small{display:block;color:#61e7ff;font-size:12px}
+.glass aside button[aria-pressed="true"]{outline:2px solid #61e7ff;outline-offset:-2px}
+.glass aside.supplemental{height:auto;width:auto;background:#101316;color:#61e7ff;padding:2px 5px}
+#connection{display:block;margin:0 auto;padding:4px 12px max(4px,env(safe-area-inset-bottom));border:0;background:transparent;color:#bdc9d0;font:600 13px -apple-system,Arial,sans-serif}#connection.hint{color:#ffda71}
+#fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:#bdc9d0}#fullscreen[hidden]{display:none}
+#pairHelp{max-width:min(32rem,88vw);border:1px solid #64717c;border-radius:8px;background:#15191d;color:white;padding:16px}#pairHelp p{line-height:1.4}#pairHelp button{min-height:44px}
+footer .quick{min-width:44px;width:auto;padding:0 8px;font:600 13px Arial;color:#65e9ff;touch-action:manipulation}
+.quickFields{display:flex;gap:4px}.frame.off .quickFields{visibility:hidden}
+#quickPad{color:white;background:#15191d;border:1px solid #71808b;border-radius:8px;width:min(19rem,94vw);max-height:94dvh;overflow:auto}
+#quickPad::backdrop{background:#0009}#quickPad h2{font-size:18px;margin:0}#quickPad strong{display:block;color:#65e9ff;text-align:right;font-size:28px}
+#quickKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#quickPad button{min-height:44px;background:#2b333b;color:white;border:1px solid #61707c;border-radius:4px;font-size:18px}
+#quickPad button:disabled{opacity:.4}.padActions{display:flex;gap:5px;margin-top:6px}.padActions button{flex:1}
+</style>
+<main><section aria-label="G5 attitude"><div class="frame"><div class="glass"><canvas id="att" aria-label="Horizon, airspeed and altitude"></canvas><aside aria-live="polite"></aside></div><footer><button class="power" aria-label="Power and backlight">⏻</button><div class="quickFields"></div><button class="knob" aria-label="Selection knob" title="Rotate or drag up/down; press to select"></button></footer></div></section>
+<section aria-label="G5 HSI"><div class="frame"><div class="glass"><canvas id="hsi" aria-label="Heading, course and lateral deviation"></canvas><aside aria-live="polite"></aside></div><footer><button class="power" aria-label="Power and backlight">⏻</button><div class="quickFields"></div><button class="knob" aria-label="Selection knob" title="Rotate or drag up/down; press to select"></button></footer></div></section></main>
+<button id="connection" aria-haspopup="dialog">X-Plane connection</button><button id="fullscreen" type="button" aria-label="Full screen"></button>
+<dialog id="quickPad" aria-labelledby="quickTitle"><h2 id="quickTitle"></h2><strong id="quickValue" aria-live="polite"></strong><div id="quickKeys"></div><div class="padActions"><button id="quickCancel">Cancel</button><button id="quickSet">Set</button></div></dialog>
+<dialog id="pairHelp" aria-labelledby="pairTitle"><h2 id="pairTitle">X-Plane connection</h2><p id="pairInfo"></p><form method="dialog"><button>Close</button></form></dialog><output role="status">Connecting to X-Plane…</output><script src="/pairing.js"></script><script src="/g5.js"></script></html>
