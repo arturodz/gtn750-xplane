@@ -10,7 +10,7 @@ The bezel and screen keep the unit's native 600 × 708 pixels and scale as a who
 
 ## Switching panels and full screen
 
- Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine** or **2 engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+ Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine**, **2 engines** or **GTN + engine**; the page you are on is outlined in blue, and a tap outside the menu closes it.
 
 <img src="screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: G5, GTN 750, Radios, 1 engine and 2 engines, with 1 engine outlined" width="480">
 
@@ -40,7 +40,11 @@ Tap a mode key to engage it. Each mode key has a lamp like the radio stack: gree
 
 ### 1 engine (`/single-engine`)
 
-The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: manifold pressure (MAP) and RPM dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. The units key at the bottom right switches between °F and °C, and between US gallons and litres. Limits come from the aircraft loaded in X-Plane. With SimCoders REP installed, the readings come from REP's own engine model, the same as its cockpit gauges. A TIT column appears on turbocharged engines. For a twin, use the [2 engines page](#2-engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
+The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: manifold pressure (MAP) and RPM dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. The units key at the bottom right switches engine temperatures between °F and °C, and fuel between US gallons and litres; OAT always shows in °C. Endurance shows NA while the engine is stopped. Limits come from the aircraft loaded in X-Plane. With SimCoders REP installed, the readings come from REP's own engine model, the same as its cockpit gauges. A TIT column appears on turbocharged engines. For a twin, use the [2 engines page](#2-engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
+
+### GTN + engine (`/gtn-engine`)
+
+The GTN 750 page with the 1 engine monitor under a compact GFC 500, for a tablet that shows both at once. It opens at `http://<PC address>:8750/gtn-engine` or from the panel key. The engine monitor works as on the [1 engine page](#1-engine-single-engine), with its units key next to Limits.
 
 ### G5s (phone)
 
@@ -68,7 +72,7 @@ An original, generic engine panel for piston singles and twins (it was made with
 - **Fuel**: every tank by side (L/R, IN/OUT when a side has two), remaining, used, total flow and endurance at the current flow, in US gallons (6 lb/gal) or litres.
 - **Elec**: bus volts, each generator's amps and the outside air temperature.
 
-Temperatures show in °F or °C and fuel in US gallons or litres: tap the units key at the bottom right (left of full screen) to choose. The choice is saved on the tablet and applies to the 1 engine page too.
+Engine temperatures show in °F or °C and fuel in US gallons or litres (OAT always in °C): tap the units key at the bottom right (left of full screen) to choose. The choice is saved on the tablet and applies to the 1 engine page too.
 
 Tap the status line at the bottom for a summary of what was detected (for example "2 engines, 6 cylinders each, turbocharged"). Everything comes from X-Plane's standard engine datarefs, so add-ons that draw their own gauges from custom datarefs can differ from their cockpit.
 
