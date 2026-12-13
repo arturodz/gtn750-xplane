@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
+      skip: ${{ steps.sha.outputs.skip }}
     steps:
       - id: sha
         env:
@@ -39,9 +40,17 @@ jobs:
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
           echo "sha=${sha:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
           echo "Releasing $TAG from ${sha:-$GITHUB_SHA}"
+          # Publishing a draft on GitHub creates its tag, and that tag push starts this workflow again.
+          # The release is already out then, so stop here instead of making a second draft.
+          # (releases/tags/<tag> finds published releases only, not drafts.)
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release $TAG is already published; nothing to build."
+          fi
 
   checks:
     needs: resolve
+    if: needs.resolve.outputs.skip != 'true'
     uses: ./.github/workflows/plugin.yml
     with:
       ref: ${{ needs.resolve.outputs.sha }}
