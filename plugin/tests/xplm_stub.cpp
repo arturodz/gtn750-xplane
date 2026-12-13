@@ -106,7 +106,12 @@ static void parse_plan() {
 
 extern "C" {
 void XPLMDebugString(const char* s) { fputs(s, stderr); }
-XPLMDataRef XPLMFindDataRef(const char* name) { return get(name); }
+XPLMDataRef XPLMFindDataRef(const char* name) {
+    // Add-on datarefs exist only when a test sets them, as in X-Plane: otherwise every aircraft would look like a
+    // SimCoders REP aircraft reading zero.
+    if (!strncmp(name, "simcoders/", 10) && !refs().count(name)) return nullptr;
+    return get(name);
+}
 int XPLMCanWriteDataRef(XPLMDataRef) { return 1; }
 int XPLMIsDataRefGood(XPLMDataRef) { return 1; }
 XPLMDataTypeID XPLMGetDataRefTypes(XPLMDataRef r) { return static_cast<Ref*>(r)->type; }

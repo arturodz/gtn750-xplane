@@ -14,11 +14,16 @@ Turn a tablet and a phone into a home IFR panel for X-Plane 12 on **Windows**, *
 | **G5** | Attitude and HSI | Phone |
 | **Radios** | Audio panel, two COM/NAV, DME, transponder and ADF | Tablet or phone |
 | **1 engine** | Engine monitor for singles: MAP, RPM, EGT/CHT per cylinder, oil, fuel | Tablet or phone |
+| **GTN + engine** | The GTN 750 with a compact GFC 500 and the 1 engine monitor beside it, all on one screen | Tablet |
 | **2 engines** | Side-by-side engine panel for twins such as the Baron 58 and Navajo Chieftain | Tablet |
 
 | G5s | Radios | 1 engine | 2 engines |
 |---|---|---|---|
 | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="120"> | <img src="docs/screenshots/radios-tablet-portrait.webp" alt="Radio stack on a portrait tablet: audio panel, COM 1 / NAV 1, COM 2 / NAV 2, DME, transponder in ALT and ADF" width="170"> | <img src="docs/screenshots/single-engine-tablet-landscape.webp" alt="Single-engine monitor: MAP and RPM dials, EGT and CHT bars for four cylinders, oil, fuel flow and fuel" width="250"> | <img src="docs/screenshots/engines-tablet-landscape.webp" alt="2 engines page for a turbocharged twin with a left and right bar for each reading" width="250"> |
+
+| GTN + engine |
+|---|
+| <img src="docs/screenshots/gtn-engine-tablet-landscape.webp" alt="GTN + engine on a landscape tablet: GTN 750 map, a compact GFC 500 and the 1 engine monitor" width="640"> |
 
 GTN pages:
 
@@ -52,7 +57,7 @@ Screenshots come from the plugin's test server with sample data, not from a real
 1. Start X-Plane and load a flight.
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**.
 3. Type the address it shows (such as `http://192.168.1.20:8750/`) into the tablet's browser. If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections; on Linux, open TCP port 8750 if a firewall is on.
-4. Tap the **panel key** (just above the full-screen key on the GTN bezel, bottom-left on the other pages) to switch between G5, GTN 750, Radios, 1 engine and 2 engines. Tap the full-screen key, or add the page to the Home screen, for a full-screen panel.
+4. Tap the **panel key** (just above the full-screen key on the GTN bezel, bottom-left on the other pages) to switch between G5, GTN 750, Radios, 1 engine, 2 engines and GTN + engine. Tap the full-screen key, or add the page to the Home screen, for a full-screen panel.
 
 ## Problems?
 
