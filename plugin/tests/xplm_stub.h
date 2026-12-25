@@ -11,4 +11,4 @@ void stub_set_bytes(const char* name, const std::string& bytes);
 void stub_set_array(const char* name, const std::vector<double>& values, XPLMDataTypeID type);
 float stub_run_flight_loop();
 extern std::map<std::string, int> stub_commands;
-extern int stub_adf_knob;  // >= 0: the aircraft owns adf1_power and only follows the ADF commands
+extern bool stub_adf_panel;  // the aircraft sets adf1_power from its own ADF panel datarefs, as the Chieftain does

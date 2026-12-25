@@ -103,6 +103,15 @@ const base = `http://localhost:${process.env.GTN_AVIONICS_PORT || 8750}`;
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
     await until(s => s.adfMode === 2, 'ADF BFO off');
     await page.waitForFunction(() => document.querySelector('[aria-label="Beat frequency oscillator"]').getAttribute('aria-pressed') === 'false');
+    // ADF power off and back on, and ANT. On the twin server this goes through the Chieftain-style ADF panel.
+    await page.getByRole('button', {name:'ADF power'}).click();
+    await until(s => s.adfMode === 0, 'ADF off');
+    await page.getByRole('button', {name:'ADF power'}).click();
+    await until(s => s.adfMode === 2, 'ADF on');
+    await page.getByRole('button', {name:'ADF or antenna mode'}).click();
+    await until(s => s.adfMode === 1, 'ADF antenna');
+    await page.getByRole('button', {name:'ADF or antenna mode'}).click();
+    await until(s => s.adfMode === 2, 'ADF mode');
     // DME shows the selected NAV receiver.
     await page.getByRole('button', {name:'DME from NAV 1'}).click();
     await page.getByRole('button', {name:'Show distance, ground speed and time'}).click();
