@@ -449,7 +449,9 @@ Pairs radio_names() {
                    {"pressureAlt", "sim/flightmodel2/position/pressure_altitude"},
                    {"adfActive", RADIO + "adf1_frequency_hz"},
                    {"adfStandby", RADIO + "adf1_standby_frequency_hz"},
-                   {"adfMode", RADIO + "adf1_power"}};
+                   {"adfMode", RADIO + "adf1_power"},
+                   {"fltSec", "sim/time/total_flight_time_sec"},
+                   {"etSec", "sim/time/timer_elapsed_time_sec"}};
     for (std::string radio : {"com1", "com2"}) {
         names.push_back({radio + "Active", RADIO + radio + "_frequency_hz_833"});
         names.push_back({radio + "Standby", RADIO + radio + "_standby_frequency_hz_833"});
@@ -660,6 +662,22 @@ void arm_altitude_capture() {
 }
 
 void control(const std::string& action, const json& jvalue) {
+    // ADF timer keys. FLT/ET also flips an aircraft's own ADF timer display (CIS Navajo Chieftain); SET/RST restarts
+    // X-Plane's timer, which the ADF shows as ET.
+    if (action == "adf_timer_view") {
+        main_thread().call([] {
+            if (xp::has_command("CIS/Piper/timer_mode")) xp::command("CIS/Piper/timer_mode");
+        });
+        return;
+    }
+    if (action == "adf_timer_reset") {
+        main_thread().call([] {
+            xp::command("sim/instruments/timer_reset");
+            if (xp::has("sim/time/timer_is_running_sec") && xp::number("sim/time/timer_is_running_sec") == 0)
+                xp::command("sim/instruments/timer_start_stop");
+        });
+        return;
+    }
     if (auto* cmd = lookup(commands(), action)) {
         command(*cmd);
         if (action == "VS" || action == "IAS") arm_altitude_capture();

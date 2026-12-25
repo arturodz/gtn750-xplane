@@ -161,6 +161,8 @@ int main() {
     stub_set_number("sim/flightmodel/position/groundspeed", 56.59, xplmType_Float);
     stub_set_number("sim/flightmodel/failures/onground_any", 0, xplmType_Int);
     stub_set_number("sim/time/total_flight_time_sec", 1500, xplmType_Float);
+    stub_set_number("sim/time/timer_elapsed_time_sec", 600, xplmType_Float);
+    stub_set_number("sim/time/timer_is_running_sec", 0, xplmType_Int);
     traffic();
     if (const char* aircraft = std::getenv("GTN_STUB_AIRCRAFT"); aircraft && std::string(aircraft) == "twin")
         twin();
