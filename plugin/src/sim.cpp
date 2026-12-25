@@ -571,9 +571,39 @@ void command(const std::string& name) {
 }
 
 namespace {
-// Aircraft with their own ADF panel (CIS Navajo Chieftain, ...) put adf1_power back every frame from their knob, so a
-// written value doesn't stick. They do follow X-Plane's ADF commands, which turn that knob: try the command for the
-// mode, then step the knob towards it.
+// The CIS Navajo Chieftain sets adf1_power every frame from its own ADF panel: the volume knob is the power switch
+// (off below 0.1), CIS/Piper/ADF_btn picks ANT (0) or ADF (1), and CIS/Piper/ADF_BFO_btn adds BFO. Turn those
+// instead. Returns false when the aircraft has no such panel.
+bool adf_mode_by_panel(long long mode) {
+    const std::string power = RADIO + "adf1_power", volume = RADIO + "audio_volume_adf1", adf = "CIS/Piper/ADF_btn",
+                      bfo = "CIS/Piper/ADF_BFO_btn";
+    bool turned = main_thread().call([=] {
+        if (!xp::has(adf) || !xp::has(bfo) || !xp::has(volume)) return false;
+        static double on_volume = 0.5;  // the level ON brings back, as the pilot last left it
+        try {
+            double level = xp::number(volume);
+            if (mode == 0) {
+                if (level >= 0.1) on_volume = level;
+                xp::set_number(volume, 0);
+                return true;
+            }
+            if (level < 0.1) xp::set_number(volume, std::max(on_volume, 0.1));
+            xp::set_number(bfo, mode == 3 ? 1 : 0);
+            if (mode != 3) xp::set_number(adf, mode == 2 ? 1 : 0);
+            return true;
+        } catch (const Unavailable&) {
+            return false;  // read-only panel datarefs: try X-Plane's own ways
+        }
+    });
+    if (!turned) return false;
+    for (int frame = 0; frame < 10; ++frame)
+        if (main_thread().call([=] { return std::fabs(xp::number(power) - double(mode)) <= 0.05; })) return true;
+    double held = main_thread().call([=] { return xp::number(power); });
+    throw Unavailable("Aircraft ADF panel did not switch (" + power + " stayed at " + std::to_string((long long)py_round(held)) + ")");
+}
+
+// Other aircraft with their own ADF knob may put adf1_power back every frame, so a written value doesn't stick. If they
+// follow X-Plane's ADF commands, which turn that knob: try the command for the mode, then step the knob towards it.
 template <typename Check>
 bool adf_mode_by_command(long long mode, Check check) {
     const std::string power = RADIO + "adf1_power";
@@ -671,6 +701,7 @@ void control(const std::string& action, const json& jvalue) {
         throw BadRequest("Unknown control");
     }
     if (!valid) throw BadRequest("Invalid frequency or switch value");
+    if (action == "adfMode" && adf_mode_by_panel(value)) return;
     std::string act = action;
     auto write = [act, target]() {
         std::string name;
