@@ -113,6 +113,19 @@ XPLMDataRef XPLMFindDataRef(const char* name) {
     return get(name);
 }
 int XPLMCanWriteDataRef(XPLMDataRef) { return 1; }
+int XPLMCountDataRefs() { return int(refs().size()); }
+void XPLMGetDataRefsByIndex(int offset, int count, XPLMDataRef out[]) {
+    int i = 0;
+    for (auto& kv : refs())
+        if (i++ >= offset && i - offset <= count) out[i - 1 - offset] = kv.second;
+}
+void XPLMGetDataRefInfo(XPLMDataRef r, XPLMDataRefInfo_t* info) {
+    if (!info) return;
+    info->name = static_cast<Ref*>(r)->name.c_str();
+    info->type = static_cast<Ref*>(r)->type;
+    info->writable = 1;
+    info->owner = 0;
+}
 int XPLMIsDataRefGood(XPLMDataRef) { return 1; }
 XPLMDataTypeID XPLMGetDataRefTypes(XPLMDataRef r) { return static_cast<Ref*>(r)->type; }
 int XPLMGetDatai(XPLMDataRef r) { return int(static_cast<Ref*>(r)->value); }
@@ -173,8 +186,8 @@ void XPLMCommandOnce(XPLMCommandRef c) {
         if (mode == "up") knob = std::min(knob + 1, 4);
         else if (mode == "down") knob = std::max(knob - 1, 0);
         else knob = std::atoi(mode.c_str());
+        if (stub_adf_knob >= 0) knob = stub_adf_knob = std::max(knob, 1);  // its mode knob has no OFF, as in the Chieftain
         power->value = knob;
-        if (stub_adf_knob >= 0) stub_adf_knob = knob;
     } else if (n == "sim/transponder/transponder_ident") {
         get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
     }
