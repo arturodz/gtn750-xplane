@@ -1,0 +1,7 @@
+# Copy this file to settings.txt (in the same GTN750 folder) to change the defaults.
+# Port the panel is served on.
+port=8750
+# 1 = every device must be paired: open http://localhost:8750/pair in a browser on this PC and open the
+#     address it shows on each tablet or phone.
+# 0 = any device on your private network can use the panel (default).
+require_key=0

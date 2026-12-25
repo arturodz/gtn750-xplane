@@ -1,0 +1,8 @@
+{
+ "name": "GTN 750",
+ "short_name": "GTN 750",
+ "display": "fullscreen",
+ "background_color": "#090b0d",
+ "theme_color": "#090b0d",
+ "start_url": "."
+}
