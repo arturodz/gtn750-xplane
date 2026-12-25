@@ -334,10 +334,14 @@ el('back').onclick=async()=>{
   page=historyStack.pop()||'Home';render();
   if(drawer)el('screen').scrollTop=waypointScroll;
 };
+let lastFixAt=0;
 async function telemetry() {
-  try { const r = await fetch('/position'); if (!r.ok) throw Error();
-    const p = await r.json(); positionFix=p;drawMap();refreshDirectTo();if(page==='Terrain')drawTerrain();refreshWptInfo();refreshNearest(p);
-  } catch {positionFix=null;drawMap(); }
+  let p=null;
+  try { const r = await fetch('/position',{signal:AbortSignal.timeout(5000)}); if (r.ok) p = await r.json(); } catch {}
+  // Keep the last position through a short gap; after 5 seconds the map says there is none.
+  if(p){positionFix=p;lastFixAt=Date.now();}else if(Date.now()-lastFixAt>5000)positionFix=null;
+  // A page that fails to draw must not lose the position or stop the updates.
+  try{drawMap();if(p){refreshDirectTo();if(page==='Terrain')drawTerrain();refreshWptInfo();refreshNearest(p);}}catch(e){console.error(e);}
   setTimeout(telemetry,document.hidden?1000:250);
 }
 getProcedure(localStorage.getItem('practiceAirport') || 'MPDA').then(p=>{data=p;if(page!=='Find Waypoint')render();}).catch(()=>{});

@@ -118,3 +118,4 @@ jobs:
           node automation/test_utilities.cjs
           node automation/test_vcalc.cjs
           node automation/test_airspace.cjs
+          node automation/test_old_browser.cjs

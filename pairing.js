@@ -1,5 +1,12 @@
 // ponytail: AbortSignal.timeout is missing before iOS 16 Safari; without it every engine and G5 poll fails.
 if(!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};
+// The same for older desktop browsers: Firefox has roundRect only since 112, Object.hasOwn since 92 and at() since 90.
+// Without roundRect the GTN map stopped drawing at the first waypoint label.
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r=0){
+  r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();
+};
+if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+for(const type of [Array,String])if(!type.prototype.at)Object.defineProperty(type.prototype,'at',{configurable:true,writable:true,value:function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i];}});
 // Migrate the key from previously paired tabs so Safari can reuse it on this origin.
 const panelPairing = (() => {
   // A browser that blocks web storage throws on every access: keep the key in memory then.

@@ -13,6 +13,7 @@ NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_single_engine.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_traffic.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_old_browser.cjs
 ```
 
 `automation/test_weather.cjs`, `automation/test_airspace.cjs` and `automation/test_utilities.cjs` expect the test server's sample weather, airspaces and fuel, so run them against the test server.

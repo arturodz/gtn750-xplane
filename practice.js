@@ -280,7 +280,10 @@ function drawMap() {
   const displayed=plan ?? gpsPlan;
   const kindOf=canvas.dataset.terminal,term=preview&&kindOf?(kindOf==='hold'?holdPreview():kindOf==='wpt'?wptPreview():terminalPreview()):null;
   const nav=term?{coords:term.coords,airport:term.id}:(preview?data:(displayed?.nav ?? data)) ?? {coords:{},airport:''};
-  const center=term?term.center:(!preview && positionFix ? [positionFix.lat,positionFix.lon] : null) ?? nav.coords[nav.runway] ?? (Number.isFinite(nav.datum_lat) && Number.isFinite(nav.datum_lon) ? [nav.datum_lat,nav.datum_lon] : Object.values(nav.coords)[0]);
+  if(!preview && !positionFix){ // never center on the practice airport: it would look like the aircraft's position
+    ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.fillStyle='#ffd800';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText('NO GPS POSITION',w/2,h/2);ctx.textAlign='start';return;
+  }
+  const center=term?term.center:(preview ? null : [positionFix.lat,positionFix.lon]) ?? nav.coords[nav.runway] ?? (Number.isFinite(nav.datum_lat) && Number.isFinite(nav.datum_lon) ? [nav.datum_lat,nav.datum_lon] : Object.values(nav.coords)[0]);
   if(!center){ctx.clearRect(0,0,w,h);ctx.fillStyle="white";ctx.fillText("No mapped procedure for "+nav.airport,12,24);return;}
   const ringRadius=Math.min(w,h)*.36,ringNm=preview?null:(typeof weatherRing==='function'&&weatherRing())||mapRanges[rangeIndex];
   mapRange=ringNm?ringNm*h/(2*ringRadius):term?Math.max(term.min,term.dy,term.dx*h/w)*1.6*previewZoom:12*previewZoom;
