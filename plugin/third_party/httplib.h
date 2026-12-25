@@ -6994,13 +6994,14 @@ inline bool Server::listen_internal() {
         } else if (errno == EINTR || errno == EAGAIN) {
           continue;
         }
+        // GTN750 change: a device that drops its connection before it is accepted
+        // (ECONNABORTED; WSAECONNRESET on Windows, where errno isn't set) must
+        // not end the server. Only stop(), which clears svr_sock_, ends the loop.
         if (svr_sock_ != INVALID_SOCKET) {
-          detail::close_socket(svr_sock_);
-          ret = false;
-        } else {
-          ; // The server socket was closed by user.
+          std::this_thread::sleep_for(std::chrono::milliseconds{10});
+          continue;
         }
-        break;
+        break; // The server socket was closed by user.
       }
 
       detail::set_socket_opt_time(sock, SOL_SOCKET, SO_RCVTIMEO,
