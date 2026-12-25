@@ -193,6 +193,34 @@ void set_number(const std::string& name, double v) {
 
 bool has_command(const std::string& name) { return XPLMFindCommand(name.c_str()) != nullptr; }
 
+std::string matching_refs(const std::string& part) {
+    std::string out;
+    int count = XPLMCountDataRefs(), shown = 0;
+    std::vector<XPLMDataRef> all(size_t(std::max(count, 0)));
+    if (count > 0) XPLMGetDataRefsByIndex(0, count, all.data());
+    for (XPLMDataRef ref : all) {
+        XPLMDataRefInfo_t info{};
+        info.structSize = sizeof(info);
+        XPLMGetDataRefInfo(ref, &info);
+        if (!info.name || std::string(info.name).rfind("sim/", 0) == 0) continue;
+        std::string name = info.name, lower = name;
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        if (lower.find(part) == std::string::npos) continue;
+        if (shown++ == 40) {
+            out += " ...";
+            break;
+        }
+        std::string text = "?";
+        if (info.type & (xplmType_Int | xplmType_Float | xplmType_Double | xplmType_IntArray | xplmType_FloatArray)) {
+            char buf[32];
+            std::snprintf(buf, sizeof buf, "%g", number(name));
+            text = buf;
+        }
+        out += " " + name + "=" + text + (info.writable ? "" : "(ro)");
+    }
+    return out.empty() ? " none" : out;
+}
+
 void command(const std::string& name) {
     XPLMCommandRef cmd = XPLMFindCommand(name.c_str());
     if (!cmd) throw Unavailable("Unknown command " + name);
@@ -549,26 +577,39 @@ namespace {
 template <typename Check>
 bool adf_mode_by_command(long long mode, Check check) {
     const std::string power = RADIO + "adf1_power";
+    auto read_power = [&] { return main_thread().call([power] { return xp::number(power); }); };
     auto settled = [&] {
         for (int frame = 0; frame < 10; ++frame)
             if (main_thread().call(check)) return true;
         return false;
     };
-    std::string direct = "sim/radios/adf1_power_mode_" + std::to_string(mode);
-    if (main_thread().call([direct] { return xp::has_command(direct); })) {
-        main_thread().call([direct] { xp::command(direct); });
-        if (settled()) return true;
-    }
+    // What each step did, and the aircraft's own ADF datarefs, go to Log.txt when nothing works.
+    const double original = read_power();
+    std::string trace = "ADF mode " + std::to_string(mode) + ": adf1_power " + std::to_string(std::lround(original));
+    std::string before = main_thread().call([] { return xp::matching_refs("adf"); });
+    auto run = [&](const std::string& cmd) {
+        bool found = main_thread().call([cmd] { return xp::has_command(cmd); });
+        if (found) main_thread().call([cmd] { xp::command(cmd); });
+        bool ok = found && settled();
+        trace += ", " + cmd.substr(11) + (found ? " -> " + std::to_string(std::lround(read_power())) : " missing");
+        return ok;
+    };
+    if (run("sim/radios/adf1_power_mode_" + std::to_string(mode))) return true;
     for (int step = 0; step < 4; ++step) {
-        double now = main_thread().call([power] { return xp::number(power); });
+        double now = read_power();
         if (std::fabs(now - double(mode)) <= 0.05) return true;
-        std::string cmd = std::string("sim/radios/adf1_power_mode_") + (now < double(mode) ? "up" : "down");
-        if (!main_thread().call([cmd] { return xp::has_command(cmd); })) return false;
-        main_thread().call([cmd] { xp::command(cmd); });
-        if (settled()) return true;
-        double after = main_thread().call([power] { return xp::number(power); });
-        if (std::fabs(after - now) <= 0.05) return false;  // the knob didn't move: give up
+        if (run(std::string("sim/radios/adf1_power_mode_") + (now < double(mode) ? "up" : "down"))) return true;
+        if (std::fabs(read_power() - now) <= 0.05) break;  // the knob didn't move: give up
     }
+    // Don't leave the ADF in some other mode on the way.
+    if (std::fabs(read_power() - original) > 0.05) {
+        std::string back = "sim/radios/adf1_power_mode_" + std::to_string(std::lround(original));
+        trace += ", back to " + std::to_string(std::lround(original)) + ":";
+        run(back);
+    }
+    log(trace);
+    log("Aircraft ADF datarefs before:" + before);
+    log("Aircraft ADF datarefs after:" + main_thread().call([] { return xp::matching_refs("adf"); }));
     return false;
 }
 }  // namespace
