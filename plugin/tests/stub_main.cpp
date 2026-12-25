@@ -71,8 +71,10 @@ static void twin() {
     engines({2400, 2380}, {36.5, 36.2}, {0.0212, 0.0205}, {78, 74}, {190, 196},
             {{740, 752, 735, 760, 748, 745}, {744, 739, 758, 751, 742, 747}}, {{190, 196, 188, 201, 193, 192}, {194, 190, 238, 199, 191, 195}});
     stub_set_number("sim/aircraft/engine/acf_critalt", 6096, xplmType_Float);
-    stub_adf_knob = 2;
-    stub_set_number("test_twin/adf/power_switch", 1, xplmType_Int);
+    stub_adf_panel = true;
+    stub_set_number("sim/cockpit2/radios/actuators/audio_volume_adf1", 0.6, xplmType_Float);
+    stub_set_number("CIS/Piper/ADF_btn", 1, xplmType_Int);
+    stub_set_number("CIS/Piper/ADF_BFO_btn", 0, xplmType_Int);
     // The test twin has acf/_ITT_is_C 0, so X-Plane reports its TIT in °F.
     stub_set_array("sim/cockpit2/engine/indicators/ITT_deg_C", per_engine({1400, 1421}), xplmType_FloatArray);
     stub_set_array("sim/cockpit2/engine/indicators/fuel_pressure_psi", per_engine({24, 23.5}), xplmType_FloatArray);

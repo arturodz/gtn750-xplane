@@ -79,11 +79,17 @@ void stub_set_array(const char* name, const std::vector<double>& values, XPLMDat
     r->type = type;
     r->array = values;
 }
-int stub_adf_knob = -1;
+bool stub_adf_panel = false;
 
 float stub_run_flight_loop() {
-    // An aircraft with its own ADF knob puts adf1_power back every frame, as the CIS Navajo Chieftain does.
-    if (stub_adf_knob >= 0) get("sim/cockpit2/radios/actuators/adf1_power")->value = stub_adf_knob;
+    // Like the CIS Navajo Chieftain, an aircraft with its own ADF panel sets adf1_power every frame from its
+    // volume knob (the power switch) and its ADF and BFO buttons.
+    if (stub_adf_panel) {
+        const std::string act = "sim/cockpit2/radios/actuators/";
+        bool on = get(act + "audio_volume_adf1")->value >= 0.1, adf = get("CIS/Piper/ADF_btn")->value == 1,
+             bfo = get("CIS/Piper/ADF_BFO_btn")->value == 1;
+        get(act + "adf1_power")->value = !on ? 0 : bfo ? 3 : adf ? 2 : 1;
+    }
     return loop_fn ? loop_fn(0.02f, 0.02f, 0, nullptr) : 0;
 }
 
@@ -108,8 +114,8 @@ extern "C" {
 void XPLMDebugString(const char* s) { fputs(s, stderr); }
 XPLMDataRef XPLMFindDataRef(const char* name) {
     // Add-on datarefs exist only when a test sets them, as in X-Plane: otherwise every aircraft would look like a
-    // SimCoders REP aircraft reading zero.
-    if (!strncmp(name, "simcoders/", 10) && !refs().count(name)) return nullptr;
+    // SimCoders REP aircraft, or a CIS Chieftain, reading zero.
+    if ((!strncmp(name, "simcoders/", 10) || !strncmp(name, "CIS/", 4)) && !refs().count(name)) return nullptr;
     return get(name);
 }
 int XPLMCanWriteDataRef(XPLMDataRef) { return 1; }
@@ -186,7 +192,6 @@ void XPLMCommandOnce(XPLMCommandRef c) {
         if (mode == "up") knob = std::min(knob + 1, 4);
         else if (mode == "down") knob = std::max(knob - 1, 0);
         else knob = std::atoi(mode.c_str());
-        if (stub_adf_knob >= 0) knob = stub_adf_knob = std::max(knob, 1);  // its mode knob has no OFF, as in the Chieftain
         power->value = knob;
     } else if (n == "sim/transponder/transponder_ident") {
         get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
