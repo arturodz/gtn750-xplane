@@ -300,8 +300,14 @@ const adfKeys = {
     if (adfView !== 'frq') { adfView = 'frq'; render(); return; }
     press('swap_adf1', {adfActive:show('adfStandby'), adfStandby:show('adfActive')});
   }),
-  flt: key(NO_LED+'FLT/ET', 'Show flight or elapsed time', () => { adfView = adfView === 'flt' ? 'et' : 'flt'; render(); }),
-  rst: key(NO_LED+'SET/RST', 'Restart elapsed timer', () => { etStart = Date.now(); adfView = 'et'; render(); }),
+  flt: key(NO_LED+'FLT/ET', 'Show flight or elapsed time', () => {
+    adfView = adfView === 'flt' ? 'et' : 'flt'; render();
+    post('adf_timer_view', null).catch(() => {});  // the aircraft's own ADF display, where it has one
+  }),
+  rst: key(NO_LED+'SET/RST', 'Restart elapsed timer', () => {
+    etStart = Date.now(); adfView = 'et'; render();
+    if (has('etSec')) press('adf_timer_reset', {etSec:0});
+  }),
 };
 adf.querySelector('.keys').append(...Object.values(adfKeys));
 const adfTune = (big, dir) => {
@@ -387,7 +393,12 @@ function render() {
   text($('[data-a="active"]', adf), fmt('adf', show('adfActive')), !has('adfActive'));
   const right = $('[data-a="right"]', adf), label = $('[data-a="label"]', adf);
   if (adfView === 'frq') { label.textContent = 'FRQ'; text(right, fmt('adf', show('adfStandby')), !has('adfStandby')); }
-  else { label.textContent = adfView.toUpperCase(); text(right, clock(Date.now()-(adfView === 'flt' ? flightStart : etStart))); }
+  else {
+    // X-Plane's flight time and timer, so the panel and the cockpit ADF agree; the page's own clocks without them.
+    const key = adfView === 'flt' ? 'fltSec' : 'etSec';
+    label.textContent = adfView.toUpperCase();
+    text(right, clock(has(key) ? show(key)*1000 : Date.now()-(adfView === 'flt' ? flightStart : etStart)));
+  }
   right.classList.toggle('pending', 'adfStandby' in pend && adfView === 'frq');
 }
 

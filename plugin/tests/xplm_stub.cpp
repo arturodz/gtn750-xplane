@@ -90,6 +90,7 @@ float stub_run_flight_loop() {
              bfo = get("CIS/Piper/ADF_BFO_btn")->value == 1;
         get(act + "adf1_power")->value = !on ? 0 : bfo ? 3 : adf ? 2 : 1;
     }
+    if (get("sim/time/timer_is_running_sec")->value == 1) get("sim/time/timer_elapsed_time_sec")->value += 0.02;
     return loop_fn ? loop_fn(0.02f, 0.02f, 0, nullptr) : 0;
 }
 
@@ -193,6 +194,11 @@ void XPLMCommandOnce(XPLMCommandRef c) {
         else if (mode == "down") knob = std::max(knob - 1, 0);
         else knob = std::atoi(mode.c_str());
         power->value = knob;
+    } else if (n == "sim/instruments/timer_reset") {
+        get("sim/time/timer_elapsed_time_sec")->value = 0;
+    } else if (n == "sim/instruments/timer_start_stop") {
+        Ref* running = get("sim/time/timer_is_running_sec");
+        running->value = running->value == 1 ? 0 : 1;
     } else if (n == "sim/transponder/transponder_ident") {
         get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
     }

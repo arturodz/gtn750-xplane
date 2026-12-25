@@ -103,13 +103,26 @@ const base = `http://localhost:${process.env.GTN_AVIONICS_PORT || 8750}`;
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
     await until(s => s.adfMode === 2, 'ADF BFO off');
     await page.waitForFunction(() => document.querySelector('[aria-label="Beat frequency oscillator"]').getAttribute('aria-pressed') === 'false');
+    // SET/RST restarts X-Plane's timer, and the ADF shows it as ET; FLT/ET shows X-Plane's flight time.
+    await page.getByRole('button', {name:'Restart elapsed timer'}).click();
+    await until(s => s.etSec > 0 && s.etSec < 5, 'ET restarted and running');
+    await page.waitForFunction(() => /^0:0\d$/.test(document.querySelector('#adf [data-a="right"]').textContent));
+    await page.getByRole('button', {name:'Show flight or elapsed time'}).click();
+    const flt = Math.floor((await state()).fltSec/60)%100+':';
+    await page.waitForFunction(prefix => document.querySelector('#adf [data-a="label"]').textContent === 'FLT' &&
+      document.querySelector('#adf [data-a="right"]').textContent.startsWith(prefix), flt);
     // ADF power off and back on, and ANT. On the twin server this goes through the Chieftain-style ADF panel.
+    // Each key toggles from what the page shows, so wait for the page to show the last change before the next press.
+    const adfShows = mode => page.waitForFunction(m => document.querySelector('#adf [data-a="mode"]').textContent === m, mode);
     await page.getByRole('button', {name:'ADF power'}).click();
     await until(s => s.adfMode === 0, 'ADF off');
+    await adfShows('');
     await page.getByRole('button', {name:'ADF power'}).click();
     await until(s => s.adfMode === 2, 'ADF on');
+    await adfShows('ADF');
     await page.getByRole('button', {name:'ADF or antenna mode'}).click();
     await until(s => s.adfMode === 1, 'ADF antenna');
+    await adfShows('ANT');
     await page.getByRole('button', {name:'ADF or antenna mode'}).click();
     await until(s => s.adfMode === 2, 'ADF mode');
     // DME shows the selected NAV receiver.
