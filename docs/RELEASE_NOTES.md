@@ -1,9 +1,7 @@
-**New in v0.3.1**
+**New in v0.3.2**
 
-- Map: with an older Firefox (before version 112) the GTN map could jump to David, Panama and stay there. It now shows the aircraft's position. If the position is lost for more than 5 seconds, the map says NO GPS POSITION instead of showing another place.
-- Connection: one device dropping its connection can no longer cut off every other device until the plugin is reloaded, and idle connections stay open longer.
-- 1 engine page: fits the window in Firefox before version 126. The GTN itself still doesn't shrink to fit there; zoom the page out (Ctrl and −).
-- Radios: the ADF ON/OFF key now has a fix for the CIS Navajo Chieftain, where it used to fail. It turns that aircraft's own ADF volume knob, which is its power switch: OFF turns the knob down and ON brings back the level you had.
+- Radios: the ADF's SET/RST key now restarts X-Plane's own timer, and starts it if it was stopped. Before, it only changed a clock on the page.
+- Radios: the ADF now shows X-Plane's flight time (FLT) and timer (ET), so the page and the cockpit agree. On the CIS Navajo Chieftain, FLT/ET also switches the aircraft's own ADF display.
 
 These changes were checked against the test server only, not in X-Plane yet.
 
