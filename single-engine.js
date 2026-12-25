@@ -303,6 +303,8 @@ function fitMonitor(){
   const framed=document.documentElement.classList.contains('framed'),minH=framed?450:470,minW=framed?380:420;
   const aspect=Math.max(.45,Math.min(1.7,W/H)),h=Math.max(minH,minW/aspect),w=h*aspect,z=Math.min(W/w,H/h);
   monitor.style.width=w+'px';monitor.style.height=h+'px';monitor.style.zoom=z;
+  // Firefox before 126 has no CSS zoom.
+  if(!CSS.supports('zoom','1')){monitor.style.transformOrigin='0 0';monitor.style.transform='scale('+z+')';}
   monitor.style.setProperty('--arc',Math.round(Math.min(150,Math.max(100,h*.2)))+'px');
 }
 // Beside the GTN the units key sits by Limits, inside the monitor, not in a footer the frame may not show.
