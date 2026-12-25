@@ -257,10 +257,12 @@ PanelServer::~PanelServer() { stop(); }
 bool PanelServer::start() {
     gtn_7z_init();  // before any web thread can open a DSF archive
     http_ = std::make_unique<httplib::Server>();
-    http_->new_task_queue = [] { return new httplib::ThreadPool(CPPHTTPLIB_THREAD_POOL_COUNT); };
-    // Each idle keep-alive connection holds a worker; keep them short so several displays never starve.
-    http_->set_keep_alive_timeout(1);
-    http_->set_keep_alive_max_count(20);
+    // Each open connection holds a worker while it is idle, and a browser opens up to 6. An idle connection stays open
+    // longer than the panels' polls are apart: closed after 1 second, a request could meet the closing connection, and
+    // Safari then showed "The network connection was lost".
+    http_->new_task_queue = [] { return new httplib::ThreadPool(64); };
+    http_->set_keep_alive_timeout(10);
+    http_->set_keep_alive_max_count(200);
     char name[256] = {0};
     if (gethostname(name, sizeof name - 1) == 0) pc_name_ = name;
     http_->set_default_headers({{"X-Content-Type-Options", "nosniff"}, {"X-Frame-Options", "SAMEORIGIN"}});
