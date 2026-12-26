@@ -1,9 +1,18 @@
-**New in v0.3.2**
+**New in v1.0.0**
 
-- Radios: the ADF's SET/RST key now restarts X-Plane's own timer, and starts it if it was stopped. Before, it only changed a clock on the page.
-- Radios: the ADF now shows X-Plane's flight time (FLT) and timer (ET), so the page and the cockpit agree. On the CIS Navajo Chieftain, FLT/ET also switches the aircraft's own ADF display.
+The first full release: GTN 750, GFC 500 and G5 style panels for X-Plane 12, on any tablet or phone on your Wi-Fi. It has the same features as v0.3.2; only the version number and the documentation changed.
 
-These changes were checked against the test server only, not in X-Plane yet.
+- GTN 750 with map, flight plan, procedures, Direct-To, Nearest, Traffic, Weather and Utilities, and a GFC 500 autopilot
+- G5 attitude and HSI
+- Radios: audio panel, two COM/NAV, DME, transponder and ADF
+- Engine monitors for one and two engines, and a page with the GTN and engine monitor together
+
+**Not flown in X-Plane yet**
+
+- Traffic, Weather, Nearest Airspace, VCALC, Flight Timers and Fuel Planning, and the Cessna T210 support (including SimCoders REP): checked against a test server only.
+- The macOS and Linux builds.
+
+If something doesn't work, please open an issue and attach X-Plane's Log.txt. For home simulator use only, not for real-world navigation.
 
 **Install**
 
@@ -13,4 +22,4 @@ X-Plane 12.1 or later. Unzip the file for your system and copy the GTN750 folder
 - macOS (Apple silicon and Intel): GTN750-plugin-macos
 - Linux (x86-64): GTN750-plugin-linux
 
-If you installed v0.2.0 or later, SkunkCrafts Updater can update it. The macOS and Linux builds have not yet been flown in X-Plane.
+If you installed v0.2.0 or later, SkunkCrafts Updater can update it.

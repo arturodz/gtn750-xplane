@@ -155,6 +155,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # v0.x releases are pre-releases; from v1.0.0 on they are full releases.
+          prerelease=(); case "$TAG" in v0.*) prerelease=(--prerelease);; esac
           gh release create "$TAG" GTN750-plugin-windows-*.zip GTN750-plugin-macos-*.zip GTN750-plugin-linux-*.zip \
-            --repo "$GITHUB_REPOSITORY" --target "${{ needs.resolve.outputs.sha }}" --draft --prerelease --title "GTN 750 Panel $TAG" \
+            --repo "$GITHUB_REPOSITORY" --target "${{ needs.resolve.outputs.sha }}" --draft "${prerelease[@]}" --title "GTN 750 Panel $TAG" \
             --notes-file docs/RELEASE_NOTES.md
