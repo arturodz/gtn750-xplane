@@ -18,7 +18,8 @@ Install
 4. Menu Plugins > GTN 750 Panel > Show tablet addresses. Open the addresses it
    shows on the tablet (GTN) and on the phone (/g5).
    The panel key on each page switches to the G5s, Radios (/avionics),
-   1 engine (/single-engine) and 2 engines (/engines).
+   1 engine (/single-engine), 2 engines (/engines) and GTN + engine
+   (/gtn-engine, the GTN with the engine monitor under the autopilot).
    If Windows asks whether X-Plane may use the network, allow private networks.
    On a Mac, allow incoming connections for X-Plane if macOS asks.
    On Linux, open TCP port 8750 if a firewall (such as ufw) is on.
