@@ -144,7 +144,8 @@ function metarList(screen){
 function decodeMetar(text){
   const out=[],sky=[],wxWords=[];
   const words={'-':'light ','+':'heavy ',VC:'nearby ',TS:'thunderstorm with ',SH:'showers of ',FZ:'freezing ',RA:'rain ',SN:'snow ',DZ:'drizzle ',GR:'hail ',GS:'small hail ',PL:'ice pellets ',BR:'mist ',FG:'fog ',HZ:'haze ',FU:'smoke ',SQ:'squalls ',BL:'blowing ',DR:'drifting ',MI:'shallow ',BC:'patches ',UP:'unknown precipitation ',IC:'ice crystals ',SG:'snow grains '};
-  const tokens=text.split(' RMK')[0].trim().split(/\s+/).slice(1);
+  // The report itself, without remarks or the forecast some countries add ("BECMG 9999").
+  const tokens=text.split(/\s(?:RMK|TEMPO|BECMG|INTER|NOSIG|PROB\d\d|FM\d{4,6})\b/)[0].trim().split(/\s+/).slice(1);
   let vis=null;
   for(let i=0;i<tokens.length;i++){
     const t=tokens[i];let m;

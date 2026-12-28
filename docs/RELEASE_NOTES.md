@@ -1,18 +1,16 @@
-**New in v1.0.1**
+**New in v1.0.2**
 
-Bug fixes after a review of the whole panel:
+Bug fixes after a second review of the whole panel:
 
-- Weather: a low ceiling with thunderstorm clouds (such as BKN008CB) no longer shows as VFR, and a ceiling of exactly 3,000 ft or 5 SM shows as MVFR.
-- An approach that is missing from the navigation data no longer turns the whole GTN to "X-Plane offline".
-- Distance, time and fuel to the destination keep showing en route with a SID, STAR or approach loaded.
-- A Direct-To ends once you pass its waypoint or start a new flight.
-- Flight Timers: time in the air and departure time are right whichever page was open.
-- Waypoint Info no longer keeps asking for data when nothing of that type is nearby.
-- VCALC: "Approaching target altitude" comes only on the way down, and with an approach loaded the default target is the runway, not the end of the missed approach.
-- Direct-To with a course works when OBS is already on.
-- Procedures show altitude limits given as flight levels (FL180).
-- G5: the altitude reads correctly below sea level, and the last messages in Spanish are now in English.
-- Cessna T210: pressing IAS before starting the climb or descent also arms altitude capture. With SimCoders REP, the 2 engines page and Fuel Planning use REP's fuel flow and engine readings, like the 1 engine page.
+- Weather: the METAR page and the VFR/IFR colors use the current report only, not the forecast some reports add (TEMPO, BECMG).
+- 1 engine: the fuel flow bar reaches past the aircraft's limit instead of stopping at 20 gph.
+- 1 engine and 2 engines: RPM and manifold pressure turn red above the limit, not at it, so takeoff power no longer shows red.
+- Load Airway no longer repeats waypoints that already follow in the flight plan, and adding, moving or removing a waypoint inside an airway no longer leaves the next one tied to that airway.
+- Waypoint Info tries again by itself when an airport's data fails to load.
+- Radios: the ALT key lights in the transponder's TA and TA/RA modes, and a pressure altitude below 0 ft reads correctly.
+- The GTN page works in a browser that blocks site storage; settings then last until the page is closed.
+- G5: one missing value from an aircraft no longer blanks the whole display.
+- Nearest Airspace: accented names read correctly in more airspace files.
 
 **Not flown in X-Plane yet**
 

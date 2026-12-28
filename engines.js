@@ -5,8 +5,8 @@ const $ = (sel, root=document) => root.querySelector(sel);
 
 // One card per reading. range(limits, seen) gives the bar's scale; it widens to fit the aircraft's limits.
 const GAUGES = [
-  {k:'map', label:'MAP', unit:'in Hg', range:l => [10, Math.max(35, up((l.redHigh||0)+3, 5))], fmt:v => v.toFixed(1)},
-  {k:'rpm', label:'RPM', unit:'', range:l => [0, Math.max(2800, up((l.redHigh||0)*1.06, 100))], fmt:v => Math.round(v/10)*10},
+  {k:'map', label:'MAP', unit:'in Hg', atLimit:.2, range:l => [10, Math.max(35, up((l.redHigh||0)+3, 5))], fmt:v => v.toFixed(1)},
+  {k:'rpm', label:'RPM', unit:'', atLimit:10, range:l => [0, Math.max(2800, up((l.redHigh||0)*1.06, 100))], fmt:v => Math.round(v/10)*10},
   {k:'flow', label:'FF', conv:'vol', range:(l, seen) => [0, Math.max(20, up((l.redHigh||0)*1.1, 5), up(seen*1.25, 5))], fmt:v => v.toFixed(1)},
   {k:'fuelP', label:'FUEL P', unit:'PSI', optional:true, range:(l, seen) => [0, Math.max(40, up((l.redHigh||0)*1.15, 5), up(seen*1.25, 5))], fmt:v => v.toFixed(1)},
   {k:'oilP', label:'OIL P', unit:'PSI', range:l => [0, Math.max(120, up((l.redHigh||0)*1.1, 10))], fmt:v => Math.round(v)},
@@ -22,10 +22,11 @@ function up(v, step) { return Math.ceil(v/step)*step; }
 const num = Number.isFinite;
 
 // 'warning' past a red line, 'caution' in a yellow range. Low limits only count while the engine runs.
-function judge(v, band, running) {
+// RPM and MAP (`atLimit`) may run at the red line itself, as in a takeoff: they warn past it, with room for a governor's hunting.
+function judge(v, band, running, atLimit) {
   if (!num(v) || !band) return '';
   const low = running !== false;
-  if (num(band.redHigh) && v >= band.redHigh) return 'warning';
+  if (num(band.redHigh) && (atLimit ? v > band.redHigh+atLimit : v >= band.redHigh)) return 'warning';
   if (low && num(band.redLow) && v <= band.redLow) return 'warning';
   if (num(band.yellowHigh) && v > band.yellowHigh) return 'caution';
   if (low && num(band.yellowLow) && v < band.yellowLow) return 'caution';
@@ -129,7 +130,7 @@ function render() {
     s.engines.forEach((e, i) => {
       const bar = $(`[data-g="${g.k}"] [data-e="${i}"]`);
       if (!bar) return;
-      const v = e[g.k], level = judge(v, band, e.running);
+      const v = e[g.k], level = judge(v, band, e.running, g.atLimit);
       bar.className = 'bar ' + (num(v) ? level : 'missing') + (e.running === false ? ' off' : '');
       bar.querySelector('.fill').style.height = num(v) ? `calc(${pct(v, range)}% - 4px)` : '0';
       bar.querySelector('.val').textContent = num(v) ? g.fmt(shown(g, v)) : '--';

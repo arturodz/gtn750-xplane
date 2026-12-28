@@ -135,6 +135,17 @@ const base = `http://localhost:${process.env.GTN_AVIONICS_PORT || 8750}`;
       [name, getComputedStyle(document.querySelector(`[aria-label="${name}"] .led`)).backgroundColor === 'rgb(109, 255, 138)'])));
     assert.deepEqual(lit, {'DME from NAV 1':true,'DME from NAV 2':false,'Show distance and frequency':false,
       'Show distance, ground speed and time':true,'ADF power':true,'Beat frequency oscillator':false});
+    // Transponder modes past ALT, and a pressure altitude below 0 ft.
+    const transponder = (xpdrMode, pressureAlt) => page.evaluate(([mode, alt]) => {
+      const keep = state; delete pend.xpdrMode;
+      state = {...state, xpdrIdent:0, xpdrMode:mode, pressureAlt:alt}; render();
+      const shown = [modeKeys.map(b => b.getAttribute('aria-pressed') === 'true' ? '1' : '0').join(''), $('[data-x="mode"]', xpdr).textContent, $('[data-x="alt"]', xpdr).textContent];
+      state = keep; render(); return shown;
+    }, [xpdrMode, pressureAlt]);
+    assert.deepEqual(await transponder(3, -60), ['0001', 'ALT', 'PRESS ALTFL -001']);
+    assert.deepEqual(await transponder(7, 35000), ['0001', 'TA/RA', 'PRESS ALTFL 350']);
+    assert.deepEqual(await transponder(3, -20), ['0001', 'ALT', 'PRESS ALTFL 000']);
+    assert.deepEqual(await transponder(5, 100), ['0000', 'GND', '']);
     assert.deepEqual(errors, []);
     console.log('avionics: ok');
   } finally {

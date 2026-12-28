@@ -28,6 +28,13 @@ function arcScale(key,band){
   return {lo,hi,step,minor,unit};
 }
 const BARS={oilP:{lo:0,hi:120},oilT:{lo:100,hi:250},flow:{lo:0,hi:20}};
+// A bar reaches past the aircraft's red line, and past a reading that goes off it.
+let barSeen={};
+function barScale(key,band,value){
+  const {lo,hi}=BARS[key],past=v=>v>=hi?Math.ceil(v*1.1/5)*5:hi;
+  if(value>(barSeen[key]??hi))barSeen[key]=value;
+  return {lo,hi:Math.max(past(band?.redHigh),past(barSeen[key]))};
+}
 const svgNode=(name,attrs={},text)=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg',name);
   for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
@@ -95,8 +102,8 @@ function drawArc(key,data){
 }
 function drawGauges(data){
   for(const key of Object.keys(ARCS))drawArc(key,data);
-  for(const [key,{lo,hi}] of Object.entries(BARS)){
-    const gauge=document.querySelector('[data-field="'+key+'"] .hgauge'),n=data?.[key];
+  for(const key of Object.keys(BARS)){
+    const gauge=document.querySelector('[data-field="'+key+'"] .hgauge'),n=data?.[key],{lo,hi}=barScale(key,engineLimits[key],n);
     const stops=zoneStops(engineLimits[key],lo,hi);
     gauge.firstChild.style.background=stops.length?'linear-gradient(to right,'+stops.map(([color,from,to])=>color+' '+100*from+'%,'+color+' '+100*to+'%').join(',')+')':'';
     gauge.querySelector('.lo').textContent=Math.round(toShown(key,lo));gauge.querySelector('.hi').textContent=Math.round(toShown(key,hi));
@@ -119,14 +126,16 @@ for(const [id,fields] of engineFields){
   }
 }
 let engineLimits={};
-function engineAlert(value,band){
+// RPM and MAP may run at the red line itself (takeoff power), so they alert past it, with room for a governor's hunting.
+const AT_LIMIT={rpm:10,map:.2};
+function engineAlert(value,band,key){
   if(!band || !Number.isFinite(value))return '';
-  if(value<=band.redLow || value>=band.redHigh)return 'red';
+  if(value<=band.redLow || (key in AT_LIMIT?value>band.redHigh+AT_LIMIT[key]:value>=band.redHigh))return 'red';
   if(value<band.yellowLow || value>band.yellowHigh)return 'yellow';
   return '';
 }
-function applyEngineAlert(node,value,band){
-  const severity=engineAlert(value,band);
+function applyEngineAlert(node,value,band,key){
+  const severity=engineAlert(value,band,key);
   node.dataset.alert=severity;
   if(severity)node.setAttribute('aria-label',node.textContent+' '+severity+' limit');
   else node.removeAttribute('aria-label');
@@ -143,7 +152,7 @@ function limitTable(){
       const thresholds=[],low=band[color+'Low'],high=band[color+'High'];
       const shown=v=>Number(toShown(key,v).toFixed(CONV[key]?0:2));
       if(Number.isFinite(low))thresholds.push((color==='red'?'≤ ':'< ')+shown(low));
-      if(Number.isFinite(high))thresholds.push((color==='red'?'≥ ':'> ')+shown(high));
+      if(Number.isFinite(high))thresholds.push((color==='red'&&!(key in AT_LIMIT)?'≥ ':'> ')+shown(high));
       row.insertCell().textContent=thresholds.join(' / ')||'—';
     }
   }
@@ -165,7 +174,7 @@ function renderEngine(data){
       text=key==='minutes'?(mins>=6000?'NA':Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')):(Math.abs(v)<0.5*10**-digits?0:v).toFixed(digits);
     }
     const value=document.querySelector('[data-engine="'+key+'"]');
-    value.textContent=text;applyEngineAlert(value,n,engineLimits[key]);
+    value.textContent=text;applyEngineAlert(value,n,engineLimits[key],key);
     // Oil readings inside their limits read green at a glance.
     if(['oilT','oilP'].includes(key) && engineLimits[key] && Number.isFinite(n) && !value.dataset.alert)value.dataset.alert='green';
   }

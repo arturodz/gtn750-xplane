@@ -264,7 +264,9 @@ std::string flight_category(const std::string& metar) {
     static const std::regex m_re(R"(\b(\d{4})\b(?!/|Z))");
     std::smatch m;
     double ceiling = -1, vis_sm = -1;
-    std::string body = metar.substr(0, metar.find(" RMK"));
+    // Only the report itself: not the remarks, nor the forecast some countries add ("TEMPO 2000 BKN006").
+    static const std::regex end_re(R"(\s(?:RMK|TEMPO|BECMG|INTER|NOSIG|PROB\d\d|FM\d{4,6})\b)");
+    std::string body = std::regex_search(metar, m, end_re) ? m.prefix().str() : metar;
     // Skip ident and time so a 4-digit time cannot look like a visibility.
     if (std::regex_search(body, m, std::regex(R"(\b\d{6}Z\b)"))) body = m.suffix().str();
     for (auto it = std::sregex_iterator(body.begin(), body.end(), ceiling_re); it != std::sregex_iterator(); ++it) {

@@ -955,6 +955,15 @@ std::string Nav::make_edit(const std::string& raw_in, const json& msg) {
     auto& head = u.head;
     auto& rows = u.rows;
     FieldMap fields = head_fields(head);
+    // A row's airway only means something from the waypoint before it, so remember which waypoint that was.
+    auto link = [](const std::vector<std::string>& from, const std::vector<std::string>& to) {
+        std::string key;
+        for (auto* r : {&from, &to})
+            for (size_t n : {1, 4, 5}) key += (*r)[n] + " ";
+        return key;
+    };
+    std::set<std::string> links;
+    for (size_t j = 1; j < rows.size(); ++j) links.insert(link(rows[j - 1], rows[j]));
 
     long long i = 0;
     bool i_is_int = msg.contains("index") && json_is_int(msg["index"]);
@@ -1088,6 +1097,14 @@ std::string Nav::make_edit(const std::string& raw_in, const json& msg) {
                 if (unique.size() != 1) throw BadRequest("Ambiguous airway waypoint");
                 added.push_back({std::get<2>(key), std::get<0>(key), airway, "0", format_fixed7(coords[0].first), format_fixed7(coords[0].second)});
             }
+            // Waypoints that already follow in the plan and are part of the airway are not repeated.
+            auto on_airway = [&](const std::vector<std::string>& r) {
+                return std::any_of(added.begin(), added.end(), [&](auto& q) {
+                    return q[1] == r[1] && std::fabs(to_float(q[4]) - to_float(r[4])) < .001 && std::fabs(to_float(q[5]) - to_float(r[5])) < .001;
+                });
+            };
+            while (i + 1 < (long long)rows.size() && on_airway(rows[i + 1])) rows.erase(rows.begin() + i + 1);
+            for (size_t j = 0; j < added.size(); ++j) links.insert(link(j ? added[j - 1] : rows[i], added[j]));
             rows.insert(rows.begin() + i + 1, added.begin(), added.end());
         }
     } else if (op == "move" || op == "remove") {
@@ -1130,6 +1147,8 @@ std::string Nav::make_edit(const std::string& raw_in, const json& msg) {
     } else {
         throw BadRequest("Unknown route edit");
     }
+    for (size_t j = 0; j < rows.size(); ++j)
+        if (rows[j][2] != "ADEP" && rows[j][2] != "ADES" && (j == 0 || !links.count(link(rows[j - 1], rows[j])))) rows[j][2] = "DRCT";
     // A non-airport endpoint also needs a DEP or DES record in an FMS file.
     for (int e = 0; e < 2; ++e) {
         std::string apt = e == 0 ? "ADEP" : "ADES", key = e == 0 ? "DEP" : "DES";

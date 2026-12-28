@@ -198,7 +198,7 @@ def check_airspaces(failures):
         # Parked: inside the TMA; the CTR's ceiling is below the aircraft; the range is south; one more than 100 NM away is left out.
         ({}, [("DAVID TMA (TEST)", "Inside", 0.0), ("DAVID CTR (TEST)", "Above", 1.7), ("MR-TEST CHIRIQUI RANGE", "", 10.8),
               ("BOQUETE SECTOR (TEST)", "", 12.0), ("ZONA \u00c9PSILON", "", 18.8), ("PUNTA BURICA DANGER AREA", "", 23.3),
-              ("\u00c1REA LATIN-1", "", 25.1)]),
+              ("\u00c1REA LATIN-1", "", 25.1), ("\u00d1AME", "", 28.7)]),
         # Heading south at 120 kt: the range is 5.4 minutes ahead and moves up with the alerts.
         ({"trk": 180, "gs": 120}, [("DAVID TMA (TEST)", "Inside", 0.0), ("MR-TEST CHIRIQUI RANGE", "Ahead 5 min", 10.8),
                                    ("DAVID CTR (TEST)", "Above", 1.7)]),
@@ -244,7 +244,8 @@ class Sim:
 def check_flight_category(binary, failures):
     cases = {"9999 BKN008CB 26/23 Q1010": "IFR", "9999 BKN004TCU 26/23 Q1010": "LIFR", "9999 OVC030 26/23 Q1010": "MVFR",
              "9999 OVC031 26/23 Q1010": "VFR", "5SM CLR 26/23 A3000": "MVFR", "6SM CLR 26/23 A3000": "VFR",
-             "9999 FEW008CB BKN040 26/23 Q1010": "VFR", "9999 BKN008/// 26/23 Q1010": "IFR"}
+             "9999 FEW008CB BKN040 26/23 Q1010": "VFR", "9999 FEW030 26/23 Q1010 TEMPO 2000 BKN006": "VFR",
+             "2000 BKN006 26/23 Q1010 BECMG 9999 NSC": "IFR", "9999 BKN008/// 26/23 Q1010": "IFR"}
     for metar, want in cases.items():
         got = subprocess.run([binary, "--flight-category", "MPDA 081300Z 24008KT " + metar], capture_output=True, text=True).stdout.strip()
         if got != want:
@@ -261,6 +262,31 @@ def check_flight_levels(install, failures):
     got = [leg["constraint"] for leg in json.loads(fetch("/procedure?airport=MPBO&approach=R09")[2])["common"]]
     if got != ["+FL180", "FL190\u201310000 ft", "-9000 ft"]:
         failures.append(f"flight levels: {got}")
+
+
+def check_airways(sim, failures):
+    """Load Airway over waypoints already in the plan, and edits inside an airway (V1: AWYA, AWYB, AWYC, see main)."""
+    def edit(what, want, **msg):
+        revision = json.loads(fetch("/route")[2])["revision"]
+        status, _, _, reason = fetch("/control", json.dumps(dict(msg, action="route", revision=revision)).encode())
+        got = [(r["id"], r["via"]) for r in json.loads(fetch("/route")[2])["enroute"]]
+        if status != 204 or got != want:
+            failures.append(f"airway, {what}: {status} {reason} {got}")
+
+    def load(*rows):
+        sim.load("ADEP MPBO\nADES MPDA\n", ["1 MPBO ADEP 0 9.3409 -82.2508", *rows, "1 MPDA ADES 0 8.391 -82.435"], 1, "AWYA")
+
+    ends = lambda *rows: [("MPBO", "ADEP"), *rows, ("MPDA", "ADES")]
+    a, b, c = "11 AWYA DRCT 0 9.0 -78.0", "11 AWYB {} 0 9.0 -77.5", "11 AWYC {} 0 9.0 -77.0"
+    loaded = ends(("AWYA", "DRCT"), ("AWYB", "V1"), ("AWYC", "V1"))
+    load(a, c.format("DRCT"))
+    edit("exit already next", loaded, op="airway", index=1, airway="V1", exit="AWYC:MP:11")
+    load(a, b.format("DRCT"), c.format("DRCT"))
+    edit("all of it already there", loaded, op="airway", index=1, airway="V1", exit="AWYC:MP:11")
+    edit("remove inside", ends(("AWYA", "DRCT"), ("AWYC", "DRCT")), op="remove", index=2)
+    load(a, b.format("V1"), c.format("V1"))
+    edit("along track inside", ends(("AWYA", "DRCT"), ("AT001", "DRCT"), ("AWYB", "DRCT"), ("AWYC", "V1")), op="along", index=1, nm=10)
+    print("4 airway edits checked")
 
 
 def check_flight(sim, failures):
@@ -363,11 +389,19 @@ def main(binary):
     with tempfile.TemporaryDirectory() as tmp:
         install, plugin = Path(tmp) / "X-Plane 12", Path(tmp) / "plugins" / "GTN750"
         shutil.copytree(HERE / "fixture" / "xplane", install)
-        # The user's own airspace files: one UTF-8 with a byte order mark, one Windows-1252.
+        # The user's own airspace files: UTF-8 with and without a byte order mark, and Windows-1252.
         custom = install / "Custom Data" / "Airspaces"
         custom.mkdir(parents=True)
         (custom / "utf8.txt").write_bytes("\ufeffAC Q\nAN ZONA \u00c9PSILON\nAL SFC\nAH 3000ft MSL\nV X=08:18:00 N 082:10:00 W\nDC 1\n".encode())
+        (custom / "plain.txt").write_bytes("AC Q\nAN \u00d1AME\nAL SFC\nAH 3000ft MSL\nV X=08:18:00 N 082:00:00 W\nDC 1\n".encode())
         (custom / "latin1.txt").write_bytes("AC P\r\nAN \u00c1REA LATIN-1\r\nAL SFC\r\nAH FL050\r\nV X=08:36:00 N 082:12:00 W\r\nDC 0.2\r\n".encode("cp1252"))
+        # An airway of its own, on made-up fixes.
+        data, fixes = install / "Resources" / "default data", (("AWYA", -78.0), ("AWYB", -77.5), ("AWYC", -77.0))
+        lines = (data / "earth_fix.dat").read_text().splitlines()
+        lines[3:3] = [f" 9.000000000 {lon:.9f} {name} ENRT MP 4530263" for name, lon in fixes]
+        (data / "earth_fix.dat").write_text("\n".join(lines) + "\n")
+        (data / "earth_awy.dat").write_text("I\n1100 Version\n\n" + "".join(
+            f"{one} MP 11 {two} MP 11 N 1 0 180 V1\n" for (one, _), (two, _) in zip(fixes, fixes[1:])) + "99\n")
         (plugin / "lin_x64").mkdir(parents=True)
         (plugin / "web").symlink_to(REPO, target_is_directory=True)
         (plugin / "settings.txt").write_text("port=8751\n")
@@ -384,7 +418,9 @@ def main(binary):
             check_weather(failures)
             check_airspaces(failures)
             check_flight_levels(install, failures)
-            check_flight(Sim(Path(tmp)), failures)
+            sim = Sim(Path(tmp))
+            check_airways(sim, failures)
+            check_flight(sim, failures)
         finally:
             server.terminate()
             server.wait(timeout=10)
