@@ -1,0 +1,20 @@
+1.0.2
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v1.0.2
+
+1.0.1
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v1.0.1
+
+1.0.0
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v1.0.0
+
+0.3.2
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v0.3.2
+
+0.3.1
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v0.3.1
+
+0.3.0
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v0.3.0
+
+0.2.0
+- Release notes: https://github.com/arturodz/gtn750-xplane/releases/tag/v0.2.0
