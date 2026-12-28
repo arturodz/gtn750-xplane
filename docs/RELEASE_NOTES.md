@@ -1,15 +1,22 @@
-**New in v1.0.0**
+**New in v1.0.1**
 
-The first full release: GTN 750, GFC 500 and G5 style panels for X-Plane 12, on any tablet or phone on your Wi-Fi. It has the same features as v0.3.2; only the version number and the documentation changed.
+Bug fixes after a review of the whole panel:
 
-- GTN 750 with map, flight plan, procedures, Direct-To, Nearest, Traffic, Weather and Utilities, and a GFC 500 autopilot
-- G5 attitude and HSI
-- Radios: audio panel, two COM/NAV, DME, transponder and ADF
-- Engine monitors for one and two engines, and a page with the GTN and engine monitor together
+- Weather: a low ceiling with thunderstorm clouds (such as BKN008CB) no longer shows as VFR, and a ceiling of exactly 3,000 ft or 5 SM shows as MVFR.
+- An approach that is missing from the navigation data no longer turns the whole GTN to "X-Plane offline".
+- Distance, time and fuel to the destination keep showing en route with a SID, STAR or approach loaded.
+- A Direct-To ends once you pass its waypoint or start a new flight.
+- Flight Timers: time in the air and departure time are right whichever page was open.
+- Waypoint Info no longer keeps asking for data when nothing of that type is nearby.
+- VCALC: "Approaching target altitude" comes only on the way down, and with an approach loaded the default target is the runway, not the end of the missed approach.
+- Direct-To with a course works when OBS is already on.
+- Procedures show altitude limits given as flight levels (FL180).
+- G5: the altitude reads correctly below sea level, and the last messages in Spanish are now in English.
+- Cessna T210: pressing IAS before starting the climb or descent also arms altitude capture. With SimCoders REP, the 2 engines page and Fuel Planning use REP's fuel flow and engine readings, like the 1 engine page.
 
 **Not flown in X-Plane yet**
 
-- Traffic, Weather, Nearest Airspace, VCALC, Flight Timers and Fuel Planning, and the Cessna T210 support (including SimCoders REP): checked against a test server only.
+- Traffic, Weather, Nearest Airspace, VCALC, Flight Timers and Fuel Planning, and the Cessna T210 support (including SimCoders REP): checked against a test server only. The fixes above were tested the same way.
 - The macOS and Linux builds.
 
 If something doesn't work, please open an issue and attach X-Plane's Log.txt. For home simulator use only, not for real-world navigation.

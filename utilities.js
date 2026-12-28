@@ -11,10 +11,12 @@ const timerStore = (() => {
   const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   // Generic timer: `since` (device ms) while running, `elapsed` (s) banked from earlier runs, `from` (s) the count-down start.
   const generic = load('gtnGenericTimer', {mode:'up', running:false, since:0, elapsed:0, from:0, expired:false});
-  // Flight timer and departure time. `flightTime` is X-Plane's seconds since the flight was loaded, so the values survive a
-  // reload of the page; `air` holds the flight time at lift-off while airborne, `banked` the seconds of earlier legs.
-  const flight = load('gtnFlightTimer', {criteria:'In Air', departCriteria:'In Air', reset:0, air:null, banked:0, departUtc:null, last:null});
-  return {generic, flight, saveGeneric: () => save('gtnGenericTimer', generic), saveFlight: () => save('gtnFlightTimer', flight)};
+  // Flight timer and departure time. The plugin follows lift-offs and landings (`airSec`, `departUtc`), so they are right
+  // whichever page was open; this keeps the choices and what Reset set for the flight `flightId`. `departAfter`: the
+  // lift-offs so far when the departure time was reset on the ground, to take the next one.
+  const cleared = {reset:0, airReset:0, departUtc:null, departAfter:null};
+  const flight = load('gtnFlightTimer', {criteria:'In Air', departCriteria:'In Air', flightId:null, ...cleared});
+  return {generic, flight, cleared, saveGeneric: () => save('gtnGenericTimer', generic), saveFlight: () => save('gtnFlightTimer', flight)};
 })();
 
 // H:MM:SS, as the unit shows its timers (hours not padded).
@@ -29,20 +31,12 @@ function genericReading(now = Date.now()) {
   if (g.mode === 'down' && run < g.from) return {seconds: g.from - run, down: true};
   return {seconds: g.mode === 'down' ? run - g.from : run, down: false};
 }
-// Called with every /cockpit reading: follows lift-off and landing, and a newly loaded flight.
+// Called with every /cockpit reading: a newly loaded flight starts afresh, and a reset departure time takes the next lift-off.
 function flightTimersTick(a) {
-  const f = timerStore.flight, t = a?.flightTime;
-  if (!Number.isFinite(t)) return;
-  const airborne = a.onGround === 0;
-  // X-Plane restarts its flight time when a flight is loaded: the unit was powered off and on.
-  if (f.last != null && t < f.last - 1) Object.assign(f, {reset:0, air:null, banked:0, departUtc:null});
-  if (airborne && f.air == null) {
-    f.air = t;
-    if (f.departUtc == null && Number.isFinite(a.utc)) f.departUtc = a.utc;
-  } else if (!airborne && f.air != null) {
-    f.banked += Math.max(0, t - Math.max(f.air, f.reset)); f.air = null;
-  }
-  f.last = t; timerStore.saveFlight();
+  const f = timerStore.flight;
+  if (!Number.isFinite(a?.flightTime)) return;
+  if (f.flightId !== a.flightId) { Object.assign(f, timerStore.cleared, {flightId:a.flightId}); timerStore.saveFlight(); }
+  if (f.departAfter != null && a.liftoffs > f.departAfter) { Object.assign(f, {departUtc:a.liftUtc, departAfter:null}); timerStore.saveFlight(); }
   if (timerStore.generic.mode === 'down' && timerStore.generic.running && !timerStore.generic.expired && !genericReading().down) {
     timerStore.generic.expired = true; timerStore.saveGeneric(); utilityToast('Timer expired.');
   }
@@ -51,12 +45,12 @@ function flightTimerSeconds(a) {
   const f = timerStore.flight, t = a?.flightTime;
   if (!Number.isFinite(t)) return NaN;
   if (f.criteria === 'Power On') return t - f.reset;
-  return f.banked + (f.air != null ? t - Math.max(f.air, f.reset) : 0);
+  return Math.max(0, a.airSec - f.airReset);
 }
 function departureUtc(a) {
   const f = timerStore.flight;
   if (f.departCriteria === 'Power On') return Number.isFinite(a?.utc) && Number.isFinite(a?.flightTime) ? a.utc - a.flightTime : NaN;
-  return f.departUtc ?? NaN;
+  return f.departAfter != null ? NaN : f.departUtc ?? a?.departUtc ?? NaN;
 }
 const utcClock = s => Number.isFinite(s) ? String(Math.floor(((s%86400)+86400)%86400/3600)).padStart(2, '0') + ':' +
   String(Math.floor(((s%3600)+3600)%3600/60)).padStart(2, '0') + 'Z' : '__:__';
@@ -112,11 +106,12 @@ function flightTimersPage(screen, grid) {
   };
   const flightReset = utilKey('Flight Timer', 'Reset', () => {
     const t = aircraft?.flightTime; if (!Number.isFinite(t)) return;
-    Object.assign(f, {reset:t, banked:0}); if (f.air != null) f.air = t; timerStore.saveFlight(); update();
+    Object.assign(f, {reset:t, airReset:aircraft.airSec}); timerStore.saveFlight(); update();
   }, 'timerReset');
   flightReset.setAttribute('aria-label', 'Reset flight timer');
   const departReset = utilKey('Departure Time', 'Reset', () => {
-    f.departUtc = f.air != null && Number.isFinite(aircraft?.utc) ? aircraft.utc : null; timerStore.saveFlight(); update();
+    if (!aircraft) return;
+    Object.assign(f, aircraft.flying ? {departUtc:aircraft.utc, departAfter:null} : {departUtc:null, departAfter:aircraft.liftoffs}); timerStore.saveFlight(); update();
   }, 'timerReset');
   departReset.setAttribute('aria-label', 'Reset departure time');
   grid.append(
@@ -245,7 +240,10 @@ const vcalc = (() => {
   try { saved = JSON.parse(localStorage.getItem('gtnVcalc')) || {}; } catch {}
   return {...VCALC_DEFAULTS, target:null, ...saved};
 })();
-const saveVcalc = () => { try { localStorage.setItem('gtnVcalc', JSON.stringify(vcalc)); } catch {} };
+const saveVcalc = () => {
+  try { localStorage.setItem('gtnVcalc', JSON.stringify(vcalc)); } catch {}
+  vcalcSaid.alt = !(vcalcResult().drop > vcalc.vs);  // a new target close below is not an approach to it
+};
 const nmBetween = (a, b) => {
   const rad = Math.PI/180, h = Math.sin((b.lat - a.lat)*rad/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon - a.lon)*rad/2)**2;
   return 6880.13*Math.asin(Math.sqrt(Math.min(1, h)));
@@ -264,24 +262,27 @@ function vcalcWaypoints(a = aircraft, route = flightRoute) {
     const d = route?.direct;
     return d?.id === fix ? [{id:fix, lat:d.lat, lon:d.lon, nm:here ?? nmBetween(a, d), last:true}] : [];
   }
-  const out = [];
+  const out = [], procLegs = gpsPlan ? window.legs(gpsPlan.transition, gpsPlan.nav) : [];
   let nm = here ?? nmBetween(a, legs[start]);
   for (let i = start; i < legs.length; i++) {
     if (i > start) {
       if (legs[i].id === legs[i - 1].id) continue;  // The destination ends the en route list and starts the approach.
       nm += nmBetween(out.at(-1), legs[i]);
     }
-    out.push({id:legs[i].id, lat:legs[i].lat, lon:legs[i].lon, nm});
+    out.push({id:legs[i].id, lat:legs[i].lat, lon:legs[i].lon, nm, map:legs[i].segment === 2 && procLegs[legs[i].index]?.role === 'M'});
   }
   if (out.length) out.at(-1).last = true;
   return out;
 }
+// The chosen target, else the runway of the loaded approach (its missed approach point, not the end of the missed approach),
+// else the last waypoint.
+const vcalcTarget = (points, id) => points.find(p => p.id === id) || points.find(p => p.map) || points.at(-1);
 // The profile for the current settings: what is left to descend and when to start.
 function vcalcResult(s = vcalc, a = aircraft, route = flightRoute) {
   if (!a) return {status:'X-Plane offline'};
   const points = vcalcWaypoints(a, route);
   if (!points.length) return {status:'No active flight plan'};
-  const target = points.find(p => p.id === s.target) || points.at(-1);
+  const target = vcalcTarget(points, s.target);
   const elevation = route?.elevations?.[target.id];
   const aboveWpt = s.type === 'Above WPT' && Number.isFinite(elevation);
   const targetMsl = s.alt + (aboveWpt ? elevation : 0);
@@ -301,7 +302,8 @@ function vcalcResult(s = vcalc, a = aircraft, route = flightRoute) {
   return {...r, status:'Descend to target'};
 }
 // Called with every /cockpit reading: the unit's VCALC messages, when Display Messages is on.
-const vcalcSaid = {tod:false, alt:false};
+// The altitude message is armed (alt false) once the aircraft is well above the target, so it comes on the way down only.
+const vcalcSaid = {tod:false, alt:true};
 function vcalcTick() {
   if (!vcalc.messages) return;
   const r = vcalcResult();
@@ -310,7 +312,7 @@ function vcalcTick() {
   // Within a minute of the target altitude at the profile's vertical speed.
   const near = r.drop >= 100 && r.drop <= vcalc.vs;
   if (near && !vcalcSaid.alt) { vcalcSaid.alt = true; utilityToast('VCALC: Approaching target altitude.'); }
-  if (!near) vcalcSaid.alt = false;
+  if (r.drop > vcalc.vs) vcalcSaid.alt = false;
 }
 function vcalcPage(screen, grid) {
   el('title').textContent = 'Utilities – VCALC';
@@ -333,7 +335,7 @@ function vcalcPage(screen, grid) {
   const targetKey = utilKey('Target Waypoint', '', () => {
     const points = vcalcWaypoints();
     if (!points.length) { utilityToast('VCALC needs an active flight plan or Direct-To.'); return; }
-    const current = (points.find(p => p.id === vcalc.target) || points.at(-1)).id;
+    const current = vcalcTarget(points, vcalc.target).id;
     pick('Target Waypoint', points.map(p => [p.id, p.id + '  ' + p.nm.toFixed(1) + ' NM']), current, v => set('target', v));
   }, 'vcalcIn');
   const messages = mk('button', 'windSensor vcalcMessages', 'Display Messages'); messages.type = 'button';
@@ -350,7 +352,7 @@ function vcalcPage(screen, grid) {
   function update() {
     if (!altKey.isConnected) return false;
     const r = vcalcResult(), points = vcalcWaypoints();
-    const target = points.find(p => p.id === vcalc.target) || points.at(-1);
+    const target = vcalcTarget(points, vcalc.target);
     const airport = target && Number.isFinite(flightRoute?.elevations?.[target.id]);
     altKey.lastChild.textContent = vcalc.alt.toLocaleString('en-US') + ' FT';
     // Above WPT needs a field elevation, so it is offered for airports only, as on the unit.

@@ -40,7 +40,8 @@ function tape(c,x,value,step,scale,speeds){
     label(c,Math.floor(shown/10)||'',x+34,133,20,white,'right');drum(c,x+34,110,16,45,shown,1,10,1,20);
   }else{
     box(c,x+37,112,23,41,'#050607');
-    label(c,Math.floor(shown/100),x+37,133,19,white,'right');drum(c,x+37,112,23,41,shown,20,100,2,14);
+    const feet=Math.abs(shown),hundreds=Math.floor(feet/100);  // below sea level: a minus sign, then the same digits
+    label(c,shown<0?'-'+(hundreds||''):hundreds,x+37,133,19,white,'right');drum(c,x+37,112,23,41,feet,20,100,2,14);
   }
   c.strokeStyle='#8a9096';c.lineWidth=1;c.strokeRect(x+.5,118.5,59,28);
   c.restore();
@@ -380,7 +381,7 @@ for (const frame of document.querySelectorAll('.frame')) {
     // Draw the new value at once; the aircraft follows through pump().
     edits[fieldKeys[field]]=field==='Baro'?value/100:value;
     const supplemental=(adi && field==='Heading')||(!adi && field==='Altitude');
-    display.textContent=courseEdit?'Ajustar '+(field==='Course'?'CRS':'OBS')+' '+formatted:supplemental?field+' '+formatted:'';
+    display.textContent=courseEdit?'Set '+(field==='Course'?'CRS':'OBS')+' '+formatted:supplemental?field+' '+formatted:'';
     display.dataset.field=field;
     display.classList.toggle('supplemental',supplemental);
     display.setAttribute('aria-label',field+' '+formatted);
@@ -410,7 +411,7 @@ for (const frame of document.querySelectorAll('.frame')) {
         last[fieldKeys[editing]]=editing==='Baro'?sending/100:sending;
       }
       if(closeWhenSent && mode==='edit' && field===editing)close();
-    } catch(e) {clearTimeout(idle);clearEdit();mode='message';display.textContent=e.message==='stale'?'No data from X-Plane':'Revisa el ajuste en X-Plane';}
+    } catch(e) {clearTimeout(idle);clearEdit();mode='message';display.textContent=e.message==='stale'?'No data from X-Plane':'Check the setting in X-Plane';}
     finally {busy=false;closeWhenSent=false;}
   }
   function finishEdit(){
@@ -445,7 +446,7 @@ for (const frame of document.querySelectorAll('.frame')) {
     if (mode==='menu') {
       if (menu[index]==='Back') close();
       else if(['HSI','PFD'].includes(menu[index])){
-        adi=menu[index]==='PFD';canvas.setAttribute('aria-label',adi?'Actitud':'HSI');close();
+        adi=menu[index]==='PFD';canvas.setAttribute('aria-label',adi?'Attitude':'HSI');close();
       }
       else if (beginEdit(menu[index])) showValue();
     } else if (mode==='normal') {mode='menu';menu=menuItems();index=1;showMenu();}

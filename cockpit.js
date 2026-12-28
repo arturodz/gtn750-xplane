@@ -133,21 +133,33 @@ function displayCockpit() {
   document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? '' : 'Read only · pair from the PC';
 }
 
+let planRetry=0,planMissing='';
 async function refreshCockpit() {
+  let prev;
   try {
     const r = await fetch('/cockpit');
     if (!r.ok) throw Error();
-    const prev=aircraft;
+    prev=aircraft;
     aircraft = await r.json();
+  } catch { aircraft = null; }
+  // Only a failed /cockpit means X-Plane is offline: trouble with the plan must not take the panel down with it.
+  if (aircraft) try {
     flightTimersTick(aircraft);
     const routeChanged=await updateRoute().catch(()=>false);
     vcalcTick();
-    if (routeChanged || (aircraft.airport !== prev?.airport || aircraft.procedure !== prev?.procedure || aircraft.transition !== prev?.transition || aircraft.gpsFix !== prev?.gpsFix || aircraft.seq !== prev?.seq || aircraft.legIndex !== prev?.legIndex)) {
-      await readPlan();
+    if (routeChanged || (aircraft.airport !== prev?.airport || aircraft.procedure !== prev?.procedure || aircraft.transition !== prev?.transition || aircraft.gpsFix !== prev?.gpsFix || aircraft.seq !== prev?.seq || aircraft.legIndex !== prev?.legIndex) || planRetry && performance.now()>planRetry) {
+      planRetry=0;
+      try { await readPlan(); planMissing=''; }
+      catch {
+        // For example an approach that is not in the panel's navigation data: go on without its details, and try again later.
+        gpsPlan=null;if(coupled)plan=null;planRetry=performance.now()+10000;
+        const name=aircraft?.airport+' '+approachName(aircraft?.procedure||'?');
+        if(planMissing!==name){planMissing=name;utilityToast('No details for approach '+name+' in the navigation data.');}
+      }
       if (page === 'Active Flight Plan' || page === 'Procedures') render();
       drawMap();
     }
-  } catch { aircraft = null; }
+  } catch (e) { console.error(e); }
   displayCockpit();
   if (page === 'DALT / TAS / Winds' && useWindSensors && !document.activeElement.matches('input')) render();
 }

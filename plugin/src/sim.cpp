@@ -521,6 +521,63 @@ Feed& radio_feed() {
     return feed;
 }
 
+// Time in the air and lift-offs of this flight, kept here so they are right whichever page the tablet has open.
+class AirTimer {
+public:
+    void sample() {  // main thread, every frame
+        double t, utc;
+        bool airborne;
+        try {
+            t = xp::number(*lookup(refs(), "flightTime"));
+            utc = xp::number(*lookup(refs(), "utc"));
+            airborne = xp::number(*lookup(refs(), "onGround")) == 0;
+        } catch (const std::exception&) {
+            return;  // main menu
+        }
+        std::lock_guard<std::mutex> lock(mutex_);
+        bool first = last_ < 0;
+        // X-Plane restarts its flight time when a flight is loaded.
+        if (first || t < last_ - 1) {
+            id_ = std::max(id_ + 1, (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+            banked_ = 0, since_ = -1, flying_ = false, liftoffs_ = 0, depart_ = lift_ = nullptr;
+        }
+        last_ = t;
+        if (!airborne) {
+            if (flying_) banked_ += t - since_;
+            flying_ = false, since_ = -1;
+            return;
+        }
+        if (since_ < 0) since_ = t, since_utc_ = utc;
+        // Three seconds off the ground make a lift-off: not a bounce, nor the aircraft settling as a flight loads.
+        // A plugin started in flight counts from there.
+        if (!flying_ && ((first && t > 10) || t - since_ >= 3)) {
+            flying_ = true, ++liftoffs_;
+            lift_ = since_utc_;
+            if (depart_.is_null()) depart_ = lift_;
+        }
+    }
+    void add_to(json& state) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state["flightId"] = id_;
+        state["airSec"] = banked_ + (flying_ ? last_ - since_ : 0);
+        state["flying"] = flying_;
+        state["liftoffs"] = liftoffs_;
+        state["departUtc"] = depart_;  // the first lift-off, and the latest
+        state["liftUtc"] = lift_;
+    }
+
+private:
+    std::mutex mutex_;
+    double last_ = -1, banked_ = 0, since_ = -1, since_utc_ = 0;
+    bool flying_ = false;
+    long long id_ = 0, liftoffs_ = 0;
+    json depart_, lift_;
+};
+AirTimer& air_timer() {
+    static AirTimer timer;
+    return timer;
+}
+
 double num(const json& j, const std::string& key) {
     return j.contains(key) && j[key].is_number() ? j[key].get<double>() : 0;
 }
@@ -533,6 +590,7 @@ std::string ref(const std::string& key) {
 }
 
 void sample(double now) {
+    air_timer().sample();
     cockpit_feed().sample(now);
     g5_feed().sample(now);
     radio_feed().sample(now);
@@ -541,6 +599,7 @@ void sample(double now) {
 json state() {
     json result = cockpit_feed().read();
     double vertical = num(result, "verticalMode"), lateral = num(result, "lateralMode");
+    air_timer().add_to(result);
     result["IAS"] = vertical == 5 ? 2 : 0;
     result["LVL"] = (lateral == 0 && (vertical == 3 || vertical == 4)) ? 2 : 0;
     for (const char* key : {"nav1_active_khz", "nav1_standby_khz"})
@@ -654,8 +713,9 @@ void arm_altitude_capture() {
             bool vs = xp::number(AP + "vvi_status") > 0, ias = xp::number(AP + "speed_status") > 0;
             if ((!vs && !ias) || xp::number(AP + "altitude_hold_status") != 0 || xp::number(AP + "altitude_hold_armed") != 0) return;
             double ahead = xp::number(AP + "altitude_dial_ft") - xp::number("sim/cockpit2/gauges/indicators/altitude_ft_pilot");
-            double rate = vs ? xp::number(AP + "vvi_dial_fpm") : xp::number("sim/cockpit2/gauges/indicators/vvi_fpm_pilot");
-            if (std::fabs(ahead) > 50 && ahead * rate > 0) xp::command("sim/autopilot/altitude_arm");
+            // VS climbs or descends as dialled. IAS follows the power, often set after the key is pressed: arm either way.
+            bool toward = ias || ahead * xp::number(AP + "vvi_dial_fpm") > 0;
+            if (std::fabs(ahead) > 50 && toward) xp::command("sim/autopilot/altitude_arm");
         } catch (const Unavailable&) {
         }
     });
@@ -848,7 +908,8 @@ Profile engine_profile(const fs::path& path) {
 
 // SimCoders REP replaces the engine model; its own gauges are what the cockpit shows. Detected by its
 // datarefs, so it works for any REP aircraft folder. Readings are already °F / psi / rpm.
-void rep_engine(json& result, const json& gallons) {
+// Returns false when it is not a REP aircraft.
+bool rep_engine(json& result, const json& gallons) {
     const std::string rep = "simcoders/rep/";
     const Pairs names = {{"egt", rep + "engine_0/egt/egt_f"},
                          {"cht", rep + "engine_0/CHTs_f"},
@@ -867,7 +928,7 @@ void rep_engine(json& result, const json& gallons) {
         }
         return out;
     });
-    if (v.empty()) return;  // not a REP aircraft
+    if (v.empty()) return false;
     auto num = [](const json& j) { return j.is_number() && std::isfinite(j.get<double>()) ? j : json(); };
     for (auto key : {"egt", "cht"}) {
         if (!v.contains(key) || !v[key].is_array()) continue;
@@ -899,6 +960,7 @@ void rep_engine(json& result, const json& gallons) {
     limits["map"] = {{"yellowHigh", 30}, {"redHigh", 36.5}};
     limits["rpm"] = {{"yellowHigh", 2500}, {"redHigh", 2700}};
     limits["flow"] = {{"redHigh", 31}};
+    return true;
 }
 
 json engine_monitor(const fs::path& install) {
@@ -1208,6 +1270,27 @@ json engines_state(const fs::path& install) {
     fuel["tanks"] = tanks;
 
     json limits = profile.limits;
+    // A REP single shows REP's own readings here too, as the 1 engine page does.
+    if (count == 1) {
+        json& engine = engines[0];
+        json rep = {{"map", engine["map"]}, {"rpm", engine["rpm"]}, {"limits", limits}};
+        if (rep_engine(rep, gallons)) {
+            for (auto key : {"rpm", "oilT", "oilP", "flow"})
+                if (rep.contains(key)) engine[key] = rep[key];
+            for (auto key : {"egt", "cht"}) {
+                if (!rep.contains(key)) continue;
+                json best;
+                for (auto& t : rep[key])
+                    if (t.is_number() && (best.is_null() || t.get<double>() > best.get<double>())) best = t;
+                engine[key] = best;
+                engine[std::string(key) + "Cyl"] = rep[key];
+                cylinders = rep[key].size();
+            }
+            if (rep.contains("tit")) engine["tit"] = rep["tit"][0];
+            if (rep.contains("flow")) fuel["flow"] = rep["flow"], fuel["minutes"] = rep["minutes"];
+            limits = rep["limits"];
+        }
+    }
     if (!turbo) limits.erase("tit");
     json result;
     result["count"] = count;

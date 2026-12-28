@@ -99,7 +99,7 @@ function openPlan(active) {
 function legs(transition,nav=data) {
   const entry = nav.transitions[transition], common = nav.common;
   if (!entry || transition === 'Vectors') return common;
-  const overlap = entry.at(-1).fix === common[0].fix && common[0].type === 'IF';
+  const overlap = common.length && entry.at(-1).fix === common[0].fix && common[0].type === 'IF';
   return entry.concat(common.slice(overlap ? 1 : 0));
 }
 // Page-specific softkeys: Cancel replaces Back; the key at the right end (Activate, Enter) is cleared by render().

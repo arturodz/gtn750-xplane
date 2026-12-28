@@ -199,6 +199,8 @@ void XPLMCommandOnce(XPLMCommandRef c) {
     } else if (n == "sim/instruments/timer_start_stop") {
         Ref* running = get("sim/time/timer_is_running_sec");
         running->value = running->value == 1 ? 0 : 1;
+    } else if (n == "sim/autopilot/altitude_arm") {
+        get("sim/cockpit2/autopilot/altitude_hold_status")->value = 1;  // armed
     } else if (n == "sim/transponder/transponder_ident") {
         get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
     }

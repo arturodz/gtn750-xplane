@@ -537,36 +537,68 @@ json remaining_distance(const json& live, const std::vector<RoutePoint>& points,
 }
 }  // namespace
 
+// Distance along the flight plan to the destination: the missed approach point of the loaded approach, else the airport.
+// info: fms::sync()'s transition lines (0 transition, 1 active approach leg, 3 airport, 4 approach, 5 active en route
+// row, 6... en route rows).
 json destination_distance(Nav& nav, const json& live, const std::vector<std::string>& info) {
-    if (live.value("gpsFix", "").empty() || live.value("airport", "").empty()) return nullptr;
-    if (!live.value("procedure", "").empty()) {
-        json p = nav.procedure(live["airport"].get<std::string>(), live["procedure"].get<std::string>());
-        json pre = p["transitions"].contains(live.value("transition", "")) ? p["transitions"][live.value("transition", "")] : json::array();
+    const std::string fix = live.value("gpsFix", ""), airport = live.value("airport", ""), approach = live.value("procedure", "");
+    if (fix.empty() || airport.empty()) return nullptr;
+    std::vector<RoutePoint> points;  // the approach, up to its missed approach point
+    if (!approach.empty()) {
+        json p = nav.procedure(airport, approach);
+        json all = p["transitions"].contains(live.value("transition", "")) ? p["transitions"][live.value("transition", "")] : json::array();
         json common = p["common"];
-        if (!pre.empty() && !common.empty() && pre.back()["fix"] == common[0]["fix"] && common[0]["type"] == "IF") common.erase(0);
-        std::vector<RoutePoint> points;
-        json all = pre;
+        if (!all.empty() && !common.empty() && all.back()["fix"] == common[0]["fix"] && common[0]["type"] == "IF") common.erase(0);
         for (auto& l : common) all.push_back(l);
+        bool map = false;
         for (auto& leg : all) {
-            std::string fix = leg["fix"].get<std::string>();
-            RoutePoint rp{fix, std::nullopt, leg["type"].get<std::string>()};
-            if (p["coords"].contains(fix)) rp.coord = std::make_pair(p["coords"][fix][0].get<double>(), p["coords"][fix][1].get<double>());
+            std::string id = leg["fix"].get<std::string>();
+            RoutePoint rp{id, std::nullopt, leg["type"].get<std::string>()};
+            if (p["coords"].contains(id)) rp.coord = std::make_pair(p["coords"][id][0].get<double>(), p["coords"][id][1].get<double>());
             points.push_back(rp);
-            if (leg["role"] == "M") return remaining_distance(live, points, live.value("legIndex", -1LL), fix);
+            if ((map = leg["role"] == "M")) break;
         }
-    } else if (info.size() > 6) {
-        std::vector<RoutePoint> points;
-        for (size_t i = 6; i < info.size(); ++i) {
-            auto& line = info[i];
-            size_t b = line.rfind(' ');
-            size_t a = b == std::string::npos || b == 0 ? std::string::npos : line.rfind(' ', b - 1);
-            if (a == std::string::npos) throw BadRequest("Invalid route row");
-            points.push_back({line.substr(0, a), std::make_pair(to_float(line.substr(a + 1, b - a - 1)), to_float(line.substr(b + 1))), "TF"});
-        }
-        if (points.back().ident == live["airport"].get<std::string>())
-            return remaining_distance(live, points, to_int(info[5]), live["airport"].get<std::string>());
+        if (!map) return nullptr;
+        long long leg = live.value("legIndex", -1LL);
+        if (0 <= leg && leg < (long long)points.size() && points[size_t(leg)].ident == fix) return remaining_distance(live, points, leg, points.back().ident);
     }
-    return nullptr;
+    // En route: the rest of the en route legs (with any departure and arrival), then the approach, in straight lines.
+    if (info.size() <= 6 || !live.contains("distance") || !live["distance"].is_number()) return nullptr;
+    double distance = live["distance"].get<double>();
+    long long active = to_int(info[5]);
+    if (!std::isfinite(distance) || distance < 0 || active < 0 || active >= (long long)info.size() - 6) return nullptr;
+    std::optional<std::pair<double, double>> at;
+    std::string last;
+    auto fly = [&](const std::pair<double, double>& to) {
+        if (at) distance += nm_distance(at->first, at->second, to.first, to.second);
+        at = to;
+    };
+    for (size_t i = size_t(active) + 6; i < info.size(); ++i) {
+        auto& line = info[i];
+        size_t b = line.rfind(' ');
+        size_t a = b == std::string::npos || b == 0 ? std::string::npos : line.rfind(' ', b - 1);
+        if (a == std::string::npos) throw BadRequest("Invalid route row");
+        std::string id = line.substr(0, a);
+        auto coord = std::make_pair(to_float(line.substr(a + 1, b - a - 1)), to_float(line.substr(b + 1)));
+        if (i == size_t(active) + 6) {
+            if (id != fix) return nullptr;
+        } else if ((coord.first == 0 && coord.second == 0) || (!approach.empty() && i + 1 == info.size() && id == airport)) {
+            continue;  // a heading or altitude leg has no position; the approach takes the place of the airport
+        }
+        fly(coord);
+        last = id;
+    }
+    if (approach.empty()) {
+        if (last == airport) return distance;
+        auto field = nav.airport(airport);
+        if (!field || !field->datum_lat || !field->datum_lon) return nullptr;
+        fly({*field->datum_lat, *field->datum_lon});
+        return distance;
+    }
+    if (!points.back().coord) return nullptr;
+    for (auto& p : points)
+        if (p.coord) fly(*p.coord);
+    return distance;
 }
 
 }  // namespace gtn

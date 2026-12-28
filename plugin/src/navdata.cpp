@@ -119,12 +119,15 @@ json parse_leg(const std::vector<std::string>& f) {
     auto at = [&](size_t i) -> std::string { return i < f.size() ? f[i] : std::string(); };
     std::string desc = strip(at(22)), low = strip(at(23)), high = strip(at(24));
     std::string constraint;
-    if (is_digits(low) && in_list(desc, {"", "+", "-", "B"})) {
-        if (desc == "B" && is_digits(high))
-            constraint = std::to_string(to_int(high)) + "\xE2\x80\x93" + std::to_string(to_int(low));
+    // Altitudes are feet ("03000") or flight levels ("FL180").
+    auto level = [](const std::string& s) { return s.size() == 5 && starts_with(s, "FL") && is_digits(s.substr(2)); };
+    auto altitude = [&](const std::string& s) { return level(s) ? s : std::to_string(to_int(s)); };
+    if ((is_digits(low) || level(low)) && in_list(desc, {"", "+", "-", "B"})) {
+        if (desc == "B" && (is_digits(high) || level(high)))
+            constraint = altitude(high) + "\xE2\x80\x93" + altitude(low);
         else
-            constraint = desc + std::to_string(to_int(low));
-        constraint += " ft";
+            constraint = desc + altitude(low);
+        if (!level(low)) constraint += " ft";
     }
     std::string type = strip(at(11));
     std::string f8 = at(8);
@@ -151,7 +154,8 @@ json parse_leg(const std::vector<std::string>& f) {
     } else if (is_digits(length) && in_list(type, {"CF", "FC", "FD", "PI", "CD", "VD", "CR", "VR"})) {
         leg["dist"] = double(to_int(length)) / 10;
     }
-    if (is_digits(low) && in_list(type, {"CA", "VA", "FA", "HA", "CI", "VI", "VM"})) leg["altitude"] = to_int(low);
+    if ((is_digits(low) || level(low)) && in_list(type, {"CA", "VA", "FA", "HA", "CI", "VI", "VM"}))
+        leg["altitude"] = level(low) ? to_int(low.substr(2)) * 100 : to_int(low);
     if (type == "RF" && is_digits(strip(at(17)))) {
         leg["radius"] = double(to_int(at(17))) / 1000;
         if (f.size() > 31) leg["center"] = json{{"id", strip(at(30))}, {"region", strip(at(31))}};

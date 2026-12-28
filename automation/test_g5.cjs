@@ -124,7 +124,7 @@ const {chromium} = require('playwright-core');
     await lowerKnob.press('ArrowDown');
     await page.waitForFunction(()=>last.obs===45 && last.deviation===0);
     assert.equal(sent.action,'course');assert.equal(sent.value,45);
-    assert.equal(await hsi.locator('aside').innerText(),'Ajustar CRS 045°');
+    assert.equal(await hsi.locator('aside').innerText(),'Set CRS 045°');
     await hsi.getByRole('button',{name:'Quick entry CRS'}).tap();
     assert.equal(await page.locator('#quickValue').innerText(),'045°');
     await page.locator('#quickSet').tap();

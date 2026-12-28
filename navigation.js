@@ -481,7 +481,8 @@ function directToPage(screen,enabled){
     const after=course==null?undefined:async()=>{
       for(let n=0;n<6;n++){await refreshCockpit();if(aircraft?.gpsFix===wanted)break;await new Promise(r=>setTimeout(r,250));}
       if(!aircraft)throw Error('Aircraft state unavailable');
-      await sendControl('gps-obs',aircraft.seq);await sendControl('gps_obs',course);
+      if(aircraft.seq!==1)await sendControl('gps-obs',aircraft.seq);  // toggles OBS: leave it alone when already on
+      await sendControl('gps_obs',course);
     };
     pageKey('Activate',()=>d.leg?editRoute({op:'to-leg',segment:d.leg.segment,index:d.leg.index},d.revision,after):editRoute({op:'direct',point:d.point},flightRoute.revision,after),enabled&&!!p,'D➜');
   }else if(d.tab==='FPL'){
