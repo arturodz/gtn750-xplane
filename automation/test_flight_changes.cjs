@@ -45,8 +45,11 @@ const {chromium} = require('playwright-core');
     // No NDB nearby: one request, not a stream of them.
     {
       let requests = 0;
-      const page = await open({}, null, page => page.route('**/points?*', route => { requests++; return route.fulfill({json:[]}); }));
-      requests = 0;
+      // Only the NDB requests: the page's own lookups for the radio strip can still arrive after it has opened.
+      const page = await open({}, null, page => page.route('**/points?*', route => {
+        if (new URL(route.request().url()).searchParams.get('kind') === '2') requests++;
+        return route.fulfill({json:[]});
+      }));
       await page.evaluate(() => openWptInfo(2));
       await page.waitForTimeout(2000);
       assert.equal(requests, 1);
