@@ -259,7 +259,7 @@ json sample(Nav& nav) {
 }  // namespace
 
 std::string flight_category(const std::string& metar) {
-    static const std::regex ceiling_re(R"(\b(?:BKN|OVC|VV)(\d{3})\b)");
+    static const std::regex ceiling_re(R"(\b(?:BKN|OVC|VV)(\d{3})(?:CB|TCU)?\b)");
     static const std::regex sm_re(R"(\b(M)?(?:(\d+) )?(\d+)(?:/(\d+))?SM\b)");
     static const std::regex m_re(R"(\b(\d{4})\b(?!/|Z))");
     std::smatch m;
@@ -284,7 +284,8 @@ std::string flight_category(const std::string& metar) {
     auto worst = [&](double cig, double vis) { return (ceiling >= 0 && ceiling < cig) || (vis_sm >= 0 && vis_sm < vis); };
     if (worst(500, 1)) return "LIFR";
     if (worst(1000, 3)) return "IFR";
-    if (worst(3000, 5)) return "MVFR";
+    // MVFR includes its upper limits: a ceiling of 3,000 ft or 5 SM exactly.
+    if ((ceiling >= 0 && ceiling <= 3000) || (vis_sm >= 0 && vis_sm <= 5)) return "MVFR";
     return "VFR";
 }
 

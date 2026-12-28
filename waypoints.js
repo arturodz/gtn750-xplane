@@ -5,7 +5,7 @@ const wptKinds={1:'Airport',11:'Intersection',3:'VOR',2:'NDB'};
 const wptTiles={
   Nearest:[['Airport',0,1,93,24],['Intersection',1,11,243,24],['VOR',2,3,393,24],['VRP',3,0,18,169],['NDB',4,2,168,169],['User\nWaypoint',5,0,318,169],['Airspace',6,'A',468,169],['ARTCC',7,0,93,314],['FSS',8,0,243,314],['WX FREQ',9,0,393,314]],
   'Waypoint Info':[['Airport',0,1,93,44],['Intersection',1,11,243,44],['VOR',2,3,393,44],['VRP',3,0,168,179],['NDB',4,2,318,179],['User\nWaypoint',5,0,93,314],['Create\nWaypoint',10,0,243,314],['Import\nWaypoints',11,0,393,314]]};
-const wptState={point:{},kind:1,tab:'Info',rwy:0};   // point: the waypoint last viewed for each type
+const wptState={point:{},retry:{},kind:1,tab:'Info',rwy:0};   // point: the waypoint last viewed for each type
 const wptKind=()=>Object.keys(wptKinds).find(k=>wptKinds[k]===page.split(' – ').pop())|0;
 const titleCase=s=>(s||'').toLowerCase().replace(/(^|[\s\-/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const prettyName=s=>s&&s===s.toUpperCase()?titleCase(s):s||'';
@@ -39,9 +39,12 @@ function wptGet(key,load){
 async function wptEnsure(kind){
   const pos=positionFix;
   if(wptState.point[kind]||wptState.loading===kind||!pos)return;
+  // Nothing of this type nearby (or no answer): render() asks again, so wait before the next request.
+  if(performance.now()<(wptState.retry[kind]||0))return;
   wptState.loading=kind;
   try{wptState.point[kind]=(await navGet('/points',{q:'',nearest:'1',kind,lat:pos.lat,lon:pos.lon}))[0]||null;}catch{}
   wptState.loading=0;
+  if(!wptState.point[kind])wptState.retry[kind]=performance.now()+10000;
   if(page.startsWith('Waypoint Info –')&&wptKind()===kind)render();
 }
 function openWptInfo(kind,row){

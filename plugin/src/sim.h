@@ -136,6 +136,7 @@ struct Snapshot {
 };
 Snapshot snapshot();                                      // any thread
 void sync();                                              // main thread
+void new_flight();                                        // main thread: a flight was loaded, forget the Direct-To
 void request(std::vector<std::string> args, const std::string& expected = "", const std::string& next_plan = "");  // any thread
 void set_output_folder(const fs::path& folder);
 }  // namespace fms

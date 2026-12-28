@@ -243,4 +243,5 @@ PLUGIN_API void XPluginReceiveMessage(XPLMPluginID, int message, void*) {
         // Aircraft plugins publish their own datarefs; look them up again.
         xp::forget();  // messages arrive on the main thread
     }
+    if (message == XPLM_MSG_AIRPORT_LOADED) fms::new_flight();  // sent when a flight starts, not when plugins reload
 }

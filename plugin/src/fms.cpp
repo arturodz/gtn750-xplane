@@ -108,6 +108,25 @@ std::optional<int> find_point(int segment, const std::string& id, double a, doub
     return best;
 }
 
+// A Direct-To ends when the GPS moves on to another waypoint, or when its waypoint leaves the flight plan. The GPS may
+// name the previous waypoint for a moment after a Direct-To, so it has to disagree three times in a row (sync() runs
+// once a second).
+int direct_mismatches = 0;
+void drop_flown_direct() {
+    auto marker = split(current_direct(), '\t');
+    if (marker.size() != 3) {
+        direct_mismatches = 0;
+        return;
+    }
+    std::string live = active_fix();
+    bool planned = find_point(PRIMARY, marker[0], to_float(marker[1]), to_float(marker[2])) ||
+                   find_point(APPROACH, marker[0], to_float(marker[1]), to_float(marker[2]));
+    direct_mismatches = planned && (live.empty() || live == marker[0]) ? 0 : direct_mismatches + 1;
+    if (direct_mismatches < 3) return;
+    direct_mismatches = 0;
+    set_direct(std::string());
+}
+
 std::string after_numenr(const std::string& plan) {
     size_t pos = plan.find("\nNUMENR ");
     if (pos == std::string::npos) return std::string();
@@ -318,6 +337,8 @@ Snapshot snapshot() {
     return state;
 }
 
+void new_flight() { set_direct(std::string()); }
+
 void sync() {
     std::string plan;
     try {
@@ -332,15 +353,14 @@ void sync() {
     std::vector<std::string> parts = {procedure ? field(plan, "APPTRANS").value_or("Vectors") : "", std::to_string(destination(APPROACH)),
                                       std::to_string(count(PRIMARY)), field(plan, "ADES").value_or(""), procedure.value_or("")};
     std::string value = join(parts, "\n");
-    if (!procedure && !field(plan, "SID") && !field(plan, "STAR")) {
-        value += "\n" + std::to_string(destination(PRIMARY));
-        for (int i = 0; i < count(PRIMARY); ++i) {
-            char id[256] = {0};
-            float lat = 0, lon = 0;
-            XPLMGetFMSFlightPlanEntryInfo(PRIMARY, i, nullptr, id, nullptr, nullptr, &lat, &lon);
-            value += fmt("\n%s %.7f %.7f", id, double(lat), double(lon));
-        }
+    value += "\n" + std::to_string(destination(PRIMARY));
+    for (int i = 0; i < count(PRIMARY); ++i) {
+        char id[256] = {0};
+        float lat = 0, lon = 0;
+        XPLMGetFMSFlightPlanEntryInfo(PRIMARY, i, nullptr, id, nullptr, nullptr, &lat, &lon);
+        value += fmt("\n%s %.7f %.7f", id, double(lat), double(lon));
     }
+    drop_flown_direct();
     std::lock_guard<std::mutex> lock(state_mutex);
     state.valid = true;
     state.route = route;

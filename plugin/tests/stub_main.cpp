@@ -6,12 +6,18 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <sstream>
 #include <string>
 #include <vector>
 #include <thread>
 
 #include "XPLMDefs.h"
 #include "XPLMDataAccess.h"
+#include "XPLMNavigation.h"
+#include "weather.h"
 #include "xplm_stub.h"
 
 extern "C" {
@@ -19,6 +25,7 @@ PLUGIN_API int XPluginStart(char*, char*, char*);
 PLUGIN_API int XPluginEnable();
 PLUGIN_API void XPluginDisable();
 PLUGIN_API void XPluginStop();
+PLUGIN_API void XPluginReceiveMessage(XPLMPluginID, int, void*);
 }
 
 static std::atomic<bool> running{true};
@@ -128,7 +135,49 @@ static void traffic() {
     stub_set_bytes("sim/cockpit2/tcas/targets/icao_type", types);
 }
 
-int main() {
+// A test changes the simulator while the server runs by replacing the file GTN_STUB_SCRIPT names. One command per line:
+//   number <dataref> <value>    text <dataref> [value]    array <dataref> <values...>
+//   plan <flight plan file>     leg <index>  (the active en route leg)     message <XPLM message>
+static void run_script() {
+    static const char* file = std::getenv("GTN_STUB_SCRIPT");
+    static std::string last;
+    if (!file) return;
+    std::ifstream in(file, std::ios::binary);
+    std::string script((std::istreambuf_iterator<char>(in)), {});
+    if (script == last) return;
+    last = script;
+    std::istringstream lines(script);
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream words(line);
+        std::string command, name;
+        words >> command >> name;
+        if (command == "number") {
+            double v = 0;
+            words >> v;
+            stub_set_number(name.c_str(), v, xplmType_Float);
+        } else if (command == "text") {
+            std::string v;
+            words >> v;
+            stub_set_text(name.c_str(), v.c_str());
+        } else if (command == "array") {
+            stub_set_array(name.c_str(), std::vector<double>(std::istream_iterator<double>(words), {}), xplmType_FloatArray);
+        } else if (command == "plan") {
+            std::ifstream f(name, std::ios::binary);
+            std::string plan((std::istreambuf_iterator<char>(f)), {});
+            XPLMLoadFMSFlightPlan(0, plan.c_str(), (unsigned int)plan.size());
+        } else if (command == "leg") {
+            XPLMSetDestinationFMSFlightPlanEntry(XPLMNavFlightPlan(0), std::atoi(name.c_str()));
+        } else if (command == "message") {
+            XPluginReceiveMessage(0, std::atoi(name.c_str()), nullptr);
+        }
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string(argv[1]) == "--flight-category") {
+        std::cout << gtn::weather::flight_category(argv[2]) << std::endl;
+        return 0;
+    }
     std::signal(SIGINT, [](int) { running = false; });
     std::signal(SIGTERM, [](int) { running = false; });
     // Near David (MPDA), Panama.
@@ -172,6 +221,7 @@ int main() {
     XPluginStart(name, sig, desc);
     XPluginEnable();
     while (running) {
+        run_script();
         stub_run_flight_loop();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
