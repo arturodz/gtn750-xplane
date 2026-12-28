@@ -28,11 +28,14 @@ const navStandby=khz=>operate(async()=>{await sendControl('nav1_standby_khz',khz
 const freqName=label=>prettyName(label.replace(/\bGND\b/,'Ground').replace(/\bTWR\b/,'Tower').replace(/\bAPP\b/,'Approach').replace(/\bDEP\b/,'Departure').replace(/\bDEL\b/,'Delivery').replace(/\bCLNC\b/,'Clearance'));
 const freqText=khz=>(khz/1000).toFixed(khz%10?3:2);
 
-// One page-load cache for what the airport pages need; a result of undefined means still loading, null failed.
+// One page-load cache for what the airport pages need; a result of undefined means still loading, null failed or found nothing.
 const wptCache=new Map();
 function wptGet(key,load){
   let e=wptCache.get(key);
-  if(!e){e={};wptCache.set(key,e);load().then(v=>e.v=v,()=>e.v=null).then(()=>{if(page.startsWith('Waypoint Info –'))render();});}
+  if(!e){e={};wptCache.set(key,e);
+    const show=()=>{if(page.startsWith('Waypoint Info –'))render();};
+    load().then(v=>e.v=v,()=>{e.v=null;setTimeout(()=>{wptCache.delete(key);show();},10000);}).then(show);  // a failure is tried again
+  }
   return e.v;
 }
 // The waypoint to show for a type: the last one viewed, else the nearest one to the aircraft.

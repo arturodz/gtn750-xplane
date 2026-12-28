@@ -42,6 +42,8 @@ async function check(browser, port, expect) {
     return [judge(100, band, true), judge(210, band, true), judge(240, band, true), judge(40, band, true), judge(20, band, true), judge(0, band, false), judge(5, undefined, true)];
   });
   assert.deepEqual(judged, ['', 'caution', 'warning', 'caution', 'warning', '', '']);
+  // RPM and MAP at the red line itself are takeoff power, not an alert.
+  assert.deepEqual(await page.evaluate(() => [2700, 2705, 2720].map(v => judge(v, {yellowHigh:2700, redHigh:2700}, true, 10))), ['', 'caution', 'warning']);
   // Everything fits a phone and a tablet in both orientations, with no scrolling.
   for (const size of sizes) {
     await page.setViewportSize(size);

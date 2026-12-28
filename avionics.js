@@ -239,6 +239,8 @@ const radios = [1, 2].map(n => {
 // ---- transponder
 const xpdr = $('#xpdr');
 const MODES = ['OFF', 'SBY', 'ON', 'ALT'];
+// X-Plane's other modes, for transponders that have them. TA and TA/RA report altitude too, so they light ALT.
+const MODE_NAMES = [...MODES, 'TEST', 'GND', 'TA', 'TA/RA'];
 html(xpdr, `<div class="tag">TRANSPONDER</div>
   <div class="modes"></div>
   <div class="window"><span class="small" data-x="mode"></span><span class="digits code" data-x="code"></span>
@@ -362,13 +364,14 @@ function render() {
   // Transponder
   const mode = show('xpdrMode'), code = show('xpdrCode');
   xpdr.classList.toggle('off', mode === 0);
-  modeKeys.forEach((b, i) => b.setAttribute('aria-pressed', mode === i));
-  $('[data-x="mode"]', xpdr).textContent = state.xpdrIdent ? 'IDENT' : MODES[mode] ?? '';
+  const altitude = mode === 3 || mode === 6 || mode === 7;
+  modeKeys.forEach((b, i) => b.setAttribute('aria-pressed', i === 3 ? altitude : mode === i));
+  $('[data-x="mode"]', xpdr).textContent = state.xpdrIdent ? 'IDENT' : MODE_NAMES[mode] ?? '';
   $('[data-x="mode"]', xpdr).classList.toggle('ident', !!state.xpdrIdent);
   text($('[data-x="code"]', xpdr), entry ? entry.padEnd(4, '_') : Number.isFinite(code) ? String(code).padStart(4, '0') : '----');
   const alt = state.pressureAlt;
-  $('[data-x="alt"]', xpdr).innerHTML = mode === 3 && Number.isFinite(alt)
-    ? `PRESS ALT<br>${Math.round(alt/100).toString().padStart(3, '0').replace(/^/, 'FL ')}` : mode === 1 ? 'STANDBY' : '';
+  $('[data-x="alt"]', xpdr).innerHTML = altitude && Number.isFinite(alt)
+    ? `PRESS ALT<br>FL ${alt <= -50 ? '-' : ''}${String(Math.abs(Math.round(alt/100))).padStart(3, '0')}` : mode === 1 ? 'STANDBY' : '';
   // DME
   const src = 'nav'+prefs.dmeSource, ok = !!state[src+'HasDme'];
   for (const k of [1, 2]) dmeKeys[k].setAttribute('aria-pressed', prefs.dmeSource === k);

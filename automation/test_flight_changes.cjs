@@ -45,8 +45,11 @@ const {chromium} = require('playwright-core');
     // No NDB nearby: one request, not a stream of them.
     {
       let requests = 0;
-      const page = await open({}, null, page => page.route('**/points?*', route => { requests++; return route.fulfill({json:[]}); }));
-      requests = 0;
+      // Only the NDB requests: the page's own lookups for the radio strip can still arrive after it has opened.
+      const page = await open({}, null, page => page.route('**/points?*', route => {
+        if (new URL(route.request().url()).searchParams.get('kind') === '2') requests++;
+        return route.fulfill({json:[]});
+      }));
       await page.evaluate(() => openWptInfo(2));
       await page.waitForTimeout(2000);
       assert.equal(requests, 1);
@@ -125,6 +128,47 @@ const {chromium} = require('playwright-core');
         return drawn[hundreds][0] + ' ' + drawn.slice(hundreds + 1).sort((a, b) => Math.abs(a[1] - 133) - Math.abs(b[1] - 133))[0][0];
       }, value);
       assert.deepEqual([await readout(1240), await readout(40), await readout(-40), await readout(-140)], ['12 40', '0 40', '- 40', '-1 40']);
+      await page.close();
+    }
+    // A METAR's own forecast is not the weather now.
+    {
+      const page = await open();
+      const visibility = metar => page.evaluate(m => Object.fromEntries(decodeMetar(m)).Visibility, metar);
+      assert.equal(await visibility('EGLL 281150Z 24010KT 6000 -RA BKN012 08/03 Q1018 BECMG 9999 NSW'), '6 km');
+      assert.equal(await visibility('EGLL 281150Z 24010KT 9999 FEW030 08/03 Q1018 TEMPO 2000 BKN006'), '10 km or more');
+      await done(page);
+    }
+    // An airport whose data failed to load is tried again by itself.
+    {
+      let failing = true;
+      const page = await open({}, null, page => page.route('**/procedure?*', route => failing ? route.abort() : route.continue()));
+      await page.evaluate(async () => openWptInfo(1, (await navGet('/points', {q:'MPDA', kind:1, lat:8.3, lon:-82.5}))[0]));
+      await page.getByText('Airport data unavailable').waitFor();
+      failing = false;
+      await page.locator('.wpPanel .elev').waitFor({timeout:15000});
+      await done(page);
+    }
+    // A browser that blocks site storage: the panel works, and keeps its settings until it closes.
+    {
+      const page = await open({}, null, page => page.addInitScript(() =>
+        Object.defineProperty(window, 'localStorage', {configurable:true, get() { throw new DOMException('denied', 'SecurityError'); }})));
+      await page.getByRole('button',{name:'Map',exact:true}).tap();
+      await page.locator('#orientation').tap();
+      assert.equal(await page.evaluate(() => localStorage.getItem('gtnMapOrientation')), 'north');
+      await done(page);
+    }
+    // The G5 without one value, and without one it cannot do without.
+    for (const [key, blank] of [['oat', false], ['glide', false], ['pitch', true]]) {
+      const page = await browser.newPage(), errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('**/g5-state', async route => {
+        try { const response = await route.fetch(); await route.fulfill({response, json:{...await response.json(), hasGlide:1, [key]:null}}); } catch {}
+      });
+      await page.goto('http://localhost:8750/g5');
+      await page.waitForTimeout(1500);
+      assert.equal(await page.locator('output').isVisible(), blank, key);
+      if (key === 'glide') assert.equal(await page.evaluate(() => last.hasGlide), 0);
+      assert.deepEqual(errors, []);
       await page.close();
     }
     console.log('Changes in flight: the GTN and G5 keep up on the test server.');

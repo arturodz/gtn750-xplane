@@ -250,7 +250,13 @@ async function poll(){
       const requested=performance.now();
       const r=await fetch('/g5-state',{headers:{'X-Panel-Key':panelPairing.key()||''},cache:'no-store',signal:AbortSignal.timeout(1800)});
       if(!r.ok)throw Error();const s=await r.json();
-      if(!['senseAlt','senseHdg','bug','altitude','CDI','pitch','roll','speed','vsi','slip','baro','obs','gpsCourse','deviation','hasCourse','toFrom','glide','hasGlide','tas','senseGs','oat','FD','AP','fdPitch','fdRoll','lateralMode','verticalMode','yawDamper','windHeading','windSpeed','distance'].every(k=>Number.isFinite(s?.[k])))throw Error();
+      // Without these there is no display. X-Plane may leave out any other value (null): its own part of the display goes.
+      if(!['senseAlt','senseHdg','bug','altitude','CDI','pitch','roll','speed','baro','obs','gpsCourse'].every(k=>Number.isFinite(s?.[k])))throw Error();
+      const missing=(...keys)=>keys.some(k=>!Number.isFinite(s[k]));
+      if(missing('deviation','toFrom'))s.hasCourse=0;
+      if(missing('glide'))s.hasGlide=0;
+      if(missing('fdPitch','fdRoll'))s.FD=0;
+      for(const k of ['vsi','slip','deviation','hasCourse','toFrom','glide','hasGlide','tas','senseGs','oat','FD','AP','fdPitch','fdRoll','lateralMode','verticalMode','yawDamper','windHeading','windSpeed','distance'])if(missing(k))s[k]=0;
       if(requested<lastWrite)return setTimeout(poll,0);
       last=s;updated=performance.now();sampleTurnRate(s);
       if(s.paired)connection.classList.remove('hint');

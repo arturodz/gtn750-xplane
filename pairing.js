@@ -1,3 +1,8 @@
+// A browser that blocks web storage throws on every access: keep the settings in memory then, until the page closes.
+try{localStorage.setItem('panelStorage','1');localStorage.removeItem('panelStorage');}catch{
+  const kept=new Map();
+  Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>kept.has(k)?kept.get(k):null,setItem:(k,v)=>{kept.set(k,String(v));},removeItem:k=>{kept.delete(k);}}});
+}
 // ponytail: AbortSignal.timeout is missing before iOS 16 Safari; without it every engine and G5 poll fails.
 if(!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};
 // The same for older desktop browsers: Firefox has roundRect only since 112, Object.hasOwn since 92 and at() since 90.

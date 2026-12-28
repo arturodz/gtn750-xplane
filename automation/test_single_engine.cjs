@@ -69,6 +69,13 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.evaluate(()=>el('engineChart').dataset.tit),'');
     await tap('Limits');assert(await page.getByRole('dialog',{name:'Engine 1 · Model limits'}).isVisible());
     await page.locator('#engineLimits').getByRole('button',{name:'Back'}).tap();
+    // The fuel flow bar reaches past the red line, and past a reading without one; RPM and MAP alert past theirs, not at it.
+    const flowBar=(flow,limits)=>page.evaluate(([flow,limits])=>{renderEngine({flow,limits});const g=document.querySelector('[data-field="flow"] .hgauge');
+      return [parseFloat(g.querySelector('.ptr').style.left)<100,g.querySelector('.hi').textContent,g.querySelector('.zones').style.background.includes('255, 104, 101')];},[flow,limits]);
+    assert.deepEqual(await flowBar(18,{}),[true,'20',false]);
+    assert.deepEqual(await flowBar(30,{flow:{redHigh:31}}),[true,'35',true]);
+    assert.deepEqual(await flowBar(38,{}),[true,'45',false]);
+    assert.deepEqual(await page.evaluate(()=>[[2700,'rpm'],[2705,'rpm'],[2720,'rpm'],[2700,'cht']].map(([v,key])=>engineAlert(v,{redHigh:2700},key))),['','','red','red']);
     // Units key: °C and litres on the same readings.
     await page.evaluate(()=>renderEngine({oilT:212,oat:20,flow:10,remaining:20,egt:[1400,1500],cht:[392,302]}));
     await tap('Units');await tap('°C');await tap('Litres');await page.locator('#unitsDialog').getByRole('button',{name:'Done'}).tap();

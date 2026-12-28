@@ -21,9 +21,22 @@ std::string lower(std::string s) {
     return s;
 }
 
-// Windows-1252 text as UTF-8; Latin-1 for the bytes that differ, which only affects a few punctuation marks.
+bool is_utf8(const std::string& bytes) {
+    for (size_t i = 0; i < bytes.size();) {
+        unsigned char c = bytes[i++];
+        int more = c < 0x80 ? 0 : c >= 0xC2 && c < 0xE0 ? 1 : c >= 0xE0 && c < 0xF0 ? 2 : c >= 0xF0 && c < 0xF5 ? 3 : -1;
+        if (more < 0) return false;
+        for (; more > 0; --more, ++i)
+            if (i >= bytes.size() || (static_cast<unsigned char>(bytes[i]) & 0xC0) != 0x80) return false;
+    }
+    return true;
+}
+
+// UTF-8 files as they are, others as Windows-1252; Latin-1 for the bytes that differ, which only affects a few
+// punctuation marks.
 std::string to_utf8(const std::string& bytes) {
     if (starts_with(bytes, "\xEF\xBB\xBF")) return bytes.substr(3);
+    if (is_utf8(bytes)) return bytes;
     std::string out;
     out.reserve(bytes.size());
     for (unsigned char c : bytes) {
